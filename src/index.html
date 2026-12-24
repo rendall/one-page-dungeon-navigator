@@ -2,6 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta property="og:title" content="Dungeon Explorer" />
     <meta
       property="og:description"
@@ -155,9 +156,9 @@
           </li>
           <li><a href="https://watabou.github.io/dungeon.html">One Page Dungeon Generator</a></li>
         </ul>
-        <section id="game-summary" class="game-summary hide">
-          <div class="game-summary-content">
-            <button id="game-summary-close-button" class="close-button">&times;</button>
+        <dialog id="game-summary" class="game-summary" aria-labelledby="game-result">
+          <div class="summary-header">
+            <button id="game-summary-close-button" class="close-button" aria-label="Close summary">&times;</button>
             <div id="victory-graphic" class="treasure-container">
               <?xml version="1.0" encoding="UTF-8"?>
               <svg
@@ -211,6 +212,8 @@
                 </g>
               </svg>
             </div>
+          </div>
+          <div class="game-summary-content" tabindex="0">
             <h2 id="game-result"></h2>
             <p id="more-treasures-secrets"></p>
             <p id="defeated-by"></p>
@@ -223,13 +226,18 @@
               <h3>Treasures Found:</h3>
               <div id="treasures-found"></div>
             </div>
+          </div>
+          <div class="summary-actions">
             <button id="try-again">Try Again</button>
             <button id="try-random">Try a New Random Dungeon</button>
           </div>
-        </section>
+        </dialog>
       </main>
       <aside id="select">
-        <h3>Select a dungeon and press <button id="start-button">START</button></h3>
+        <div class="selection-header">
+          <label for="dungeon-select">Select a dungeon</label>
+          <button id="start-button">Start</button>
+        </div>
         <select id="dungeon-select" size="99" autofocus>
           <option value="abandoned_halls_of_the_white_king">Abandoned Halls Of The White King</option>
           <option value="abandoned_palace_of_the_obsidian_reaper">Abandoned Palace Of The Obsidian Reaper</option>

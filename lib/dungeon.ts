@@ -1,3 +1,4 @@
+import type { Encounter } from "./encounters"
 import { hasProperty } from "./utilties"
 
 export const exitDirections = ["north", "east", "south", "west"] as const
@@ -122,6 +123,7 @@ export const NoteType = {
   remains: "remains",
   secret: "secret",
   curious: "curious",
+  encounter: "encounter",
 } as const
 
 export type NoteType = (typeof NoteType)[keyof typeof NoteType]
@@ -133,6 +135,7 @@ export type PlainNote = JsonNote & {
   contains?: string
   type: NoteType
   statuses?: NoteStatus[]
+  resolvedDescription?: string
 }
 
 export type SecretNote = PlainNote & {
@@ -188,7 +191,12 @@ export const isCuriousNote = (note: Note): note is CuriousNote => note.type === 
 export const isItemNote = (note: Note): note is SecretNote | ContainerNote | BodyNote =>
   note.type !== "none" && hasProperty(note, "items", (value) => value !== undefined)
 
-export type Note = SecretNote | ContainerNote | PlainNote | BodyNote | DoorNote | CuriousNote
+export type EncounterNote = PlainNote & Encounter & { type: "encounter" }
+export type InteractiveNote = EncounterNote | CuriousNote
+export const isInteractive = (note: Note): note is InteractiveNote =>
+  note.type === NoteType.encounter || note.type === NoteType.curious
+
+export type Note = EncounterNote | SecretNote | ContainerNote | PlainNote | BodyNote | DoorNote | CuriousNote
 
 /** Room is an object derived from One-Page JSON data.
  * Aids navigation and presentation. */
@@ -215,6 +223,8 @@ export type Mortal = {
 
 export type Player = Mortal & {
   maxHealth: number
+  assistance?: string
+  nextAttack?: { reason: string; bonus: number }
 }
 
 export type Agent = Mortal & {

@@ -22,6 +22,15 @@ Webpack and Netlify both serve `GET /api/dungeon`. A cache miss requires network
 
 Run `npm test -- --runInBand` for offline tests and `npm run build` for the production bundle. Serving the static `dist` directory alone only supports bundled maps.
 
+## Room interactions
+
+Click or tap a room action, use Tab and Enter to choose one, or press `u` for the first available interaction. The Node game prints the corresponding `use <note ID>` commands. Search still collects loot. Items that people carry or offer for trade require a separate interaction.
+
+- A resting smith can hone a blade for +1 attack or give an unarmed adventurer an iron sword. A captive smith needs rescuing instead.
+- Trade costs some gold, or rations if the trader offers gold. Giving requested gear hands it over in return for help on your next attack. Allies help with one swing (+2). Use `i` to check your inventory and pending effects.
+- A successful interaction is remembered for that run. You can return with missing supplies or save a healing object until you are hurt. Lockpicks and crowbars are reusable, and rescues leave door keys alone.
+- Treasure hints follow open routes. Creatures and magical objects can also warn you of danger, draw in nearby enemies or start a fight. Some effects are purely descriptive.
+
 ## [Credits](https://one-map.netlify.app/credits.html)
 
 - [Oleg Dolya of Watabou's Procgen Arcana](https://watabou.github.io/) is the creator of the One Page Dungeon Generator, upon which this game is entirely based. One Page Dungeon procedurally generates a static map that you can use in your own projects. [Support Oleg on Patreon](https://www.patreon.com/watawatabou/) and be cool like me!
@@ -46,4 +55,4 @@ Run `npm test -- --runInBand` for offline tests and `npm run build` for the prod
 ### Test
 
 - `npm run test`
-- `npm run build && node --test tests/menu-layout.test.cjs` checks dungeon selection and replay in Chromium at desktop and phone sizes. On macOS or Windows, set `CHROMIUM_PATH` as described above.
+- `npm run build && node --test tests/menu-layout.test.cjs tests/room-interactions.test.cjs` checks room interactions, dungeon selection and replay in Chromium at desktop and phone sizes. On macOS or Windows, set `CHROMIUM_PATH` as described above.

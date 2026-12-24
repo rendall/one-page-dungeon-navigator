@@ -16,7 +16,7 @@ const INSTRUCTIONS = `
   <li>To move left, or west, press <span>a</span> or <span>left arrow</span></li>
   <li>To search for secrets, press <span>x</span></li>
   <li>To attack, press <span>v</span></li>
-  <li>To use curious features in a room, press <span>u</span></li>
+  <li>To interact, press <span>u</span> for the first action or use <span>Tab</span> and <span>Enter</span> to choose</li>
   <li>To quit to main menu, press <span>q</span></li>
   <!--<li>To view entire dungeon, press <span>#</span></li>-->
   <li>To move through a specific exit, press its corresponding <span>number</span> key, assigned in a clockwise direction starting with <span>1</span> to the north west.</li>
@@ -168,7 +168,7 @@ const updateMessageScroll = () => {
   messageScroll.scrollTop = messageScroll.scrollHeight
 }
 
-const printMessage = (message: string, type = "message") => {
+const printMessage = (message: string, type = "message"): HTMLParagraphElement | undefined => {
   const messageScroll = document.getElementById("message-scroll")
   switch (type) {
     case "init":
@@ -183,7 +183,7 @@ const printMessage = (message: string, type = "message") => {
       messageP.innerHTML = message
       messageScroll.appendChild(messageP)
       if (/You go (east|north|south|west)/.test(message)) printMessage("<hr/>", "html")
-      break
+      return messageP
     }
   }
 }
@@ -212,8 +212,10 @@ const addTouchControls = (result: GameOutput) => {
     ul.appendChild(li)
   })
 
-  result.imperatives?.forEach(([text]: [string, string]) => {
-    const li = createCommandLi(text, "u")
+  result.imperatives?.forEach(([text, command]) => {
+    const li = createCommandLi(text, command)
+    li.tabIndex = 0
+    li.setAttribute("role", "button")
     ul.appendChild(li)
   })
 
@@ -233,7 +235,8 @@ const addTouchControls = (result: GameOutput) => {
 let lastRoomId = -1
 
 const presentResultFunc = (revealRoom: (id: number) => SVGPathElement) => (result: GameOutput) => {
-  const { action, turn } = result
+  const { action } = result
+  let response: HTMLParagraphElement
   switch (action) {
     case "init": {
       const [title, subtitle] = result.message.split("\n")
@@ -248,7 +251,7 @@ const presentResultFunc = (revealRoom: (id: number) => SVGPathElement) => (resul
       break
     default: {
       const message = result.message.replace(/\n/g, "<br>")
-      printMessage(message)
+      response = printMessage(message)
       break
     }
   }
@@ -280,7 +283,9 @@ const presentResultFunc = (revealRoom: (id: number) => SVGPathElement) => (resul
     if (exit.door) revealRoom(exit.door.id)
   })
 
-  if (turn > 2) requestAnimationFrame(updateMessageScroll)
+  // On small screens the next turn's buttons can fill the entire panel.
+  if (action.startsWith("use")) requestAnimationFrame(() => response.scrollIntoView({ block: "start" }))
+  else if (action !== "init") requestAnimationFrame(updateMessageScroll)
 }
 
 const getSvgBounds = (svg: SVGElement) => {
@@ -456,7 +461,6 @@ const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
     if (result.end) {
       return result
     } else {
-      requestAnimationFrame(updateMessageScroll)
       return innerGameLoop(result)
     }
   }

@@ -12,7 +12,14 @@ export function getNextInput(keyboard: Document, controls: NodeListOf<HTMLElemen
       "keydown",
       (event) => {
         const key = event.key.toLowerCase()
-        if (/^[a-z#?1-9]$/.test(key) || key.startsWith("arrow")) finish(key)
+        if (key === "tab") return
+        if (key === "enter" || key === " ") {
+          const focused = Array.from(controls).find((control) => control === keyboard.activeElement)
+          if (focused) {
+            event.preventDefault()
+            finish(focused.dataset.command)
+          }
+        } else if (/^[a-z#?1-9]$/.test(key) || key.startsWith("arrow")) finish(key)
         else event.preventDefault()
       },
       options

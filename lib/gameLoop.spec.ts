@@ -169,7 +169,7 @@ describe("gameLoop good game()", () => {
       agents: [],
       action: "init",
       exits: [],
-      imperatives: [["Drop a coin into the well", "use well"]],
+      imperatives: [["Drop a coin into the well", "use 0"]],
       statuses: ["visited"],
     })
     const useOutput = input("use")
@@ -222,7 +222,7 @@ describe("gameLoop good game()", () => {
       agents: [],
       action: "init",
       exits: [],
-      imperatives: [["Drink from the water", "use water"]],
+      imperatives: [["Drink from the water", "use 0"]],
       statuses: ["visited"],
     })
     const useOutput = input("use")

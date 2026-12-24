@@ -7,7 +7,8 @@ import {
   Agent,
   BodyNote,
   ContainerNote,
-  CuriousNote,
+  InteractiveNote,
+  isInteractive,
   Door,
   Dungeon,
   Enemy,
@@ -44,10 +45,11 @@ import {
   isWeapon,
   period,
   replace,
-  sortExitsClockwise,
   toList,
   toThe,
 } from "./utilties"
+import { activate, meet } from "./interactions"
+import { visibleExits } from "./roomClues"
 import { MenaceManifest, createMenaceManifest } from "./agentKeeper"
 import { analyzeDungeon, DungeonAnalysis } from "./parseDungeon"
 
@@ -227,49 +229,44 @@ const addInventoryMessage = (): GameStateModifier => (gameState: GameState) => {
   return compose(addMessage(`You now have ${inventory === "" ? "nothing" : inventory}.`))(gameState)
 }
 
-const onUseCuriousNote =
-  ({ action, message, id, feature, trigger, object }: CuriousNote): GameStateModifier =>
-  (gameState: GameState) => {
-    const isGone = ["bursts into flames", "turns into dust"].includes(action)
-    const isInventory = trigger === "picked up"
-    const items = [
-      ...(action.startsWith("spawns") ? [action.replace("spawns ", "")] : []),
-      ...(object === "doll" && !isGone ? [feature] : []),
-    ]
-
-    const isTeleporter = action.startsWith("teleports")
-
-    const composeParams = [
-      addMessage(message),
-      addStatusToNote(id, "used"),
-      ...(isTeleporter ? [moveTo(0), addMessage("You return, and enter.")] : []),
-      ...(isGone || isInventory ? [addStatusToNote(id, "gone")] : []),
-      ...(items.length ? [addToInventory(items)] : []),
-      ...(items.length ? [addInventoryMessage()] : []),
-    ]
-
-    return compose(...composeParams)(gameState)
-  }
-
 /** Set current room id to id */
 const moveTo =
   (id: number | "outside"): GameStateModifier =>
   (gameState: GameState) =>
     id === "outside" ? { ...gameState, message: "You leave the dungeon", end: true } : { ...gameState, id }
 
+const availableInteractions = (notes: Note[] = []): InteractiveNote[] =>
+  notes.filter(isInteractive).filter((note) => !note.statuses?.includes("used"))
+
 const handleUse =
-  (dungeon: Dungeon): GameStateModifier =>
-  (gameState: GameState) => {
-    const currentRoom = getCurrentRoom(dungeon, gameState)
-    const curiousNotes = currentRoom.notes?.filter((note: CuriousNote) => note.type === "curious") as CuriousNote[]
+  (dungeon: Dungeon, noCombat: boolean): GameStateModifier =>
+  (state: GameState) => {
+    const room = getCurrentRoom(dungeon, state)
+    const available = availableInteractions(room.notes)
+    const target = state.action.slice(3).trim()
+    const note = target
+      ? available.find((n) => String(n.id) === target || (isCuriousNote(n) && n.object === target))
+      : available[0]
 
-    const unusedNote = curiousNotes?.find(
-      (note: CuriousNote) => note.imperative && !note.statuses?.includes("used")
-    ) as CuriousNote
+    if (!note) {
+      const more = room.notes?.some(isInteractive)
+      return addMessage(
+        target ? "That interaction is unavailable." : `There is nothing ${more ? "else " : ""}to use here.`
+      )(state)
+    }
 
-    if (unusedNote) return onUseCuriousNote(unusedNote)(gameState)
+    const result = isCuriousNote(note) ? activate(note, dungeon, state, noCombat) : meet(note, dungeon, state, noCombat)
+    if (result.retry) return addMessage(result.message)(state)
 
-    return { ...gameState, message: `There is nothing ${curiousNotes?.length ? "else " : ""}to use here.` }
+    const updated = addStatus({ ...note, resolvedDescription: result.after }, "used", ...(result.gone ? ["gone"] : []))
+    const player = result.player ?? state.player
+    const next = { ...state, player, agents: result.agents ?? state.agents }
+    return compose(
+      updateRoomState({ ...room, notes: replace(updated, room.notes) }),
+      addMessage(result.message),
+      ...(player.inventory !== state.player.inventory ? [addInventoryMessage()] : []),
+      ...(result.teleport ? [moveTo(0), addMessage("You return, and enter.")] : [])
+    )(next)
   }
 
 const handleSearch =
@@ -340,7 +337,7 @@ const handleSearch =
 
     const undiscoveredSecretDoor = currentRoom.exits.find(
       (exit) =>
-        exit.door.type === 6 &&
+        exit.door?.type === DoorType.secret &&
         !gameState.doors.find((door) => door.id === exit.door.id)?.statuses.includes("discovered")
     )
 
@@ -354,7 +351,7 @@ const handleSearch =
     } else {
       const hadInterest =
         currentRoom.notes?.length ||
-        currentRoom.exits.some((exit) => exit.door.type === DoorType.secret && exit.isFacing)
+        currentRoom.exits.some((exit) => exit.door?.type === DoorType.secret && exit.isFacing)
       const newState = compose(
         addMessage(`You search but find nothing ${hadInterest ? "else " : ""}of interest.`),
         addStatusToRoom("searched")
@@ -383,7 +380,13 @@ export const handleAttack = (gameState: GameState) => {
   if (enemy.statuses.includes("dead"))
     return compose(addMessage(`${capitalize(toThe(enemy.name))} is dead.`))(gameState)
 
-  const { loss, result } = attackBy(gameState.player, enemy)
+  // Consume one-shot modifiers only when a living target is actually attacked.
+  const { assistance, nextAttack, ...player } = gameState.player
+  const bonus = (assistance ? 2 : 0) + (nextAttack?.bonus ?? 0)
+  const { loss, result } = attackBy({ ...player, attack: player.attack + bonus }, enemy)
+  gameState = { ...gameState, player }
+  if (assistance) gameState = addMessage(`${capitalize(assistance)} helps you strike.`)(gameState)
+  if (nextAttack) gameState = addMessage(`The effect of the ${nextAttack.reason} fades as you strike.`)(gameState)
 
   if (loss < 0) throw new Error(`Bad attack result with loss of ${loss}`)
 
@@ -426,14 +429,13 @@ const handleExit =
   (dungeon: Dungeon): GameStateModifier =>
   (gameState: GameState): GameState => {
     const currentRoom = getCurrentRoom(dungeon, gameState)
-    const isVisible = isVisibleExitFunc(gameState)
     const isByDirection = exitDirections.includes(gameState.action as ExitDirection)
     const isByNumber = /^\d$/.test(gameState.action)
-    const visibleExits = currentRoom.exits.filter(isVisible)
+    const exits = visibleExits(currentRoom, gameState)
     const exit = isByDirection
-      ? visibleExits.find((e) => e.towards === gameState.action)
+      ? exits.find((e) => e.towards === gameState.action)
       : isByNumber
-      ? visibleExits.sort(sortExitsClockwise(currentRoom))[parseInt(gameState.action) - 1]
+      ? exits[parseInt(gameState.action) - 1]
       : false
     if (!exit) return { ...gameState, message: "You cannot go that way" }
     if (exit.to === "outside") return { ...gameState, message: "You leave the dungeon", end: true }
@@ -526,7 +528,7 @@ const handleExit =
 const passIfEnd = (gameState: GameState, f: GameStateModifier) => (gameState.end ? gameState : f(gameState))
 
 const handleActionFunc =
-  (dungeon: Dungeon): GameStateModifier =>
+  (dungeon: Dungeon, noCombat: boolean): GameStateModifier =>
   (gameState: GameState): GameState => {
     if (gameState === undefined) throw Error("gameState is undefined in handleAction")
     const action = gameState.action.split(" ")[0]
@@ -539,7 +541,7 @@ const handleActionFunc =
       case "search":
         return handleSearch(dungeon)(gameState)
       case "use":
-        return handleUse(dungeon)(gameState)
+        return handleUse(dungeon, noCombat)(gameState)
       case "attack":
         return handleAttack(gameState)
       case "noop":
@@ -555,6 +557,14 @@ const handleActionFunc =
           addMessage(`Your defense is ${defense + calculateDefenseBonus(gameState.player)}.`),
           addMessage(`Your magical power is ${calculateMagicBonus(gameState.player)}.`),
           addMessage(statuses?.length ? `You are ${toList(statuses)}` : ""),
+          addMessage(
+            gameState.player.assistance
+              ? `${capitalize(gameState.player.assistance)} will assist your next attack (+2).`
+              : ""
+          ),
+          addMessage(
+            gameState.player.nextAttack ? `Your next attack is modified by ${gameState.player.nextAttack.bonus}.` : ""
+          ),
           addInventoryMessage()
         )(gameState)
       }
@@ -573,7 +583,10 @@ type AttackResult = {
 const calculateMagicBonus = (mortal: Mortal): number =>
   mortal.inventory?.reduce<number>((bonus: number, item: string) => (isMagic(item) ? bonus + 1 : bonus), 0)
 const calculateAttackBonus = (mortal: Mortal) =>
-  mortal.inventory?.reduce((bonus, item) => (isWeapon(item) ? bonus + 1 : bonus), calculateMagicBonus(mortal)) ?? 0
+  mortal.inventory?.reduce(
+    (bonus, item) => (isWeapon(item) ? bonus + (item.includes("sharpened ") ? 2 : 1) : bonus),
+    calculateMagicBonus(mortal)
+  ) ?? 0
 const calculateDefenseBonus = (mortal: Mortal) =>
   mortal.inventory?.reduce((bonus, item) => (isArmor(item) ? bonus + 1 : bonus), calculateMagicBonus(mortal)) ?? 0
 
@@ -581,7 +594,7 @@ export const attackBy = (attacker: Mortal, defender: Mortal): AttackResult => {
   const attackBonus = calculateAttackBonus(attacker)
   const defenseBonus = calculateDefenseBonus(defender)
 
-  const attackPower = attacker.attack + attackBonus
+  const attackPower = Math.max(0, attacker.attack + attackBonus)
   const defensePower = defender.defense + defenseBonus
 
   const defenderName = isPlayer(defender) ? "you" : toThe((defender as Agent).name)
@@ -654,7 +667,11 @@ const fleeingEnemiesCheck: GameStateModifier = (gameState: GameState) => {
 const advanceTurn: GameStateModifier = (gameState: GameState) => ({ ...gameState, turn: gameState.turn + 1 })
 
 export const describeNote = (note: Note) => {
+  if (note.resolvedDescription) return note.resolvedDescription
   switch (note.type) {
+    case NoteType.encounter:
+      if ("kind" in note && note.kind === "read") return note.text.split(":")[0] + "."
+      return period(note.text)
     case "none":
       if (note.text.startsWith("The")) return note.text
       return hereIs(note.text)
@@ -731,15 +748,11 @@ const describeRoomFunc =
     if (gameState === undefined) throw Error("gameState is undefined!")
 
     const currentRoom = getCurrentRoom(dungeon, gameState)
-    const isVisible = isVisibleExitFunc(gameState)
     const getDoorStatuses = ((gs: GameState) => (id: number) => {
       return gs.doors.find((door) => door.id === id)?.statuses
     })(gameState)
 
-    const exits = currentRoom.exits
-      .filter(isVisible)
-      .slice(0)
-      .sort(sortExitsClockwise(currentRoom))
+    const exits = visibleExits(currentRoom, gameState)
       .map((exit) => [exit, getDoorStatuses(exit.door.id)])
       .map(([exit, statuses]: [Exit, DoorStatus[]]) => ({
         ...exit,
@@ -781,35 +794,22 @@ const describeRoomFunc =
  * @returns (gameState) => gameState
  */
 export const inputFunc =
-  (dungeon: Dungeon): GameStateModifier =>
+  (dungeon: Dungeon, noCombat = false): GameStateModifier =>
   (oldGameState: GameState): GameState =>
     compose(
       resetState,
       advanceTurn,
-      handleActionFunc(dungeon),
+      handleActionFunc(dungeon, noCombat),
       describeRoomFunc(dungeon),
       enemiesAttack
     )(oldGameState, passIfEnd)
 
-const isVisibleExitFunc = (gameState: GameState) => (exit: Exit) => {
-  switch (exit.type) {
-    case 6: {
-      const exitDoor = gameState.doors.find((door) => door.id === exit.door.id)
-      if (exitDoor && exitDoor.statuses.some((s) => s === "discovered")) return true
-      return !exit.isFacing
-    }
-    default:
-      return true
-  }
-}
-
 const toOutput = (gameState: GameState): GameOutput => {
   const room = gameState.rooms.find((room) => room.id === gameState.id)
-  const imperatives: [string, string][] =
-    room.notes
-      ?.filter((note: CuriousNote) => note.imperative)
-      .filter((note) => !note.statuses?.includes("used"))
-      .map((note: CuriousNote) => [note.imperative, `use ${note.object}`]) ?? []
+  const imperatives: [string, string][] = availableInteractions(room.notes).map((note) => [
+    note.imperative,
+    `use ${note.id}`,
+  ])
   const output = {
     message: gameState.message,
     room: gameState.id,
@@ -842,7 +842,7 @@ type GameOptions = {
  */
 export const game = (dungeon: Dungeon, options?: GameOptions): GameInterface => {
   // init game interface
-  const interpretInput: GameStateModifier = inputFunc(dungeon)
+  const interpretInput: GameStateModifier = inputFunc(dungeon, options?.noCombat)
 
   const initMessage: Partial<GameOutput> = {
     message: dungeon.title + "\n" + dungeon.story,
@@ -863,9 +863,11 @@ export const game = (dungeon: Dungeon, options?: GameOptions): GameInterface => 
   if (!dungeon.rooms || dungeon.rooms.length === 0) throw "Bad data: no rooms found"
 
   const dungeonAnalysis = analyzeDungeon(dungeon)
-  const initAgents = options?.noCombat ? minManifest : createMenaceManifest(dungeonAnalysis)
-
-  let gameState: GameState = options?.initGameState ?? { ...initState, ...initMessage, ...initAgents }
+  let gameState: GameState = options?.initGameState ?? {
+    ...initState,
+    ...initMessage,
+    ...(options?.noCombat ? minManifest : createMenaceManifest(dungeonAnalysis)),
+  }
 
   const gameInterface = (action: Action | string) => {
     if (!isAction(action)) {

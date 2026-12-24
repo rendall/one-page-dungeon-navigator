@@ -1,3 +1,4 @@
+import { RandomNumberGenerator } from "./utilties"
 import { isOpposite, parseDungeon } from "./parseDungeon"
 import {
   centerRoom,
@@ -418,3 +419,13 @@ const expectedParsedMockDungeon: Dungeon = {
     },
   ],
 }
+
+test("replaying a supplied seed resets the random sequence", () => {
+  const dungeon = { ...mockDungeon, seed: 651767673 }
+  expect(parseDungeon(dungeon).seed).toBe(dungeon.seed)
+  const first = RandomNumberGenerator.getInstance().getNext()
+  parseDungeon({ ...mockDungeon, seed: 42 })
+  expect(RandomNumberGenerator.getInstance().getNext()).not.toBe(first)
+  parseDungeon(dungeon)
+  expect(RandomNumberGenerator.getInstance().getNext()).toBe(first)
+})

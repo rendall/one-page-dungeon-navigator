@@ -66,5 +66,10 @@
     "webpack-cli": "^5.0.1",
     "webpack-dev-server": "^4.11.1",
     "workbox-webpack-plugin": "^6.5.4"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "dompurify": "3.5.2",
+    "playwright-core": "1.66.1"
   }
 }

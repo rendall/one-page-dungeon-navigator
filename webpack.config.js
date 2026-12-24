@@ -17,6 +17,18 @@ const config = {
   },
   devServer: {
     open: true,
+    setupMiddlewares(middlewares, server) {
+      const { handler } = require("./netlify/functions/dungeon")
+      server.app.all("/api/dungeon", async (req, res, next) => {
+        try {
+          const result = await handler({ httpMethod: req.method, queryStringParameters: req.query })
+          res.status(result.statusCode).set(result.headers).send(result.body)
+        } catch (error) {
+          next(error)
+        }
+      })
+      return middlewares
+    },
     watchFiles: ["./scripts/**/*"], // local one-page
     static: {
       directory: path.join(__dirname, "dist"),

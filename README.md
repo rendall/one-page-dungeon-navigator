@@ -8,6 +8,20 @@ This project is based on the popular [One Page Dungeon](https://watabou.github.i
 
 The Dungeon Explorer project converts One Page Dungeon static, graphic maps into mini-games that you can play.
 
+## Play a dungeon by seed
+
+Open [Underwater Crypt of the Golden God](http://localhost:3000/?seed=651767673) on the local server, or append `?seed=651767673` to the deployed site URL. Seeds range from 1 to 2147483646. To reproduce a map with specific generator settings, include the same comma-separated tags, for example `?seed=651767673&tags=small,wet`.
+
+Press Escape or choose **Return to menu** to stop waiting. **Try Again** reuses the seed and tags. Choosing a bundled dungeon clears them. Without a seed, the game uses the bundled maps as usual.
+
+### Run locally
+
+Use Node.js 24 and run `npm ci`, then `npm run serve -- --port 3000 --no-open`. On macOS or Windows, set `CHROMIUM_PATH` to the full path of a local Chrome or Chromium executable before starting the server.
+
+Webpack and Netlify both serve `GET /api/dungeon`. A cache miss requires network access to Watabou's generator. The function downloads SVG and JSON from the same browser session. Successful responses request five minutes of browser caching and 90 days of durable Netlify CDN caching per seed and tag combination. Errors are not cached. Canceling stops the browser request, but generation may finish on the server.
+
+Run `npm test -- --runInBand` for offline tests and `npm run build` for the production bundle. Serving the static `dist` directory alone only supports bundled maps.
+
 ## [Credits](https://one-map.netlify.app/credits.html)
 
 - [Oleg Dolya of Watabou's Procgen Arcana](https://watabou.github.io/) is the creator of the One Page Dungeon Generator, upon which this game is entirely based. One Page Dungeon procedurally generates a static map that you can use in your own projects. [Support Oleg on Patreon](https://www.patreon.com/watawatabou/) and be cool like me!

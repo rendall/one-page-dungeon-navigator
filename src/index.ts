@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { getNextInput } from "./turnInput"
 import DOMPurify from "dompurify"
 import { prepareExpedition } from "./expedition"
 import { Dungeon, Action, exitDirections, Exit, isEnemy } from "../lib/dungeon"
@@ -408,8 +409,6 @@ const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
     throw new Error(`Svg data is corrupt in ${dungeonData.title}`)
   }
   normalizeMapSvg(svg)
-  const resizeEventListener = () => centerAvatar()
-  window.addEventListener("resize", resizeEventListener)
 
   // init essential display functions
   const paths = getSVGPaths(svg)
@@ -423,52 +422,13 @@ const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
   const initResult = inputToGame("init")
   presentResult(initResult)
 
-  const getNextInput = async (): Promise<Action | string> => {
-    const keyboardPromise = new Promise<Action | string>((resolve) => {
-      const onKeyDownListener = (event: KeyboardEvent) => {
-        const key = event.key.toLowerCase()
-        const isValid = /^[a-z#?1-9]$/.test(key) || key.startsWith("arrow")
-        if (!isValid) {
-          event.preventDefault()
-          getNextInput().then(resolve)
-        } else resolve(key)
-      }
-      document.addEventListener("keydown", onKeyDownListener, { once: true })
-    })
-
-    const touchPromise = new Promise<Action | string>((resolve) => {
-      // get the control elements
-      const controlElements = document.querySelectorAll(".control")
-
-      // add a touch event listener to each control element
-      controlElements.forEach((control: HTMLElement) => {
-        control.addEventListener(
-          "click",
-          (event) => {
-            // prevent the default touch event behavior
-            event.preventDefault()
-
-            // once touched, remove the event listeners and classes from all exit elements
-            controlElements.forEach((control: HTMLElement) => {
-              control.removeEventListener("click", null)
-            })
-            // resolve the getNextInput promise with the exit direction
-            resolve(control.dataset.command.toString())
-          },
-          { once: true }
-        )
-      })
-    })
-    return await Promise.race([keyboardPromise, touchPromise])
-  }
-
   const innerGameLoop = async (oldResult: GameOutput): Promise<GameOutput> => {
     const oldTouchControls = document.querySelectorAll(".control")
     Array.from(oldTouchControls)
       .filter((oldControl: HTMLLIElement) => parseInt(oldControl.dataset.turn) < oldResult.turn)
       .forEach((oldControl: HTMLLIElement) => oldControl.remove())
 
-    const input = await getNextInput()
+    const input = await getNextInput(document, document.querySelectorAll<HTMLElement>(".control"))
     const isKey = input.length === 1 || input.startsWith("arrow")
     const action = isKey ? getAction(input) : input
 
@@ -493,7 +453,6 @@ const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
     presentResult(result)
 
     if (result.end) {
-      window.removeEventListener("resize", resizeEventListener)
       return result
     } else {
       requestAnimationFrame(updateMessageScroll)
@@ -501,8 +460,12 @@ const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
     }
   }
 
-  const finalGameOutput = (await innerGameLoop(initResult)) as GameResult
-  return finalGameOutput
+  window.addEventListener("resize", centerAvatar)
+  try {
+    return (await innerGameLoop(initResult)) as GameResult
+  } finally {
+    window.removeEventListener("resize", centerAvatar)
+  }
 }
 
 const getSelectedDungeon = (selectId: string) => {
@@ -568,8 +531,6 @@ const tryRandom = () => {
   deselectDungeon()
   startGame()
 }
-
-let tryAgain: EventListener = () => startGame()
 
 const showGameSummary = ({
   artifact,
@@ -672,26 +633,6 @@ const showGameSummary = ({
   }
 
   gameSummary.classList.remove("hide")
-
-  const closeButton = document.getElementById("game-summary-close-button")
-
-  closeButton.addEventListener("click", () => {
-    gameSummary.classList.add("hide")
-  })
-
-  const tryAgainButton = document.getElementById("try-again")
-  tryAgainButton.removeEventListener("click", tryAgain)
-  tryAgain = () => startGame(currentSource)
-  tryAgainButton.addEventListener("click", tryAgain)
-
-  const tryRandomButton = document.getElementById("try-random")
-  tryRandomButton.removeEventListener("click", tryRandom)
-  tryRandomButton.addEventListener("click", tryRandom)
-
-  const content = document.querySelector(".game-summary-content")!
-  content.addEventListener("click", (event) => {
-    event.stopPropagation()
-  })
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -705,6 +646,12 @@ const gameEnd = (result: GameResult) => {
   if (result.turn > 2) showGameSummary(result)
 }
 
+document.getElementById("game-summary-close-button").addEventListener("click", () => {
+  document.getElementById("game-summary").classList.add("hide")
+})
+document.querySelector(".game-summary-content").addEventListener("click", (event) => event.stopPropagation())
+document.getElementById("try-again").addEventListener("click", () => startGame(currentSource))
+document.getElementById("try-random").addEventListener("click", tryRandom)
 startButton.addEventListener("click", () => startGame())
 
 const params = new URLSearchParams(location.search)

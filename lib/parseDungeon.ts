@@ -263,10 +263,10 @@ export const parseDungeon = (dungeon: JsonDungeon): Dungeon => {
 
   const fileName = title.toLowerCase().replaceAll(" ", "_")
 
-  const seed = (seeds as { [key: string]: number })[fileName]
+  const seed = dungeon.seed ?? (seeds as { [key: string]: number })[fileName]
 
   const rngSeed = seed ?? 42
-  if (!RandomNumberGenerator.hasInstance()) RandomNumberGenerator.setSeed(rngSeed)
+  RandomNumberGenerator.setSeed(rngSeed)
 
   // Assign a unique id to each rect
   const rectsWithId: (Rect & { id: number })[] = rects.map((r, id) => ({

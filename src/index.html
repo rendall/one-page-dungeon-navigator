@@ -44,6 +44,57 @@
   </head>
 
   <body>
+    <section id="expedition" aria-labelledby="expedition-title" hidden>
+      <svg class="compass" aria-hidden="true" viewBox="-110 -110 220 220" fill="none">
+        <defs>
+          <linearGradient id="brass" x2="0.7" y2="1">
+            <stop stop-color="#fff0b8"/>
+            <stop offset=".45" stop-color="#c19652"/>
+            <stop offset=".7" stop-color="#f6db95"/>
+            <stop offset="1" stop-color="#a67940"/>
+          </linearGradient>
+          <g id="compass-point" stroke="#d7bb80" stroke-width=".8">
+            <path d="M-11 0 0-58 11 0Z" fill="#243f55"/>
+            <path d="M-11 0 0-58 0 0Z" fill="#bba372"/>
+          </g>
+          <g id="compass-star">
+            <use href="#compass-point"/>
+            <use href="#compass-point" transform="rotate(90)"/>
+            <use href="#compass-point" transform="rotate(180)"/>
+            <use href="#compass-point" transform="rotate(270)"/>
+          </g>
+        </defs>
+        <circle r="100" stroke="url(#brass)" stroke-width="2" fill="#0c1c2d"/>
+        <circle r="96" stroke="#bfa772" stroke-width=".75"/>
+        <circle r="91" pathLength="120" stroke="#bc9b61" stroke-width="5" stroke-dasharray=".16 .84"/>
+        <circle r="89" pathLength="24" stroke="#f1d599" stroke-width="9" stroke-dasharray=".05 .95"/>
+        <circle r="63" stroke="#927c54" stroke-width=".8"/>
+        <circle r="41" stroke="#7f7258" stroke-dasharray="2 3"/>
+        <path d="M-55-55 55 55M55-55-55 55" stroke="#7f7258" stroke-width=".7"/>
+        <g fill="#f3da9e" text-anchor="middle" font-family="Georgia, serif" font-size="16">
+          <text y="-68">N</text>
+          <text x="74" y="5">E</text>
+          <text y="80">S</text>
+          <text x="-74" y="5">W</text>
+        </g>
+        <use href="#compass-star" transform="rotate(45) scale(.71)"/>
+        <use href="#compass-star"/>
+        <g class="compass-needle">
+          <path d="M0-76 9 0 0 76-9 0Z" fill="#f9e9c5" stroke="#09192b" stroke-width="2"/>
+          <path d="M0 76 9 0H0Z" fill="#a2afbb"/>
+          <path d="M0-76 9 0H-9Z" fill="#ff8967"/>
+          <path d="M0-76 9 0H0Z" fill="#bd422b"/>
+          <circle r="9" fill="url(#brass)" stroke="#0a1a2c" stroke-width="2"/>
+          <circle r="3" fill="#192d3e"/>
+        </g>
+      </svg>
+      <h1 id="expedition-title" tabindex="-1">Preparing your expedition</h1>
+      <p id="expedition-message" role="status" aria-atomic="true"></p>
+      <div class="expedition-track" role="progressbar" aria-label="Generating dungeon">
+        <span id="expedition-fill"></span>
+      </div>
+      <button id="expedition-back" type="button"><span aria-hidden="true">←</span> Return to menu</button>
+    </section>
     <section id="game">
       <div id="message-container">
         <div id="message-scroll"></div>
@@ -81,6 +132,7 @@
     <section id="menu" class="hide">
       <main>
         <h1>Dungeon Explorer</h1>
+        <p id="load-error" role="alert" hidden></p>
         <p>Welcome to the Dungeon Explorer!</p>
         <p>
           Dungeon Explorer is an old-school hack-n-slash dungeon-crawler mini-game that you play in your browser.

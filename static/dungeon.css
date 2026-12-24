@@ -399,3 +399,115 @@ body.credits {
     flex-direction: column;
   }
 }
+
+#expedition:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.5rem 1rem;
+  color: #fff1cf;
+  background:
+    radial-gradient(ellipse at center, #172f46 0%, #102239ec 40%, #0c192c88 80%),
+    url("images/expedition-map.svg") center / cover, #0d1c30;
+}
+
+#expedition > * {
+  flex: none;
+}
+
+.compass {
+  margin: auto 0 clamp(1rem, 3.5vh, 2rem);
+  width: clamp(7rem, min(46vw, 29vh), 14rem);
+  filter: drop-shadow(0 6px 12px #020d19aa);
+}
+
+.compass-needle {
+  animation: find-north 7s ease-in-out infinite;
+  transform: rotate(28deg);
+}
+
+@keyframes find-north {
+  0% { transform: rotate(28deg); }
+  24% { transform: rotate(137deg); }
+  32% { transform: rotate(115deg); }
+  64% { transform: rotate(289deg); }
+  72% { transform: rotate(268deg); }
+  93% { transform: rotate(396deg); }
+  100% { transform: rotate(388deg); }
+}
+
+#expedition-title {
+  margin: 0;
+  font: 500 clamp(1.7rem, 5vw, 3rem) / 1.1 Grenze, Georgia, serif;
+  outline: none;
+}
+
+#expedition-message {
+  margin: .75rem 0 1.75rem;
+  font: italic clamp(1rem, 3vw, 1.25rem) / 1.4 Georgia, serif;
+  color: #c1d5e0;
+}
+
+.expedition-track {
+  position: relative;
+  width: min(76vw, 22rem);
+  height: 5px;
+  background: #38536a;
+}
+
+.expedition-track::before,
+.expedition-track::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: #ebc786;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.expedition-track::before { left: -13px; }
+.expedition-track::after { right: -13px; }
+
+#expedition-fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #ba8f51, #ffe2a2);
+  box-shadow: 0 0 9px #ffd78b55;
+  animation: trace-route 25s cubic-bezier(.15,.55,.4,1) forwards;
+}
+
+@keyframes trace-route {
+  from { transform: scaleX(.03); }
+  to { transform: scaleX(.95); }
+}
+
+#expedition-back {
+  margin: clamp(1.75rem, 6vh, 3.25rem) 0 auto;
+  padding: .75rem 1.25rem;
+  background: #0c1c2d66;
+  border-color: #708ca2;
+  color: #edf2fa;
+}
+
+#expedition-back span {
+  margin-right: .4rem;
+  color: #ebc786;
+}
+
+#expedition-back:hover,
+#expedition-back:focus-visible {
+  border-color: #ebc786;
+  background: #264259;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compass-needle { animation: none; }
+  #expedition-fill { animation-timing-function: steps(8, end); }
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#90b6c8" stroke-opacity=".22"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 7 7 0" stroke="#7393a6" stroke-width="2"/>
+    </pattern>
+    <path id="rooms" d="
+      M-64 176H96V80H256V144H352V-80H384V240H544V336H352V272H224V336H96V208H-64Z
+      M-32 496H128V432H224V496H288V368H448V528H320V656H384V784H256V656H288V528H224V592H128V528H0V720H-32Z
+      M224 784V848H128V784H-64V976H128V880H256V816H416V976H448V816H576V720H416V784Z"/>
+    <g id="wing">
+      <use href="#rooms" stroke="url(#hatch)" stroke-width="31"/>
+      <use href="#rooms" fill="#182f47" stroke="#7ea0b5" stroke-width="3"/>
+      <g fill="#7698a9" stroke="#8eb0bf" stroke-width="3">
+        <circle cx="128" cy="112" r="7"/>
+        <circle cx="224" cy="112" r="7"/>
+        <circle cx="128" cy="304" r="7"/>
+        <circle cx="192" cy="304" r="7"/>
+        <circle cx="320" cy="400" r="7"/>
+        <circle cx="416" cy="400" r="7"/>
+        <circle cx="320" cy="496" r="7"/>
+        <circle cx="416" cy="496" r="7"/>
+      </g>
+    </g>
+  </defs>
+  <g transform="rotate(-12 720 450)" opacity=".46">
+    <use href="#wing"/>
+    <use href="#wing" transform="translate(1440 900) rotate(180)"/>
+    <path d="M-200-200H1640V1100H-200Z" fill="url(#grid)"/>
+  </g>
+</svg>

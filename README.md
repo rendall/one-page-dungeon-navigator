@@ -46,3 +46,4 @@ Run `npm test -- --runInBand` for offline tests and `npm run build` for the prod
 ### Test
 
 - `npm run test`
+- `npm run build && node --test tests/menu-layout.test.cjs` checks dungeon selection and replay in Chromium at desktop and phone sizes. On macOS or Windows, set `CHROMIUM_PATH` as described above.

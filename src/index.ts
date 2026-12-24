@@ -74,6 +74,7 @@ const loadFiles = async (source: DungeonSource, signal?: AbortSignal): Promise<[
 }
 
 const startButton = document.getElementById("start-button")
+const gameSummary = document.querySelector<HTMLDialogElement>("#game-summary")
 
 const displayMap = (svgData: string, mapContainer: HTMLDivElement): SVGElement => {
   mapContainer.innerHTML = svgData
@@ -497,7 +498,7 @@ const startGame = async (source: DungeonSource = { file: getSelectedDungeon("dun
   const gameSection = document.getElementById("game")
   const errorMessage = document.getElementById("load-error")
   errorMessage.hidden = true
-  document.getElementById("game-summary").classList.add("hide")
+  gameSummary.close()
   menu.classList.add("hide")
   gameSection.classList.add("hide")
   deselectDungeon()
@@ -544,7 +545,6 @@ const showGameSummary = ({
   treasuresFound,
   endResult,
 }: GameResult): void => {
-  const gameSummary = document.getElementById("game-summary")!
   const defeatGraphic = document.getElementById("defeat-graphic")!
   const victoryGraphic = document.getElementById("victory-graphic")!
   const escapeGraphic = document.getElementById("escape-graphic")!
@@ -632,7 +632,8 @@ const showGameSummary = ({
       moreTreasuresSecrets.textContent = `There are more treasures to be discovered in The ${title}`
   }
 
-  gameSummary.classList.remove("hide")
+  gameSummary.showModal()
+  gameSummary.querySelector(".game-summary-content").scrollTop = 0
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -646,10 +647,7 @@ const gameEnd = (result: GameResult) => {
   if (result.turn > 2) showGameSummary(result)
 }
 
-document.getElementById("game-summary-close-button").addEventListener("click", () => {
-  document.getElementById("game-summary").classList.add("hide")
-})
-document.querySelector(".game-summary-content").addEventListener("click", (event) => event.stopPropagation())
+document.getElementById("game-summary-close-button").addEventListener("click", () => gameSummary.close())
 document.getElementById("try-again").addEventListener("click", () => startGame(currentSource))
 document.getElementById("try-random").addEventListener("click", tryRandom)
 startButton.addEventListener("click", () => startGame())

@@ -1,3 +1,4 @@
+import { parseEncounter } from "./encounters"
 import { JsonNote, NoteType, Note } from "./dungeon"
 import {
   aAn,
@@ -14,39 +15,28 @@ import {
 } from "./utilties"
 
 export const notePatterns = [
-  /(?<npc_desc>[A-Za-z-,\s]+)\. (?<npc_desire>Can be convinced to help you in your mission)./,
-  /(?<enemy>[A-Za-z-,\s]+), (?<npc_state>lying in ambush)./,
-  /(?<feature>[A-Za-z-\s]+ depicting a scene of [A-Za-z-\s]+.)/,
-  /(?<feature>[A-Za-z-\s]+ depicting (?<depictedNPC>[A-Za-z-\s]+)(?: with (?<magic_noun>[A-Za-z-\s]+) in one hand and a symbol of (?<symbol>[A-Za-z-\s]+) in the other).)/,
-  /(?<feature>[A-Za-z-\s]+ depicting the [A-Za-z-\s]+ around the [A-Za-z-\s]+(?: as it looked in the distant past)?.)/,
-  /(?<feature>[A-Za-z-\s]+, totally destroyed by (?:fire|mold|(?<enemy>[A-Za-z-\s]+) vandals).)/,
-  /A mosaic of (?<symbol>[A-Za-z-\s]+) pattern on the (?:floor|walls|ceiling)/,
-  /(?<writing>[A-Za-z-\s]+) on the (?:wall|floor|ceiling)(?: painted in blood): (?<sign>[A-Za-z-\s]+)/,
+  /^(?<rear>A rear entrance into [A-Za-z-\s]+)\. (?<more>.+)$/,
+  /^(?<rear>A rear entrance into [A-Za-z-\s]+)\.$/,
   /(?<remains>Remains of an? [A-Za-z-\s]+) apparently killed by (?<enemy>[A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) clutched in his hands./,
   /(?<remains>Remains of an? [A-Za-z-\s]+) apparently killed by (?<enemy>[A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) in his hands./,
   /(?<remains>Remains of an? [A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) clutched in his hands./,
   /(?<remains>Remains of an? [A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) in his hands./,
-  /(?<rear>A rear entrance into [A-Za-z-\s]+)\.$/,
-  /(?<rear>A rear entrance into [A-Za-z-\s]+)\. (?<more>[A-Za-z-,\s]+\.)/,
   /(?<feature>A (?:lifelike )?(?:statue|sculpture) of [A-Za-z-,\s]+), (?<item>[A-Za-z-,\s]+) in its hands./,
   /(?<item>[A-Za-z-,\s]+) hovering (?<hovering>[A-Za-z-,\s]+)./,
   /(?<item>[A-Za-z-,\s]+) in the middle of a (?<feature>[A-Za-z-\s]+)./,
-  /(?<npc_desc>[A-Za-z-,\s]+), (?<npc_state>locked [A-Za-z-,\s]+)./,
   /(?<item>[A-Za-z-,\s]+) locked in a (?<locked>magical |mechanical | )(?<container>safe)./,
   /(?<item>[A-Za-z-,\s]+) in a (?<feature>(?:shattered |glass |)(?:display|trophy|curio) case)./,
   /(?<item>[A-Za-z-,\s]+) in a (?<locked>magically locked )(?<feature>(?:display|trophy|curio) case)./,
   /(?<item>[A-Za-z-,\s]+) on a (?<feature>pedestal(?: table)?)./,
   /(?<item>[A-Za-z-,\s]+) on an altar./,
-  /A (?<corpse>[A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) (nearby|close to it|close by)./,
+  /^An? (?<corpse>[A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) (nearby|close to it|close by)./,
   /(?<dying>A dying (?<creature>[A-Za-z-\s]+)), (?<item>[A-Za-z-,\s]+) among his belongings./,
   /(?<body>A [A-Za-z-,\s]+)(?: (?<npc_class>[A-Za-z-,\s]+)) with (?<item>[A-Za-z-,\s]+) in their hands./,
   /(?<hidden>(?<within>A [A-Za-z-,\s]+)) (?:conceals|hides) (?<item>[A-Za-z-,\s]+)./,
-  /(?<feature>A (sign|writing) on the wall( painted in blood)?): (?<writing>[A-Za-z-,\s]+)/,
   /(?<feature>[A-Za-z-,\s]+? (?<object>[a-z]+)(\son a lectern|\son the wall|\son the ground)?), (?<action>[A-Za-z-,\s]+) (when|if) (?<trigger>[A-Za-z-,\s]+)./,
   /(?<feature>The [A-Za-z-,\s]+ is filled with (?<object>[A-Za-z-,\s]+).) It (?<action>[A-Za-z-,\s]+) when (?<trigger>[A-Za-z-,\s]+)./,
   /(?<item>[A-Za-z-,\s]+) (?:tucked under|among|at the|hidden in) (?<hidden>[A-Za-z-,\s]+)./,
   /(?<item>[A-Za-z-\s]+) under (?<hidden>[A-Za-z-,\s]+)./,
-  /(?<npc_desc>[A-Za-z-,\s]+), (?<doing>[A-Za-z-,\s]+) (?:in a corner|on the ground)./,
   /(?<door>[A-Za-z-,\s]+) with (?<keyholes>(a|two|three|four) keyholes?) (?:on the|to the) (?<direction>(north|south|east|west))(?:ern wall)?/,
   /(?<door>[A-Za-z-,\s]+) (?:on the|to the) (?<direction>(north|south|east|west))(?:ern wall)?/,
   /(?<container>[A-Za-z-,\s]+) containing (?<item>[A-Za-z-,\s]+)./,
@@ -54,9 +44,6 @@ export const notePatterns = [
   /(?<container>[A-Za-z-,\s]+) holds (?<item>[A-Za-z-,\s]+)./,
   /(?<container>[A-Za-z-,\s]+) with (?<item>[A-Za-z-,\s]+)./,
   /(?<item>[A-Za-z-,\s]+) in (?<container>[A-Za-z-,\s]+)./,
-  /(?<npc_desc>[A-Za-z-,\s]+)\. (?<npc_desire>Wants to pay you to get rid of (?<item>[A-Za-z-,\s]+))./,
-  /(?<npc_desc>[A-Za-z-,\s]+)\. (?<npc_desire>[A-Za-z-,\s]+)./,
-  /(?<npc_desc>[A-Za-z-,\s]+), (?<npc_state>[A-Za-z-,\s]+)./,
 ]
 
 export const isSecret = (note: null | RegExpMatchArray) =>
@@ -80,7 +67,6 @@ export const matchType = (note: null | RegExpMatchArray): NoteType => {
   if (note.groups.more) return NoteType.more
   if (note.groups.door) return NoteType.door
   if (note.groups.body) return NoteType.body
-  if (note.groups.body) return NoteType.body
   if (note.groups.corpse) return NoteType.corpse
   if (note.groups.remains) return NoteType.remains
   if (note.groups.dying) return NoteType.dying
@@ -102,6 +88,10 @@ export const parseItems = (items: string): string[] =>
   )
 
 export const parseNote = (note: JsonNote & { id: number }): Note | [Note, Note] => {
+  // Interpret offers and named objects before the generic "item in container" patterns.
+  const encounter = parseEncounter(note.text)
+  if (encounter) return { ...note, type: NoteType.encounter, ...encounter }
+
   const match: RegExpMatchArray | null = matchNote(note.text)
   const type = matchType(match)
 
@@ -198,6 +188,10 @@ export const parseNote = (note: JsonNote & { id: number }): Note | [Note, Note] 
       return { ...note, type, ...match.groups, items, ...containerStates }
     }
     case NoteType.curious: {
+      const { feature } = match.groups
+      // In "a statue of a wolf" the target is the statue, not the wolf.
+      if (feature.startsWith("A statue of ")) match.groups.object = "statue"
+      if (feature.startsWith("A fresco on ")) match.groups.object = "fresco"
       const imperative = curiousImperative(match.groups)
       const curiousStates = {
         message: curiousMessage(match.groups),

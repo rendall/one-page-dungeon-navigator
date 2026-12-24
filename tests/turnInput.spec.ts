@@ -38,3 +38,15 @@ test("alternating clicks and keys releases all listeners before the next turn", 
     expect(await input).toBe(turn % 2 ? "x" : "attack 2")
   }
 })
+
+test.each(["Enter", " "])("Tab and %s select the focused interaction", async (key) => {
+  const { keyboard, controls, press, expectListeners } = setup()
+  controls[1].dataset.command = "use 17"
+  const input = getNextInput(keyboard, controls)
+  expect(press("Tab")).toBe(true)
+  expectListeners(1)
+  Object.defineProperty(keyboard, "activeElement", { value: controls[1] })
+  expect(press(key)).toBe(false)
+  expect(await input).toBe("use 17")
+  expectListeners(0)
+})

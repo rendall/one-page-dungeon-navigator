@@ -127,7 +127,7 @@ export const hasProperty = (obj: unknown, property: string, pred: (value: unknow
 export const period = (str: string): string =>
   str.length === 0
     ? ""
-    : /[?!]$/.test(str.trim())
+    : /[?!]$|[.?!]”$/.test(str.trim())
     ? str
     : /\.$/.test(str.trim())
     ? period(str.trim().slice(0, -1))
@@ -332,8 +332,7 @@ export const groupAgents = (agentDescriptions: string[]) => {
 export const inventoryMessage = (inventory?: string[]) => {
   if (!inventory) return ""
   const keySort = (a: string, b: string) => (a.endsWith("key") ? -1 : b.endsWith("key") ? 1 : 0) // keys should always be the first item listed
-  const itemCount = inventory
-    // .map((item) => item.toLowerCase())
+  const itemCount = [...inventory]
     .sort(keySort)
     .reduce((acc: { [key: string]: number }, curr: string) => ({ ...acc, [curr]: (acc[curr] || 0) + 1 }), {})
   const items = Object.entries(itemCount).map(([item, count]: [string, number]) => addCount(count, item))
@@ -399,8 +398,11 @@ export const curiousImperative = ({ feature, trigger, object }: { [key: string]:
 
 export const curiousMessage = ({ trigger, action, feature, object }: { [key: string]: string }): string => {
   const imperative = curiousImperative({ feature, action, trigger, object })
-  const actionResult = action.replace(/a person/, "you").replace(/\bhis\b/, "your")
-  if (trigger === "the knob is touched") return `When you touch the knob, ${toThe(feature)} ${actionResult}`
+  const actionResult = action
+    .replace(/a person/, "you")
+    .replace(/\bhis\b/, "your")
+    .replace("to breath under water", "to breathe underwater")
+  if (trigger === "the knob is touched") return `When you touch the knob, ${toThe(feature)} ${actionResult}.`
   return `When you ${deCapitalize(imperative)}, it ${actionResult}.`
 }
 

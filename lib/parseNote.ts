@@ -30,13 +30,14 @@ export const notePatterns = [
   /(?<item>[A-Za-z-,\s]+) in a (?<feature>(?:shattered |glass |)(?:display|trophy|curio) case)./,
   /(?<item>[A-Za-z-,\s]+) in a (?<locked>magically locked )(?<feature>(?:display|trophy|curio) case)./,
   /(?<item>[A-Za-z-,\s]+) on a (?<feature>pedestal(?: table)?)./,
-  /(?<item>[A-Za-z-,\s]+) on an altar./,
+  /^(?<item>[A-Za-z-,\s]+) on an (?<feature>altar)\.?$/,
   /^An? (?<corpse>[A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) (nearby|close to it|close by)./,
   /(?<dying>A dying (?<creature>[A-Za-z-\s]+)), (?<item>[A-Za-z-,\s]+) among his belongings./,
   /(?<body>A [A-Za-z-,\s]+)(?: (?<npc_class>[A-Za-z-,\s]+)) with (?<item>[A-Za-z-,\s]+) in their hands./,
   /(?<hidden>(?<within>A [A-Za-z-,\s]+)) (?:conceals|hides) (?<item>[A-Za-z-,\s]+)./,
-  /(?<feature>[A-Za-z-,\s]+? (?<object>[a-z]+)(\son a lectern|\son the wall|\son the ground)?), (?<action>[A-Za-z-,\s]+) (when|if) (?<trigger>[A-Za-z-,\s]+)./,
-  /(?<feature>The [A-Za-z-,\s]+ is filled with (?<object>[A-Za-z-,\s]+).) It (?<action>[A-Za-z-,\s]+) when (?<trigger>[A-Za-z-,\s]+)./,
+  // A comma in "It spawns a mysterious, …" belongs to the reward, not the feature.
+  /^(?<feature>The [A-Za-z-\s]+ is filled with (?<object>[A-Za-z-\s]+)\.) It (?<action>[A-Za-z-,\s]+) when (?<trigger>[A-Za-z-\s]+)\.?$/,
+  /^(?<feature>[A-Za-z-,\s]+? (?<object>[a-z]+)(\son a lectern|\son the wall|\son the ground)?), (?<action>[A-Za-z-,\s]+) (when|if) (?<trigger>[A-Za-z-,\s]+)./,
   /(?<item>[A-Za-z-,\s]+) (?:tucked under|among|at the|hidden in) (?<hidden>[A-Za-z-,\s]+)./,
   /(?<item>[A-Za-z-\s]+) under (?<hidden>[A-Za-z-,\s]+)./,
   /(?<door>[A-Za-z-,\s]+) with (?<keyholes>(a|two|three|four) keyholes?) (?:on the|to the) (?<direction>(north|south|east|west))(?:ern wall)?/,
@@ -123,7 +124,7 @@ export const parseNote = (note: JsonNote & { id: number }): Note | [Note, Note] 
       const noteText = note.text.replace("magically locked ", "")
       const featureStates = {
         pristine: `Here is ${deCapitalize(noteText)}`,
-        empty: `Here is ${deCapitalize(match.groups.feature)}`,
+        empty: match.groups.feature === "altar" ? "The altar is empty." : `Here is ${deCapitalize(match.groups.feature)}`,
         message: `You take ${toThe(match.groups.item)}`,
         items,
       }

@@ -284,6 +284,38 @@ test("a key beside an incenerated body can unlock the gate (seed 651767673)", ()
   expect(input("east").room).toBe(1)
 })
 
+test("the golden key on an altar can be collected once and opens a gate with a second key", () => {
+  const input = play(
+    ["A round iron door with two keyholes on the eastern wall.", "A golden key on an altar."],
+    ["a golden key"],
+    [],
+    [],
+    DoorType.double
+  )
+  expect(input("init").description).toContain("a golden key on an altar")
+  expect(input("east").message).toContain("locked")
+  const search = input("search")
+  expect(search.message).toContain("two golden keys")
+  expect(search.description).toContain("The altar is empty.")
+  expect(input("search").message).toContain("nothing")
+  expect(input("east").room).toBe(1)
+  expect(input("west").description).toContain("The altar is empty.")
+})
+
+test("the Abbey of the Evil vapour hides its effect and awards the whole shield once", () => {
+  const shield = "a mysterious, sticky to touch shield"
+  const input = play([`The large room is filled with swirly vapour. It spawns ${shield} when breathed in.`])
+  const start = input("init")
+  expect(start.description).toContain("The large room is filled with swirly vapour.")
+  expect(start.description).not.toMatch(/spawns|mysterious|shield/)
+  expect(start.imperatives).toEqual([["Breathe in the swirly vapour", "use 0"]])
+  const breathed = input("use")
+  expect(breathed.message).toContain(`You now have ${shield}.`)
+  expect(breathed.imperatives).toBeUndefined()
+  expect(input("use").message).toContain("nothing else")
+  expect(input("info").message).toContain(`You now have ${shield}.`)
+})
+
 test("multiple items beside a body in Darkstone Citadel remain distinct", () => {
   expect(
     parseNote({

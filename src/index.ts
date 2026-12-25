@@ -29,13 +29,32 @@ const INSTRUCTIONS = `
 
 type DungeonFiles = [string, Dungeon]
 
+// Watabou's red paths define clipping regions. Stripping their clipPath
+// wrappers paints those paths over the map. Only allow local Watabou clips.
+const mapPurifier = DOMPurify()
+mapPurifier.addHook("uponSanitizeAttribute", (node, attr) => {
+  if (attr.attrName === "id") {
+    attr.keepAttr = node.localName === "clipPath" && /^instance\d+$/.test(attr.attrValue)
+  }
+  if (attr.attrName === "clip-path") {
+    attr.keepAttr = node.localName === "g" && /^url\(#instance\d+\)$/.test(attr.attrValue)
+  }
+  // The clipped shading layer would otherwise cover the floor and its grid.
+  if (attr.attrName === "style") {
+    attr.keepAttr = node.localName === "g" && attr.attrValue === "mix-blend-mode: multiply"
+  }
+})
+
 const generateDungeon = async (source: DungeonSource, signal: AbortSignal): Promise<DungeonFiles> => {
   const response = await fetch(dungeonUrl(location.origin + "/api/dungeon", source), { signal })
   if (!response.ok) throw new Error("Dungeon generation failed: " + response.status)
   const pair = await response.json()
-  const svg = DOMPurify.sanitize(pair.svg, {
-    ALLOWED_TAGS: ["svg", "g", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline"],
+  const svg = mapPurifier.sanitize(pair.svg, {
+    ALLOWED_TAGS: ["svg", "g", "clipPath", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline"],
     ALLOWED_ATTR: [
+      "id",
+      "clip-path",
+      "style",
       "width",
       "height",
       "x",

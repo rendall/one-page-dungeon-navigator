@@ -174,6 +174,35 @@ test("dungeon links and browser history", async (t) => {
     assert.deepEqual(requests, [])
   })
 
+  await t.test("generated maps keep local clips and render like bundled maps", async (t) => {
+    const base = "dist/dungeons/" + tagged.file
+    const dungeon = JSON.parse(readFileSync(base + ".json", "utf8"))
+    const svg = readFileSync(base + ".svg", "utf8").replace(
+      "<g>",
+      '<g id="unexpected-id" clip-path="url(/other.svg#instance15)" style="display: none">'
+    )
+    const { page } = await visit(t, "?seed=15", (route) => route.fulfill({ json: { dungeon, svg } }))
+    await page.locator("#avatar").waitFor()
+    const map = page.locator("#dungeon-svg")
+    const red = map.locator('path[fill="#FF0000"]')
+    assert.ok((await red.count()) > 0)
+    assert.ok(await red.evaluateAll((paths) => paths.every((path) => path.closest("clipPath"))))
+    const clips = map.locator("clipPath")
+    assert.equal(await clips.count(), 2)
+    for (const clip of await clips.all()) {
+      const id = await clip.getAttribute("id")
+      assert.equal(await map.locator(`g[clip-path="url(#${id})"]`).count(), 1)
+    }
+    assert.equal(await map.locator('[id="unexpected-id"], [clip-path*="other.svg"], g[style*="display"]').count(), 0)
+    assert.equal(await map.locator('g[style="mix-blend-mode: multiply"]').count(), 1)
+
+    const generated = await page.locator("#map-container").screenshot()
+    await page.goto(home + "?seed=" + tagged.seed)
+    await checkDungeon(page, tagged)
+    const bundled = await page.locator("#map-container").screenshot()
+    assert.ok(generated.equals(bundled), "The same map should render identically through either loading path")
+  })
+
   await t.test("a tagged variant uses the backend and Forward cancels a pending history load", async (t) => {
     const variant = { seed: tagged.seed, tags: "small,wet", title: "Test dungeon" }
     const base = "dist/dungeons/" + tagged.file

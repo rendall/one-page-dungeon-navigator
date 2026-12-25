@@ -8,12 +8,14 @@ const messages = [
   "This dungeon lies deeper than expected…",
 ]
 
-export async function prepareExpedition<T>(load: (signal: AbortSignal) => Promise<T>): Promise<T | null> {
+export async function prepareExpedition<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+  controller: AbortController
+): Promise<T | null> {
   const panel = document.getElementById("expedition")
   const message = document.getElementById("expedition-message")
   const bar = document.getElementById("expedition-fill")
   const back = document.getElementById("expedition-back")
-  const controller = new AbortController()
   const cancel = () => controller.abort()
   const onKey = (event: KeyboardEvent) => {
     if (event.key === "Escape") cancel()
@@ -35,6 +37,15 @@ export async function prepareExpedition<T>(load: (signal: AbortSignal) => Promis
     }, 3000)
   }, 180)
 
+  function cleanup() {
+    window.clearTimeout(show)
+    window.clearInterval(messageTimer)
+    back.removeEventListener("click", cancel)
+    document.removeEventListener("keydown", onKey)
+    panel.hidden = true
+  }
+  // Release the shared panel before a history navigation starts the next load.
+  controller.signal.addEventListener("abort", cleanup, { once: true })
   try {
     const files = await load(controller.signal)
     window.clearInterval(messageTimer)
@@ -49,10 +60,7 @@ export async function prepareExpedition<T>(load: (signal: AbortSignal) => Promis
     if (controller.signal.aborted) return null
     throw error
   } finally {
-    window.clearTimeout(show)
-    window.clearInterval(messageTimer)
-    back.removeEventListener("click", cancel)
-    document.removeEventListener("keydown", onKey)
-    panel.hidden = true
+    controller.signal.removeEventListener("abort", cleanup)
+    if (!controller.signal.aborted) cleanup()
   }
 }

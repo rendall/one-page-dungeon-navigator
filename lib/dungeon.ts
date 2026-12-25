@@ -87,6 +87,7 @@ export type Water = {
  * JSON object */
 export type JsonDungeon = {
   seed?: number
+  tags?: string
   version: string
   title: string
   story: string

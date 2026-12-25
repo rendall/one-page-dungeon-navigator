@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { DungeonSource, dungeonUrl, findDungeon } from "./dungeonLinks"
 import { getNextInput } from "./turnInput"
 import { createActionLog } from "./actionLog"
 import DOMPurify from "dompurify"
@@ -26,52 +27,54 @@ const INSTRUCTIONS = `
 </ul>
 <hr/>`
 
-type DungeonSource = { file: string } | { seed: string; tags: string }
+type DungeonFiles = [string, Dungeon]
 
-const loadFiles = async (source: DungeonSource, signal?: AbortSignal): Promise<[string, Dungeon]> => {
-  if ("seed" in source) {
-    const params = new URLSearchParams({ seed: source.seed })
-    if (source.tags) params.set("tags", source.tags)
-    const response = await fetch("/api/dungeon?" + params, { signal })
-    if (!response.ok) throw new Error("Dungeon generation failed: " + response.status)
-    const pair = await response.json()
-    const svg = DOMPurify.sanitize(pair.svg, {
-      ALLOWED_TAGS: ["svg", "g", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline"],
-      ALLOWED_ATTR: [
-        "width",
-        "height",
-        "x",
-        "y",
-        "cx",
-        "cy",
-        "r",
-        "rx",
-        "ry",
-        "x1",
-        "x2",
-        "y1",
-        "y2",
-        "points",
-        "transform",
-        "d",
-        "fill",
-        "fill-rule",
-        "fill-opacity",
-        "stroke",
-        "stroke-width",
-        "stroke-opacity",
-        "stroke-linejoin",
-        "stroke-linecap",
-        "opacity",
-      ],
-    })
-    return [svg, pair.dungeon]
+const generateDungeon = async (source: DungeonSource, signal: AbortSignal): Promise<DungeonFiles> => {
+  const response = await fetch(dungeonUrl(location.origin + "/api/dungeon", source), { signal })
+  if (!response.ok) throw new Error("Dungeon generation failed: " + response.status)
+  const pair = await response.json()
+  const svg = DOMPurify.sanitize(pair.svg, {
+    ALLOWED_TAGS: ["svg", "g", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline"],
+    ALLOWED_ATTR: [
+      "width",
+      "height",
+      "x",
+      "y",
+      "cx",
+      "cy",
+      "r",
+      "rx",
+      "ry",
+      "x1",
+      "x2",
+      "y1",
+      "y2",
+      "points",
+      "transform",
+      "d",
+      "fill",
+      "fill-rule",
+      "fill-opacity",
+      "stroke",
+      "stroke-width",
+      "stroke-opacity",
+      "stroke-linejoin",
+      "stroke-linecap",
+      "opacity",
+    ],
+  })
+  return [svg, pair.dungeon]
+}
+
+const loadFiles = async (source: DungeonSource, controller: AbortController): Promise<DungeonFiles | null> => {
+  if (source.file) {
+    const base = "dungeons/" + source.file
+    const { signal } = controller
+    const [image, data] = await Promise.all([fetch(base + ".svg", { signal }), fetch(base + ".json", { signal })])
+    if (image.ok && data.ok) return [await image.text(), await data.json()]
+    // A previous page can outlive its static files during a deployment.
   }
-
-  const base = "dungeons/" + source.file
-  const [image, data] = await Promise.all([fetch(base + ".svg"), fetch(base + ".json")])
-  if (!image.ok || !data.ok) throw new Error("Could not load the selected dungeon.")
-  return [await image.text(), await data.json()]
+  return prepareExpedition((signal) => generateDungeon(source, signal), controller)
 }
 
 const startButton = document.getElementById("start-button")
@@ -283,7 +286,7 @@ const getAction = (key: string): Action => {
   return mapping[key] ?? "noop"
 }
 
-const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
+const gameLoop = async ([mapSvgData, dungeonData]: DungeonFiles, signal: AbortSignal, onReady: () => void) => {
   // init ui
   const svgContainer = document.querySelector("div#map-container") as HTMLDivElement
   const svg = displayMap(mapSvgData, svgContainer)
@@ -312,9 +315,11 @@ const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
   const initResult = inputToGame("init")
   log.render(initResult)
   showRoom(initResult)
+  onReady()
 
   const innerGameLoop = async (oldResult: GameOutput): Promise<GameOutput> => {
-    const input = await getNextInput(document, scroll.querySelectorAll<HTMLElement>(".control"))
+    const input = await getNextInput(document, scroll.querySelectorAll<HTMLElement>(".control"), signal)
+    signal.throwIfAborted()
     const isKey = input.length === 1 || input.startsWith("arrow")
     const action = isKey ? getAction(input) : input
 
@@ -348,31 +353,26 @@ const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
   }
 }
 
-const getSelectedDungeon = (selectId: string) => {
-  const select = document.getElementById(selectId) as HTMLSelectElement
-  if (select.value !== "") return select.value
-  const options = select.querySelectorAll("option")
-  const randomOption = options[Math.floor(Math.random() * options.length)]
-  return randomOption.value
-}
-
-const deselectDungeon = () => {
-  const selectElement = document.getElementById("dungeon-select") as HTMLSelectElement
-  const optionElement = selectElement.options[selectElement.selectedIndex]
-  if (optionElement) optionElement.selected = false
-}
-
-const clearSeed = () => {
-  const url = new URL(location.href)
-  if (!url.searchParams.has("seed")) return
-  url.searchParams.delete("seed")
-  url.searchParams.delete("tags")
-  history.replaceState(null, "", url)
-}
+const select = document.querySelector<HTMLSelectElement>("#dungeon-select")
+const catalog: DungeonSource[] = Array.from(select.options, (option) => ({
+  file: option.value,
+  seed: option.dataset.seed,
+  tags: option.dataset.tags,
+}))
 
 let currentSource: DungeonSource
+let activeGame: AbortController
 
-const startGame = async (source: DungeonSource = { file: getSelectedDungeon("dungeon-select") }) => {
+function randomDungeon() {
+  const choices = catalog.filter((entry) => entry !== currentSource)
+  return choices[Math.floor(Math.random() * choices.length)] ?? catalog[0]
+}
+
+const startGame = async (source: DungeonSource, navigation: "push" | "replace" = "push") => {
+  // Back and Forward can interrupt a download, a live turn, or an open summary.
+  activeGame?.abort()
+  const controller = new AbortController()
+  activeGame = controller
   const menu = document.getElementById("menu")
   const gameSection = document.getElementById("game")
   const errorMessage = document.getElementById("load-error")
@@ -380,35 +380,41 @@ const startGame = async (source: DungeonSource = { file: getSelectedDungeon("dun
   gameSummary.close()
   menu.classList.add("hide")
   gameSection.classList.add("hide")
-  deselectDungeon()
+  select.selectedIndex = -1
   document.getElementById("map-container").replaceChildren()
-  if ("file" in source) clearSeed()
 
   try {
-    const files =
-      "seed" in source ? await prepareExpedition((signal) => loadFiles(source, signal)) : await loadFiles(source)
+    const files = await loadFiles(source, controller)
+    if (activeGame !== controller) return
     if (!files) {
-      clearSeed()
+      const url = new URL(location.href)
+      url.searchParams.delete("seed")
+      url.searchParams.delete("tags")
+      history.replaceState(null, "", url)
       menu.classList.remove("hide")
-      document.getElementById("dungeon-select").focus()
+      select.focus()
       return
     }
 
-    currentSource = source
     gameSection.classList.remove("hide")
-    gameEnd(await gameLoop(files))
+    const result = await gameLoop(files, controller.signal, () => {
+      currentSource = source
+      const url = dungeonUrl(location.href, source)
+      if (url.href !== location.href) {
+        if (navigation === "push") history.pushState(null, "", url)
+        else history.replaceState(null, "", url)
+      }
+      document.title = files[1].title + " · One Page Dungeon Explorer"
+    })
+    if (!controller.signal.aborted) gameEnd(result)
   } catch (error) {
+    if (controller.signal.aborted) return
     console.error(error)
     gameSection.classList.add("hide")
     menu.classList.remove("hide")
     errorMessage.textContent = "Could not open this dungeon. Choose another dungeon or reload to try again."
     errorMessage.hidden = false
   }
-}
-
-const tryRandom = () => {
-  deselectDungeon()
-  startGame()
 }
 
 const showGameSummary = ({
@@ -427,6 +433,8 @@ const showGameSummary = ({
   const victoryGraphic = document.getElementById("victory-graphic")!
   const escapeGraphic = document.getElementById("escape-graphic")!
   const gameResultElement = document.getElementById("game-result")!
+  const mapLink = document.querySelector<HTMLAnchorElement>("#watabou-link")
+  mapLink.href = dungeonUrl("https://watabou.github.io/one-page-dungeon/", currentSource).href
   const defeatedByHeader = document.getElementById("defeated-by")!
   const defeatedByUL = document.getElementById("defeated-by-list")!
   const enemiesDefeatedUL = document.getElementById("enemies-defeated")!
@@ -469,7 +477,7 @@ const showGameSummary = ({
     const artifactResult = document.createElement("p")
     artifactResult.classList.add("game-result")
     artifactResult.innerText = message
-    gameResultElement.insertAdjacentElement("afterend", artifactResult)
+    mapLink.insertAdjacentElement("afterend", artifactResult)
   }
 
   if (boss) {
@@ -477,12 +485,13 @@ const showGameSummary = ({
     const bossResult = document.createElement("p")
     bossResult.classList.add("game-result")
     bossResult.innerText = message
-    gameResultElement.insertAdjacentElement("afterend", bossResult)
+    mapLink.insertAdjacentElement("afterend", bossResult)
   }
 
-  const defeatedByList = defeatedBy
-    ? tallyArray(defeatedBy).map(([count, enemy]) => (count === 1 ? enemy : addCount(count, enemy)))
-    : []
+  const defeatedByList =
+    endResult === "defeat" && defeatedBy
+      ? tallyArray(defeatedBy).map(([count, enemy]) => (count === 1 ? enemy : addCount(count, enemy)))
+      : []
 
   defeatedByHeader.textContent = endResult === "defeat" ? "You were defeated by:" : ""
   defeatedByUL.innerHTML = defeatedByList.map((enemy) => `<p>${enemy}</p>`).join("")
@@ -502,6 +511,7 @@ const showGameSummary = ({
     ? treasuresList.map((treasure) => `<p>${treasure}</p>`).join("")
     : "<p>none</p>"
 
+  moreTreasuresSecrets.textContent = ""
   if (endResult !== "defeat") {
     if (moreSecrets && moreTreasures)
       moreTreasuresSecrets.textContent = `There are more secrets and treasures to be discovered in The ${title}`
@@ -514,7 +524,6 @@ const showGameSummary = ({
   gameSummary.querySelector(".game-summary-content").scrollTop = 0
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const gameEnd = (result: GameResult) => {
   const gameSection = document.querySelector("section#game")
   gameSection.classList.add("hide")
@@ -522,13 +531,18 @@ const gameEnd = (result: GameResult) => {
   const menuSection = document.querySelector("section#menu")
   menuSection.classList.remove("hide")
 
-  if (result.turn > 2) showGameSummary(result)
+  if (result.turn > 2 || result.endResult !== "escape") showGameSummary(result)
 }
 
 document.getElementById("game-summary-close-button").addEventListener("click", () => gameSummary.close())
 document.getElementById("try-again").addEventListener("click", () => startGame(currentSource))
-document.getElementById("try-random").addEventListener("click", tryRandom)
-startButton.addEventListener("click", () => startGame())
+document.getElementById("try-random").addEventListener("click", () => startGame(randomDungeon()))
+startButton.addEventListener("click", () => startGame(catalog[select.selectedIndex] ?? randomDungeon()))
 
-const params = new URLSearchParams(location.search)
-startGame(params.has("seed") ? { seed: params.get("seed"), tags: params.get("tags") ?? "" } : undefined)
+function openLocation() {
+  const linked = findDungeon(new URLSearchParams(location.search), catalog)
+  startGame(linked ?? randomDungeon(), "replace")
+}
+
+window.addEventListener("popstate", openLocation)
+openLocation()

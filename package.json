@@ -11,7 +11,7 @@
     "clean": "rm ./lib/*.js --force && rm ./scripts/*.js --force && rm ./src/*.js --force",
     "combat": "node ./scripts/combat-checker.js",
     "combat:watch": "nodemon -e ts -w ./lib --exec 'clear && npm run clean && npm run build:node && npm run combat'",
-    "fix": "node ./scripts/generate-options.js && node ./scripts/insert-seeds.js && npm run clean && prettier . --write && prettier --write --parser html '**/*.svg'",
+    "fix": "npm run clean && prettier . --write && prettier --write --parser html '**/*.svg'",
     "game": "npx tsc ./scripts/node.ts && node ./scripts/node.js",
     "lint": "npx eslint . --ext ts",
     "lint:watch": "node ./scripts/eslint-watch.js",

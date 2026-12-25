@@ -16,9 +16,13 @@ Open [Blackmist Prison](https://one-map.netlify.app/?seed=1602138880) to play a 
 
 After victory, defeat or escape, **View full map on Watabou** opens One Page Dungeon in a new tab with the same seed and tags. Watabou regenerates the map, so future generator updates may change it.
 
+Shared links for bundled dungeons include the dungeon title, the opening of its story and a cropped map of the entrance. Other seeds and different combinations of tags keep the generic Dungeon Explorer preview.
+
 ### Bundled maps
 
 The 99 bundled dungeons were exported from One Page Dungeon 1.2.7. Each JSON file in `static/dungeons` stores its numeric `seed` and optional comma-separated `tags`. Keep the matching SVG and Markdown notes beside it with the same filename stem. The build reads the JSON metadata to generate the selection menu, checks for duplicate seeds and requires a matching SVG. Only the selected dungeon’s JSON and SVG are fetched during play.
+
+After webpack finishes, `npm run build` generates a playable HTML page and a 1200 × 630 PNG for each bundled seed in `dist/previews`. Netlify uses `dist/_redirects` to serve the right page at the original seeded URL. Link previews work without JavaScript or a call to Watabou. The build uses Netlify’s `DEPLOY_PRIME_URL` or `URL` for absolute links, with `https://one-map.netlify.app` as the local default.
 
 ### Run locally
 
@@ -102,4 +106,5 @@ Rewards from interacting with people and objects count too. A trade for treasure
 ### Test
 
 - `npm run test`
+- `npm run build && node --test tests/dungeon-links.test.cjs` checks the preview metadata and images for every bundled seed using Netlify’s local redirect handler, then tests navigation in Chromium.
 - `npm run build && node --test --test-concurrency=1 tests/*.test.cjs` checks action scrolling, combat, room interactions, dungeon selection and replay in Chromium at desktop and phone sizes. On macOS or Windows, set `CHROMIUM_PATH` as described above.

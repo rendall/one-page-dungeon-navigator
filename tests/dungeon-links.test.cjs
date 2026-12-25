@@ -1,11 +1,85 @@
 const assert = require("node:assert/strict")
+const { hash } = require("node:crypto")
 const { readFileSync } = require("node:fs")
 const test = require("node:test")
+const { RedirectsHandler } = require("@netlify/redirects")
+const { DomUtils, parseDocument } = require("htmlparser2")
 const { chromium } = require("playwright-core")
+const sharp = require("sharp")
 const catalog = require("../scripts/bundled-dungeons.cjs")()
-const home = "http://localhost/index.html"
+const home = "http://localhost/"
 const tagged = catalog.find((entry) => entry.tags)
 const plain = catalog.find((entry) => !entry.tags)
+const netlify = new RedirectsHandler({ projectDir: process.cwd(), publicDir: "dist", configPath: "netlify.toml" })
+
+async function pagePath(url) {
+  const match = await netlify.match(new Request(url))
+  if (!match) return "/index.html"
+  assert.equal(match.statusCode, 200)
+  assert.ok(match.force, "The rewrite must take precedence over index.html")
+  return match.target.pathname
+}
+
+// Inspect the initial response, just as a crawler without JavaScript would.
+function metadata(path) {
+  const html = readFileSync("dist" + path, "utf8")
+  const doc = parseDocument(html)
+  const tags = {}
+  for (const { attribs } of DomUtils.getElementsByTagName("meta", doc.children)) {
+    const key = attribs.property || attribs.name
+    assert.ok(!(key in tags), `Duplicate ${key} in ${path}`)
+    tags[key] = attribs.content
+  }
+  return tags
+}
+
+test("shared links serve each bundled dungeon's story and entrance image before JavaScript runs", async () => {
+  const origin = new URL(metadata("/index.html")["og:url"]).origin
+  const images = new Set()
+  for (const { seed, tags, title, file } of catalog) {
+    const path = await pagePath(home + "?seed=" + seed)
+    const meta = metadata(path)
+    const params = new URLSearchParams({ seed })
+    if (tags) params.set("tags", tags)
+    assert.equal(meta["og:url"], origin + "/?" + params)
+    assert.equal(await pagePath(meta["og:url"]), path)
+    assert.equal(await pagePath(home + `?tags=${tags}&seed=${seed}`), path)
+    assert.equal(await pagePath(home + "?seed=" + String(seed).padStart(10, "0")), path)
+    assert.equal(meta["og:title"], title)
+    const { story } = JSON.parse(readFileSync(`static/dungeons/${file}.json`, "utf8"))
+    assert.ok(meta["og:description"] && story.startsWith(meta["og:description"]))
+    assert.equal(meta["og:type"], "website")
+    assert.equal(meta["twitter:card"], "summary_large_image")
+    for (const key of ["title", "description", "image", "image:alt"]) {
+      assert.equal(meta["twitter:" + key], meta["og:" + key])
+    }
+
+    const image = new URL(meta["og:image"])
+    assert.equal(image.origin, origin)
+    assert.ok(meta["og:image:alt"].includes(title))
+    const png = readFileSync("dist" + image.pathname)
+    const { width, height, format } = await sharp(png).metadata()
+    assert.deepEqual([width, height, format], [1200, 630, "png"])
+    images.add(hash("sha256", png))
+  }
+  assert.equal(images.size, catalog.length)
+  assert.doesNotMatch(readFileSync("dist/service-worker.js", "utf8"), /previews\//)
+})
+
+test("other seeds and variants keep the generic preview and API route", async () => {
+  for (const query of [
+    "",
+    "?seed=15",
+    "?seed=15&tags=large",
+    `?seed=${tagged.seed}&tags=wet`,
+    `?seed=${plain.seed}&tags=wet`,
+  ]) {
+    assert.equal(await pagePath(home + query), "/index.html")
+  }
+  assert.equal(metadata("/index.html")["og:title"], "Dungeon Explorer")
+  const api = await netlify.match(new Request(home + "api/dungeon?seed=15"))
+  assert.equal(api.target.pathname, "/.netlify/functions/dungeon")
+})
 
 async function checkDungeon(page, { title, seed, tags }) {
   await page.getByRole("heading", { name: title, exact: true }).waitFor()
@@ -38,14 +112,14 @@ test("dungeon links and browser history", async (t) => {
     const requests = []
     const errors = []
     page.on("pageerror", (e) => errors.push(e.message))
-    await page.route("**/*", (route) => {
+    await page.route("**/*", async (route) => {
       const url = new URL(route.request().url())
       if (url.origin !== "http://localhost") return route.abort()
       if (url.pathname === "/api/dungeon") {
         requests.push(Object.fromEntries(url.searchParams))
         return backend ? backend(route, requests.length) : route.abort()
       }
-      return route.fulfill({ path: "dist" + url.pathname })
+      return route.fulfill({ path: "dist" + (url.pathname === "/" ? await pagePath(url) : url.pathname) })
     })
     await page.goto(home + query)
     t.after(() => assert.deepEqual(errors, []))
@@ -93,6 +167,7 @@ test("dungeon links and browser history", async (t) => {
   await t.test("a bare bundled seed restores the correct tags and opens its Watabou map", async (t) => {
     const { page, requests } = await visit(t, "?seed=" + tagged.seed)
     await checkDungeon(page, tagged)
+    assert.equal(await page.locator('meta[property="og:title"]').getAttribute("content"), tagged.title)
     await page.keyboard.press("x")
     await page.keyboard.press("q")
     await checkMapLink(page, tagged)

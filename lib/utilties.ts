@@ -811,8 +811,8 @@ const treasureItems = [
 
 export const getRandomTreasureItem = () => getRandomElementOf(treasureItems)
 
-export const isTreasure = (item: string) =>
-  treasureItems.some((treasure) => item.match(new RegExp(`\\b${treasure}\\b`)))
+const treasurePattern = new RegExp(`\\b(?:${treasureItems.join("|")})\\b`, "i")
+export const isTreasure = (item: string) => treasurePattern.test(item)
 
 const weapons = [
   "axe",

@@ -41,6 +41,12 @@ function createControls(result: GameOutput, groups: EnemyGroups) {
     return control
   }
 
+  // Keep the finish action away from the last attack button so a second
+  // tap after the killing blow cannot end a run before the player loots.
+  if (result.finish) {
+    const label = result.finish === "complete" ? "Finish your expedition" : "End your expedition"
+    addTarget(label, "quit").classList.add("finish-expedition")
+  }
   result.exits.forEach((exit, i) => {
     const outside = exit.to === "outside"
     add(exit.description + (outside ? " (quit)" : ""), outside ? "q" : String(i + 1))
@@ -65,6 +71,7 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
   let controls: HTMLElement
   let latest: HTMLElement
   let lastScrollTop: number
+  let complete = false
 
   // The scroll range ends at the last button. Asking for the start of the
   // latest turn therefore bottom-aligns short turns and top-aligns long ones.
@@ -107,6 +114,16 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
       if (last?.matches("p.agent-message, p.message")) last.append(" ", feedback)
       else latest.append(feedback)
     }
+    if (!complete && result.finish === "complete") {
+      latest.append(
+        textElement(
+          "p",
+          "The dungeon falls silent. You’ve explored every chamber and defeated every enemy.",
+          "conquest-message"
+        )
+      )
+    }
+    complete = result.finish === "complete"
     controls = createControls(result, groups)
     room.append(latest, controls)
     room.classList.toggle("opening", opening)

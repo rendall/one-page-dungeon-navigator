@@ -51,7 +51,9 @@ import {
 import { activate, meet } from "./interactions"
 import { visibleExits } from "./roomClues"
 import { MenaceManifest, createMenaceManifest } from "./agentKeeper"
-import { analyzeDungeon, DungeonAnalysis } from "./parseDungeon"
+import { analyzeDungeon } from "./parseDungeon"
+import { expeditionProgress, finalGameResult } from "./gameResult"
+export type { GameResult } from "./gameResult"
 
 export type GameState = {
   id: number
@@ -70,6 +72,7 @@ export type GameState = {
 }
 
 export type GameOutput = {
+  finish?: "victory" | "complete"
   action: Action // This is the last action of the user
   healthMessage?: string
   message: string
@@ -905,8 +908,10 @@ export const game = (dungeon: Dungeon, options?: GameOptions): GameInterface => 
     if (gameState.turn > 0) {
       gameState = interpretInput({ ...gameState, action })
       const output = toOutput(gameState)
-      if (output.end) return toFinalGameResult(output, gameState, dungeonAnalysis)
-      else return output
+      const progress = expeditionProgress(dungeon, gameState, dungeonAnalysis.artifact)
+      if (output.end) return finalGameResult(output, gameState, dungeon.title, progress)
+      if (progress.canFinish) output.finish = progress.completion ? "complete" : "victory"
+      return output
     } else {
       if (action !== "init") throw new Error("The first call to the game must be 'init'")
       gameState = compose(advanceTurn, describeRoomFunc(dungeon), addStatusToRoom("visited"))(gameState)
@@ -915,53 +920,4 @@ export const game = (dungeon: Dungeon, options?: GameOptions): GameInterface => 
   }
 
   return gameInterface
-}
-
-export type GameResult = ReturnType<typeof toFinalGameResult>
-
-const toFinalGameResult = (
-  output: GameOutput,
-  { id, turn, player, agents, doors, action }: GameState,
-  { title, treasure, isTreasure, artifact }: DungeonAnalysis
-) => {
-  const defeatedBy = agents
-    .filter((agent) => agent.room === id)
-    .filter((agent) => agent.isEnemy)
-    .filter((agent) => !agent.statuses.includes("dead"))
-    .map((a) => a.name)
-  const enemiesDefeated = agents
-    .filter((agent) => agent.isEnemy)
-    .filter((agent) => agent.statuses.includes("dead"))
-    .map((enemy) => enemy.name)
-  const treasuresFound = player.inventory.filter(isTreasure) ?? []
-  const moreTreasures = treasure.length > (treasuresFound?.length ?? 0)
-  const moreSecrets = doors
-    .filter((door) => door.type === DoorType.secret)
-    .some((secretDoor) => !secretDoor.statuses.includes("open"))
-
-  const artifactFound = !!artifact && player.inventory?.includes(artifact)
-  const boss = agents.filter(isEnemy).find((agent) => agent.class === "boss")?.name
-
-  // victory is boss defeated or all defeated
-  const victory =
-    player.health >= 0 && (enemiesDefeated.includes(boss) || enemiesDefeated?.length === agents.filter(isEnemy)?.length)
-
-  const endResult: "victory" | "defeat" | "escape" = victory ? "victory" : player.health < 0 ? "defeat" : "escape"
-
-  return {
-    ...output,
-    action,
-    artifact,
-    artifactFound,
-    boss,
-    defeatedBy,
-    end: true,
-    enemiesDefeated,
-    moreSecrets,
-    moreTreasures,
-    title,
-    treasuresFound,
-    endResult,
-    turn,
-  }
 }

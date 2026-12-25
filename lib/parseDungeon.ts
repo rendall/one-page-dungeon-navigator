@@ -18,6 +18,7 @@ import {
   Room,
   Water,
 } from "./dungeon"
+import { storyArtifact } from "./artifacts"
 import { parseNote } from "./parseNote"
 import {
   hasProperty,
@@ -421,8 +422,6 @@ export const analyzeDungeon = (dungeon: Dungeon) => {
     /(?:Recently|Lately|Now) [\w\s]+ (squatted|controlled) by a (?:gang|party|band) of (?<enemies>[\w]+)/,
   ]
 
-  const artifactPatterns = [/[\w\s]+that (?<artifact>[\w\s,-]+), is (?:still )?hidden here/]
-
   const { title, story } = dungeon
 
   const getBoss = (title: string): string | undefined =>
@@ -448,11 +447,6 @@ export const analyzeDungeon = (dungeon: Dungeon) => {
       .reduce((all, regex) => (all[0] ? all : regex.test(story) ? [story.match(regex)] : [undefined]), [undefined])
       .filter((o) => o !== undefined)
       .flatMap((o) => o.groups.animal)[0]
-  const getArtifact = (story: string): string | undefined =>
-    artifactPatterns
-      .reduce((all, regex) => (all[0] ? all : regex.test(story) ? [story.match(regex)] : [undefined]), [undefined])
-      .filter((o) => o !== undefined)
-      .flatMap((o) => o.groups.artifact)[0]
 
   const notes = dungeon.rooms.filter((room) => room.notes).flatMap((room) => room.notes)
   const bossName = getBoss(title)
@@ -460,7 +454,7 @@ export const analyzeDungeon = (dungeon: Dungeon) => {
   const monsterName = getMonster(story)
   const enemies = getEnemies(story)
   const animal = getAnimal(story)
-  const artifact = getArtifact(story)
+  const artifact = storyArtifact(story)
   const items = notes
     .filter(isItemNote)
     .filter((note) => note.items)

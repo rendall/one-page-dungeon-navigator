@@ -86,6 +86,12 @@ test("an unarmed player receives one iron sword from the smith", () => {
   expect(input("info").message).toContain("attack is 3")
 })
 
+test("the smith leaves a named legendary blade intact", () => {
+  const input = play([smith], ["Ta, a legendary blade", "a rusty sword"])
+  input("init")
+  expect(input("use").message).toContain("Ta, a legendary blade and a sharpened sword")
+})
+
 test("a captive smith needs rescuing first, without spending a door key or the lockpicks", () => {
   const input = play(["A smith, locked in a cage.", "A chest holds lockpicks."], ["an iron key"])
   input("init")

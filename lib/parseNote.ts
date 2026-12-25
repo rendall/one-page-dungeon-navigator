@@ -1,3 +1,4 @@
+import { legendaryItem } from "./artifacts"
 import { parseEncounter } from "./encounters"
 import { JsonNote, NoteType, Note } from "./dungeon"
 import {
@@ -82,9 +83,9 @@ export const matchType = (note: null | RegExpMatchArray): NoteType => {
 export const parseItems = (items: string): string[] =>
   items.split(" and ").flatMap((item) =>
     item
-      .split(/(?<!mysterious|strange|uncanny|weird),/)
+      .split(/(?<!mysterious|strange|uncanny|weird),(?! a legendary )/)
       .map((item) => item.trim())
-      .map((item) => deCapitalize(item))
+      .map((item) => legendaryItem(item) ?? deCapitalize(item))
   )
 
 export const parseNote = (note: JsonNote & { id: number }): Note | [Note, Note] => {

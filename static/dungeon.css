@@ -216,6 +216,17 @@ li.control {
   align-content: center;
 }
 
+li.finish-expedition {
+  border-color: var(--accent-1);
+  color: #234b65;
+  font-weight: bold;
+}
+
+.conquest-message {
+  color: #234b65;
+  font-style: italic;
+}
+
 .enemy-count {
   margin-left: 0.35rem;
   font-size: 0.91em;
@@ -445,6 +456,7 @@ section#game {
   overflow-y: auto;
   overflow-wrap: anywhere;
   padding: 0 1rem 1rem;
+  line-height: 1.35;
 }
 
 #game-result {
@@ -468,6 +480,38 @@ section#game {
 
 .game-summary p {
   margin: 0;
+}
+
+.game-summary-content ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#artifact-recovered,
+#conquest {
+  margin: 1rem auto 0;
+  padding: 0.75rem;
+  max-width: 24rem;
+  background: #fcf5e5;
+  border-block: 1px solid #d5bb86;
+}
+
+#artifact-recovered h3,
+#conquest h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  color: #76501d;
+}
+
+#artifact-name {
+  font: bold 1.25rem/1.3 Georgia, serif;
+}
+
+#discovery-hint {
+  margin-top: 0.65rem;
+  font: italic 1rem/1.4 Georgia, serif;
+  color: #3b536d;
 }
 
 .summary-actions {

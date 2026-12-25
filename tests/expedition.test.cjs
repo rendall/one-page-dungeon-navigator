@@ -1,0 +1,87 @@
+const assert = require("node:assert/strict")
+const test = require("node:test")
+const { chromium } = require("playwright-core")
+
+// A tiny seeded map with a chest at the entrance and the boss in the next room.
+// Once the boss falls, the only thing left to discover is the artifact.
+const dungeon = {
+  seed: 1,
+  title: "Abbey of the Blood General",
+  story: "Word is that a legendary flask Raia is hidden here.",
+  version: "1.2.7",
+  rects: [
+    { x: 0, y: 0, w: 3, h: 3 },
+    { x: 4, y: 0, w: 3, h: 3, ending: true },
+    { x: 3, y: 1, w: 1, h: 1 },
+  ],
+  doors: [{ x: 3, y: 1, dir: { x: 1, y: 0 }, type: 0 }],
+  notes: [
+    {
+      text: "A chest holds an eldritch flail, a glowing scimitar, a magic knife and some gold.",
+      ref: "1",
+      pos: { x: 1, y: 1 },
+    },
+  ],
+  columns: [],
+  water: [],
+}
+const svg = `<svg xmlns="http://www.w3.org/2000/svg"><rect width="210" height="90"/>
+  <g transform="translate(0 0)"><g></g><g>
+    <path d="M 0,0"/><path d="M 0,0"/>
+    <path d="M 0,0 L 90,0 L 90,90 L 0,90"/>
+    <path d="M 120,0 L 210,0 L 210,90 L 120,90"/>
+    <path d="M 90,30 L 120,30 L 120,60 L 90,60"/>
+  </g></g></svg>`
+
+test("finishing and replaying an expedition keeps incomplete results spoiler-free", async (t) => {
+  const { default: serverChromium } = await import("@sparticuz/chromium")
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || (await serverChromium.executablePath()),
+  })
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 750 },
+    hasTouch: true,
+    isMobile: true,
+    serviceWorkers: "block",
+  })
+  page.setDefaultTimeout(5000)
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url())
+    if (url.origin !== "http://localhost") return route.abort()
+    if (url.pathname === "/api/dungeon") return route.fulfill({ json: { dungeon, svg } })
+    return route.fulfill({ path: "dist" + url.pathname })
+  })
+  await page.goto("http://localhost/index.html?seed=1")
+  const summary = page.locator("#game-summary")
+  const finish = page.locator(".finish-expedition")
+  async function defeatBoss() {
+    await page.locator("#avatar").waitFor()
+    await page.keyboard.press("x")
+    await page.keyboard.press("ArrowRight")
+    for (let turn = 0; turn < 20 && !(await finish.isVisible()); turn++) await page.keyboard.press("v")
+    assert.equal(await finish.innerText(), "End your expedition")
+  }
+
+  await defeatBoss()
+  await page.locator('[data-command="x"]').tap()
+  assert.equal(await finish.innerText(), "Finish your expedition")
+  await finish.tap()
+  await summary.waitFor()
+  const complete = await summary.innerText()
+  assert.match(complete, /Raia, a legendary flask/)
+  assert.match(complete, /All 2 rooms explored/)
+  assert.doesNotMatch(complete, /more to discover|0 secrets/)
+  assert.match(await page.innerText("#treasures-found"), /gold/)
+  assert.match(await page.innerText("#magical-finds"), /glowing scimitar/)
+
+  await page.click("#try-again")
+  await defeatBoss()
+  await finish.press("Enter")
+  await summary.waitFor()
+  const early = await summary.innerText()
+  assert.match(early, /Victory in the Abbey/)
+  assert.match(early, /There’s more to discover here\./)
+  assert.doesNotMatch(early, /Raia|artifact|secret|rooms explored|Complete conquest|\d+\s*(?:\/|out of)\s*\d+/i)
+  assert.equal(await page.textContent("#expedition-totals"), "")
+})

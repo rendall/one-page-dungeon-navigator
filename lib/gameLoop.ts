@@ -63,6 +63,7 @@ export type GameState = {
   message: string
   rooms?: RoomState[]
   isFleeing?: boolean
+  examinedId?: number
   healthChanged?: boolean
   potionsUsed?: number
   player: Player
@@ -120,7 +121,15 @@ type GameStateModifier = (gameState: GameState) => GameState
 
 type GameStateEntry = [keyof GameState, GameState[keyof GameState]]
 
-const clearProps: (keyof GameState)[] = ["error", "message", "end", "isFleeing", "healthChanged", "potionsUsed"]
+const clearProps: (keyof GameState)[] = [
+  "error",
+  "message",
+  "end",
+  "isFleeing",
+  "examinedId",
+  "healthChanged",
+  "potionsUsed",
+]
 
 /** Remove properties from GameState */
 export const resetState: GameStateModifier = (gameState: GameState): GameState => {
@@ -269,6 +278,7 @@ const handleUse =
     const next = {
       ...state,
       player,
+      ...(note.type === NoteType.encounter && note.kind === "examine" && { examinedId: note.id }),
       agents: result.agents ?? state.agents,
       healthChanged: player.health !== state.player.health,
     }
@@ -696,10 +706,12 @@ const fleeingEnemiesCheck: GameStateModifier = (gameState: GameState) => {
 
 const advanceTurn: GameStateModifier = (gameState: GameState) => ({ ...gameState, turn: gameState.turn + 1 })
 
-export const describeNote = (note: Note) => {
-  if (note.resolvedDescription) return note.resolvedDescription
+export const describeNote = (note: Note, examinedId?: number) => {
+  // The CLI prints both the action result and the room on this turn.
+  if (note.resolvedDescription && note.id !== examinedId) return note.resolvedDescription
   switch (note.type) {
     case NoteType.encounter:
+      if ("pristine" in note) return note.pristine
       if ("kind" in note && note.kind === "read") return note.text.split(":")[0] + "."
       return period(note.text)
     case "none":
@@ -722,10 +734,10 @@ export const describeNote = (note: Note) => {
   }
 }
 
-const describeNotes = (notes: Note[]): string =>
+const describeNotes = (notes: Note[], examinedId?: number): string =>
   notes
     .filter((note) => !note.statuses?.includes("gone"))
-    .reduce((description: string, note: Note) => `${description} ${describeNote(note)}`.trim(), "")
+    .reduce((description: string, note: Note) => `${description} ${describeNote(note, examinedId)}`.trim(), "")
 
 const describeAgent = (agent: Agent): string => {
   const agentDescription = agent.statuses.includes("dead")
@@ -802,7 +814,7 @@ const describeRoomFunc =
 
     const descriptions = [
       `You are in a ${currentRoom.area} ${currentRoom.description}`,
-      describeNotes(notes),
+      describeNotes(notes, gameState.examinedId),
       describeAgents(enemies),
     ]
 

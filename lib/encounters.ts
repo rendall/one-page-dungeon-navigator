@@ -1,3 +1,4 @@
+import { Artwork, parseArtwork } from "./artwork"
 import { capitalize, deCapitalize, toThe } from "./utilties"
 
 // Match what the person is doing first. The same occupation can appear in
@@ -40,12 +41,14 @@ const situations = {
 
 export const price = (item: string) => (item === "some gold" ? "rations" : "some gold")
 
-export type Encounter = {
-  kind: keyof typeof situations | "smith" | "idle" | "read" | "examine"
-  subject: string
-  imperative: string
-  detail?: string
-}
+export type Encounter =
+  | Artwork
+  | {
+      kind: keyof typeof situations | "smith" | "idle" | "read"
+      subject: string
+      imperative: string
+      detail?: string
+    }
 
 export function parseEncounter(text: string): Encounter | undefined {
   const inscription = text.match(/^An? (sign|writing) on the (?:wall|ceiling|floor)(?: painted in blood)?: (.+)$/)
@@ -53,10 +56,8 @@ export function parseEncounter(text: string): Encounter | undefined {
     return { kind: "read", subject: inscription[1], imperative: `Read the ${inscription[1]}`, detail: inscription[2] }
   }
 
-  const art = text.match(
-    /^A (?:colorful )?(painting|tapestry|fresco|relief|mosaic|graffiti|carving)(?: on the wall)?(?: depicting |, totally destroyed by | of .+ pattern on )/
-  )
-  if (art) return { kind: "examine", subject: art[1], imperative: `Examine the ${art[1]}` }
+  const art = parseArtwork(text)
+  if (art) return art
 
   const person = text.match(/^(An? [\w' -]+?)(?:, |\. | is )(.+?)\.?$/)
   if (!person) return

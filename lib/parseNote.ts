@@ -1,4 +1,5 @@
 import { legendaryItem } from "./artifacts"
+import { artworkFeature } from "./artwork"
 import { parseEncounter } from "./encounters"
 import { JsonNote, NoteType, Note } from "./dungeon"
 import {
@@ -192,12 +193,13 @@ export const parseNote = (note: JsonNote & { id: number }): Note | [Note, Note] 
       const { feature } = match.groups
       // In "a statue of a wolf" the target is the statue, not the wolf.
       if (feature.startsWith("A statue of ")) match.groups.object = "statue"
-      if (feature.startsWith("A fresco on ")) match.groups.object = "fresco"
+      const art = artworkFeature(feature)
+      if (art) match.groups.object = art.subject
       const imperative = curiousImperative(match.groups)
       const curiousStates = {
         message: curiousMessage(match.groups),
         imperative,
-        pristine: thereIs(match.groups.feature),
+        pristine: art?.pristine ?? thereIs(feature),
         empty: "",
       }
       return { ...note, type, ...match.groups, items, ...curiousStates }

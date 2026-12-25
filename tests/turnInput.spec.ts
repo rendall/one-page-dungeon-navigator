@@ -50,3 +50,14 @@ test.each(["Enter", " "])("Tab and %s select the focused interaction", async (ke
   expect(await input).toBe("use 17")
   expectListeners(0)
 })
+
+test("leaving via browser history retires pending controls and ignores browser shortcuts", async () => {
+  const { keyboard, controls, expectListeners } = setup()
+  const controller = new AbortController()
+  const input = getNextInput(keyboard, controls, controller.signal)
+  keyboard.dispatchEvent(Object.assign(new Event("keydown"), { key: "ArrowLeft", altKey: true }))
+  expectListeners(1)
+  controller.abort()
+  expectListeners(0)
+  await expect(input).rejects.toMatchObject({ name: "AbortError" })
+})

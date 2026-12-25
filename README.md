@@ -8,11 +8,17 @@ This project is based on the popular [One Page Dungeon](https://watabou.github.i
 
 The Dungeon Explorer project converts One Page Dungeon static, graphic maps into mini-games that you can play.
 
-## Play a dungeon by seed
+## Share and revisit dungeons
 
-Open [Underwater Crypt of the Golden God](http://localhost:3000/?seed=651767673) on the local server, or append `?seed=651767673` to the deployed site URL. Seeds range from 1 to 2147483646. To reproduce a map with specific generator settings, include the same comma-separated tags, for example `?seed=651767673&tags=small,wet`.
+Copy the address bar to share the current dungeon, including the random one you get on arrival. Starting a different dungeon adds it to browser history. Back, Forward and shared links start a fresh run at the entrance. **Try Again** keeps the same history entry.
 
-Press Escape or choose **Return to menu** to stop waiting. **Try Again** reuses the seed and tags. Choosing a bundled dungeon clears them. Without a seed, the game uses the bundled maps as usual.
+Open [Blackmist Prison](https://one-map.netlify.app/?seed=1602138880) to play a bundled map. A bare seed looks in the bundled list first and picks up that map’s generator tags. The game calls the backend for other seeds or explicitly different tags, such as [a small, wet dungeon](https://one-map.netlify.app/?seed=651767673&tags=small,wet). Seeds range from 1 to 2147483646. Press Escape or choose **Return to menu** to stop waiting for generation.
+
+After victory, defeat or escape, **View full map on Watabou** opens One Page Dungeon in a new tab with the same seed and tags. Watabou regenerates the map, so future generator updates may change it.
+
+### Bundled maps
+
+The 99 bundled dungeons were exported from One Page Dungeon 1.2.7. Each JSON file in `static/dungeons` stores its numeric `seed` and optional comma-separated `tags`. Keep the matching SVG and Markdown notes beside it with the same filename stem. The build reads the JSON metadata to generate the selection menu, checks for duplicate seeds and requires a matching SVG. Only the selected dungeon’s JSON and SVG are fetched during play.
 
 ### Run locally
 

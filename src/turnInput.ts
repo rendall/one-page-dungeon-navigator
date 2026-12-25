@@ -1,8 +1,21 @@
 /** A turn accepts one command. Retire every input listener as soon as one wins. */
-export function getNextInput(keyboard: Document, controls: NodeListOf<HTMLElement>): Promise<string> {
-  return new Promise((resolve) => {
+export function getNextInput(
+  keyboard: Document,
+  controls: NodeListOf<HTMLElement>,
+  game?: AbortSignal
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    game?.throwIfAborted()
     const listeners = new AbortController()
     const options = { signal: listeners.signal }
+    game?.addEventListener(
+      "abort",
+      () => {
+        listeners.abort()
+        reject(game.reason)
+      },
+      options
+    )
     const finish = (command: string) => {
       listeners.abort()
       resolve(command)
@@ -12,7 +25,7 @@ export function getNextInput(keyboard: Document, controls: NodeListOf<HTMLElemen
       "keydown",
       (event) => {
         const key = event.key.toLowerCase()
-        if (key === "tab") return
+        if (key === "tab" || event.altKey || event.ctrlKey || event.metaKey) return
         if (key === "enter" || key === " ") {
           const focused = Array.from(controls).find((control) => control === keyboard.activeElement)
           if (focused) {

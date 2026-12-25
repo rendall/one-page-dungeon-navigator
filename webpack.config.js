@@ -5,6 +5,7 @@ const { CleanWebpackPlugin } = require("clean-webpack-plugin")
 const MiniCssExtractPlugin = require("mini-css-extract-plugin")
 const WorkboxWebpackPlugin = require("workbox-webpack-plugin")
 const path = require("path")
+const bundledDungeons = require("./scripts/bundled-dungeons.cjs")
 
 const isProduction = process.env.NODE_ENV == "production"
 
@@ -38,6 +39,7 @@ const config = {
   plugins: [
     new HtmlWebpackPlugin({
       template: "./src/index.html",
+      templateParameters: () => ({ dungeons: bundledDungeons() }),
     }),
     new CopyWebpackPlugin({
       patterns: [{ from: "static" }],

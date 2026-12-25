@@ -1,0 +1,117 @@
+import type { GameOutput } from "../lib/gameLoop"
+import { toThe } from "../lib/utilties"
+import { attackSummary, groupEnemies } from "./combat"
+
+function textElement(tag: string, text: string, className = "") {
+  const element = document.createElement(tag)
+  element.className = className
+  element.textContent = text
+  return element
+}
+
+type EnemyGroups = ReturnType<typeof groupEnemies>
+
+function showAttacks(turn: HTMLElement, groups: EnemyGroups) {
+  for (const { members } of groups) {
+    const attackers = members.filter((enemy) => enemy.message)
+    const messages = attackers.map((enemy) => textElement("p", enemy.message, "agent-message"))
+    if (attackers.length > 1) {
+      const details = document.createElement("details")
+      details.append(textElement("summary", attackSummary(attackers)), ...messages)
+      turn.append(details)
+    } else turn.append(...messages)
+  }
+}
+
+function createControls(result: GameOutput, groups: EnemyGroups) {
+  const list = document.createElement("ul")
+  list.className = "controls"
+  function add(text: string, command: string) {
+    const control = textElement("li", text, "control")
+    control.dataset.command = command
+    control.dataset.turn = String(result.turn)
+    list.append(control)
+    return control
+  }
+
+  function addTarget(text: string, command: string) {
+    const control = add(text, command)
+    control.tabIndex = 0
+    control.setAttribute("role", "button")
+    return control
+  }
+
+  result.exits.forEach((exit, i) => {
+    const outside = exit.to === "outside"
+    add(exit.description + (outside ? " (quit)" : ""), outside ? "q" : String(i + 1))
+  })
+  result.imperatives?.forEach(([text, command]) => addTarget(text, command))
+  if (!result.statuses?.includes("searched")) add("You can also search", "x")
+
+  // Keep the button order independent of which member of a group just died.
+  for (const { target, members } of groups.slice().reverse()) {
+    const name = members.length > 1 ? target.name : toThe(target.name)
+    const control = addTarget(`Attack ${name}`, `attack ${target.id}`)
+    if (members.length > 1) control.append(textElement("span", ` (${members.length} here)`, "enemy-count"))
+  }
+  return list
+}
+
+type Notice = { warning?: string; help?: boolean }
+
+export function createActionLog(scroll: HTMLElement, instructions: string) {
+  let roomId: number
+  let room: HTMLElement
+  let controls: HTMLElement
+  let latest: HTMLElement
+  let lastScrollTop: number
+
+  // The scroll range ends at the last button. Asking for the start of the
+  // latest turn therefore bottom-aligns short turns and top-aligns long ones.
+  function followTurn() {
+    scroll.scrollTop = latest.offsetTop
+    lastScrollTop = scroll.scrollTop
+  }
+
+  function render(result: GameOutput, notice: Notice = {}) {
+    controls?.remove()
+    const opening = result.action === "init"
+    if (opening) {
+      const [title, story] = result.message.split("\n")
+      scroll.replaceChildren(textElement("h1", title, "title"), textElement("p", story, "story"))
+      scroll.insertAdjacentHTML("beforeend", instructions)
+    }
+
+    latest = document.createElement("div")
+    latest.className = "turn"
+    const message = !opening && result.message ? textElement("p", result.message, "message") : null
+    if (roomId !== result.room) {
+      // Keep movement in the history above the new room's description.
+      if (message) scroll.append(message, document.createElement("hr"))
+      roomId = result.room
+      room = document.createElement("div")
+      room.className = "room-log"
+      scroll.append(room)
+      latest.append(textElement("p", result.description.trim(), "description"))
+    } else if (message) latest.append(message)
+
+    if (notice.warning) latest.append(textElement("p", notice.warning, "error"))
+    if (notice.help) latest.insertAdjacentHTML("beforeend", instructions)
+
+    const groups = groupEnemies(result.agents)
+    showAttacks(latest, groups)
+    controls = createControls(result, groups)
+    room.append(latest, controls)
+    room.classList.toggle("opening", opening)
+    if (opening) scroll.scrollTop = 0
+    else followTurn()
+  }
+
+  function resize() {
+    // Leave players who scrolled back to read the history where they are.
+    const atBottom = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 1
+    if (lastScrollTop !== undefined && (scroll.scrollTop === lastScrollTop || atBottom)) followTurn()
+  }
+
+  return { render, resize }
+}

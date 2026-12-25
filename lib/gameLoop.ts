@@ -70,7 +70,7 @@ export type GameState = {
 export type GameOutput = {
   action: Action // This is the last action of the user
   message: string
-  agents: { id: number; name: string; message?: string; [key: string]: unknown }[]
+  agents: Agent[]
   room: number
   description: string
   exits: (Exit & { door: DoorState })[]
@@ -125,9 +125,9 @@ export const resetState: GameStateModifier = (gameState: GameState): GameState =
       {}
     ) as GameState
 
-  // clean `messages` from agents
+  // Combat messages and hit results only describe the current turn.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const agents = cleanSlate.agents.map(({ message, ...rest }) => rest)
+  const agents = cleanSlate.agents.map(({ message, attackHit, ...rest }) => rest)
 
   return { ...cleanSlate, agents }
 }
@@ -632,7 +632,7 @@ export const enemiesAttack: GameStateModifier = (gameState: GameState) => {
   const attacksResults = enemiesHere
     .map((enemy) => (gameState.isFleeing ? { ...enemy, attack: enemy.attack * 1.5 } : enemy))
     .map((enemy) => ({ enemy, ...attackBy(enemy, player) }))
-  const enemies = attacksResults.map(({ enemy, result }) => ({ ...enemy, message: result })) as Agent[]
+  const enemies = attacksResults.map(({ enemy, result, loss }) => ({ ...enemy, message: result, attackHit: loss > 0 }))
   const health = attacksResults.reduce((health, { loss }) => health - loss, player.health)
 
   const updatedAgents = enemies.reduce((all, attacker) => replace(attacker, all), agents)

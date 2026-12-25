@@ -1,0 +1,146 @@
+const assert = require("node:assert/strict")
+const { readFileSync } = require("node:fs")
+const test = require("node:test")
+const { chromium } = require("playwright-core")
+
+// Load the bundled map in the real client without depending on Netlify or external fonts.
+async function enter(t, browser, file, exit, width = 412, height = 750) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: true,
+    isMobile: true,
+    serviceWorkers: "block",
+  })
+  t.after(() => page.close())
+  page.setDefaultTimeout(5000)
+  const html = readFileSync("dist/index.html", "utf8").replace(`value="${file}"`, `value="${file}" selected`)
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url())
+    if (url.origin !== "http://localhost") return route.abort()
+    if (url.pathname === "/index.html") return route.fulfill({ contentType: "text/html", body: html })
+    return route.fulfill({ path: "dist" + url.pathname })
+  })
+  await page.goto("http://localhost/index.html")
+  await page.locator("#avatar").waitFor()
+  await page.keyboard.press(exit)
+  await page.locator('.control[data-turn="2"]').first().waitFor()
+  return page
+}
+
+// Measure before tapping. Locator.tap() would scroll an offscreen control into view.
+function layout(page) {
+  return page.locator("#message-scroll").evaluate((scroll) => {
+    const room = scroll.lastElementChild
+    const box = scroll.getBoundingClientRect()
+    const description = room.querySelector(".description").getBoundingClientRect()
+    const feedback = room.querySelector(".turn:last-of-type").getBoundingClientRect()
+    const button = room.querySelector(".control:last-child").getBoundingClientRect()
+    return {
+      description: description.top - box.top,
+      resultVisible: feedback.top >= box.top - 1 && feedback.bottom <= box.bottom + 1,
+      gap: box.bottom - button.bottom,
+      x: button.x + button.width / 2,
+      y: button.y + button.height / 2,
+    }
+  })
+}
+
+test("room descriptions, latest results and grouped attacks", async (t) => {
+  const { default: serverChromium } = await import("@sparticuz/chromium")
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || (await serverChromium.executablePath()),
+  })
+  t.after(() => browser.close())
+
+  for (const [width, height] of [
+    [412, 750],
+    [320, 568],
+  ]) {
+    await t.test(`five controls stay reachable at ${width}×${height}`, async (t) => {
+      const page = await enter(t, browser, "ruined_chambers_of_the_shadow_baron", "4", width, height)
+      assert.equal(await page.locator(".control").count(), 5)
+      const entry = await layout(page)
+      assert.ok(entry.description >= 0 && entry.description <= 12)
+      assert.ok(entry.resultVisible)
+      assert.ok(entry.gap >= 0 && entry.gap <= 12)
+      for (let turn = 3; turn <= 5; turn++) {
+        await page.touchscreen.tap(entry.x, entry.y)
+        await page.locator(`[data-turn="${turn}"]`).first().waitFor()
+        const round = await layout(page)
+        assert.ok(round.resultVisible)
+        assert.ok(Math.abs(round.y - entry.y) <= 1)
+        assert.match(await page.locator(".turn .message").last().innerText(), /You attack/)
+      }
+    })
+  }
+
+  await t.test("moving starts a fresh room, and resizing respects manual scrollback", async (t) => {
+    const page = await enter(t, browser, "abandoned_halls_of_the_white_king", "1")
+    await page.keyboard.press("1")
+    await page.locator('.control[data-turn="3"]').first().waitFor()
+    const entry = await layout(page)
+    assert.ok(entry.description >= 0 && entry.description <= 12)
+    await page.keyboard.press("u")
+    const message = page.locator(".turn .message").last()
+    assert.match(await message.innerText(), /explorer will help/)
+    for (const height of [844, 640]) {
+      await page.setViewportSize({ width: 390, height })
+      await page.waitForFunction(() => {
+        const panel = document.getElementById("message-scroll")
+        return panel.scrollHeight - panel.clientHeight - panel.scrollTop <= 1
+      })
+      assert.ok((await layout(page)).resultVisible)
+    }
+    const panel = page.locator("#message-scroll")
+    await panel.evaluate((el) => {
+      el.scrollTop = 0
+    })
+    await page.setViewportSize({ width: 360, height: 610 })
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    assert.equal(await panel.evaluate((el) => el.scrollTop), 0)
+    await page.keyboard.press("x")
+    assert.ok((await layout(page)).resultVisible)
+  })
+
+  await t.test("six enemies share a target button and expandable results without spending a turn", async (t) => {
+    const page = await enter(t, browser, "hidden_abbey_of_the_black_prince", "2")
+    const attack = page.locator('[data-command^="attack "]')
+    const summary = page.locator("summary").first()
+    assert.equal(await attack.innerText(), "Attack a cultist (6 here)")
+    assert.equal(await summary.innerText(), "6 cultists attack. 5 hit, 1 misses.")
+    const target = await attack.getAttribute("data-command")
+    await summary.tap()
+    assert.equal(await page.locator("details[open] .agent-message:visible").count(), 6)
+    await summary.press("Enter")
+    assert.equal(await page.locator("details[open]").count(), 0)
+    assert.equal(await attack.getAttribute("data-turn"), "2")
+    await attack.tap()
+    assert.equal(await attack.getAttribute("data-command"), target)
+    await attack.tap()
+    assert.equal(await attack.innerText(), "Attack a cultist (5 here)")
+    assert.notEqual(await attack.getAttribute("data-command"), target)
+    assert.equal(await page.locator("details").count(), 3)
+    await page.locator("#message-scroll").evaluate((el) => {
+      el.scrollTop = 0
+    })
+    assert.ok(await page.locator("h1.title").evaluate((el) => el.getBoundingClientRect().top >= 0))
+    assert.equal(await page.locator(".controls").count(), 1)
+  })
+
+  await t.test("different enemies keep separate controls and an overflowing turn starts with the result", async (t) => {
+    const page = await enter(t, browser, "chambers_of_the_red_master", "1", 320, 480)
+    const attack = page.locator('[data-command^="attack "]')
+    assert.equal(await attack.count(), 2)
+    const entry = await layout(page)
+    assert.ok(entry.description >= 0 && entry.description <= 12)
+    await attack.filter({ hasText: "orc" }).tap()
+    const after = await layout(page)
+    assert.ok(after.resultVisible)
+    assert.ok(after.gap < 0)
+    assert.match(await attack.filter({ hasText: "orc" }).innerText(), /6 here/)
+    await page.locator("#message-scroll").evaluate((el) => {
+      el.scrollTop = el.scrollHeight
+    })
+    assert.ok((await layout(page)).gap >= 0)
+  })
+})

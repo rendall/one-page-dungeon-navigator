@@ -28,6 +28,25 @@ Webpack and Netlify both serve `GET /api/dungeon`. A cache miss requires network
 
 Run `npm test -- --runInBand` for offline tests and `npm run build` for the production bundle. Serving the static `dist` directory alone only supports bundled maps.
 
+## How bosses are chosen
+
+A boss named in the title always takes precedence. *Monastery of the Immortal Magus* keeps the Immortal Magus, and *Monastery of Karax* keeps Karax. If the title names only the place, the seed chooses a boss suited to that kind of dungeon. A word from the title can supply the adjective when it belongs to Watabou’s boss vocabulary. For example, *Shadowmist Monastery* gets the Shadow Priest.
+
+| Dungeon type | Possible bosses when unnamed |
+| --- | --- |
+| Abbey, basilica, chapel, monastery | Priest, oracle, messiah |
+| Temple, shrine, sanctum | Priest, oracle, god |
+| Library, archive, observatory, asylum | Savant, magus, witch |
+| Castle, palace | King, queen, prince, emperor |
+| House, manor, mansion, hall, halls, chambers | Lord, lady, baron |
+| Fort, fortress, citadel, stronghold, keep, hold, prison | General, knight, lord |
+| Dungeon | Master, baron, knight |
+| Vault | Dragon, knight, magus |
+| Lair, den, maze, labyrinth | Beast, dragon, titan |
+| Catacombs, crypt, tomb, mausoleum, sepulcher, pyramid | Reaper, priest, king, knight |
+
+Burial sites favor undead or immortal bosses. Unrecognized dungeon types use the full boss vocabulary. The [matching rules](lib/bossThemes.ts) apply to bundled maps and newly generated dungeons.
+
 ## Room interactions
 
 Click or tap a room action, use Tab and Enter to choose one, or press `u` for the first available interaction. The Node game prints the corresponding `use <note ID>` commands. Search still collects loot. Items that people carry or offer for trade require a separate interaction.

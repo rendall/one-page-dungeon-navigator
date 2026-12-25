@@ -81,7 +81,11 @@ const getPeonFactionName = (
 const getEliteName = (previousEnemies: Enemy[], { bossName }: DungeonAnalysis) => {
   const boss = bossName ?? previousEnemies.find((enemy) => enemy.class === "boss")?.name
   const bossNoun = boss?.match(/\b\w+\b$/)[0]
-  const bossAdjective = boss?.match(/(?<=\s)\w+(?=\s\w+|$)/) ?? ""
+  // Keep the existing followers for named bosses. Generated titles always
+  // end in two words, including when the adjective is "One-eyed".
+  const bossAdjective = bossName
+    ? bossName.match(/(?<=\s)\w+(?=\s\w+|$)/)?.[0] ?? ""
+    : boss?.split(" ").slice(-2)[0] ?? ""
 
   const eliteNoun = getEliteNoun(bossNoun?.toLowerCase())
 
@@ -113,7 +117,7 @@ const getStatuses = (name: string): EnemyStatus[] => {
 }
 
 const createBoss = (dungeonAnalysis: DungeonAnalysis): Enemy => {
-  const { artifact, bossName, deadBoss, weapons, isMagic } = dungeonAnalysis
+  const { title, artifact, bossName, deadBoss, weapons, isMagic } = dungeonAnalysis
   const isMagicWeapon = () => weapons.some((weapon) => isMagic(weapon))
   const kindOfDead = () => (isMagicWeapon ? "ghost" : "revenant")
 
@@ -121,9 +125,9 @@ const createBoss = (dungeonAnalysis: DungeonAnalysis): Enemy => {
   // Are there magic weapons in the dungeon? If not, Boss is a 'ghastly revenant'
   // If so, then boss is a 'ghost' with status "spectral"
 
-  const liveBossName = bossName ?? `the ${getRandomBossName()}`
+  const liveBossName = bossName ?? `the ${getRandomBossName(title)}`
 
-  const name = deadBoss ? `the ${kindOfDead()} of ${bossName}` : liveBossName
+  const name = deadBoss ? `the ${kindOfDead()} of ${liveBossName}` : liveBossName
   const statuses: EnemyStatus[] = deadBoss && isMagicWeapon() ? ["spectral"] : []
   const bossArtifact = artifact ?? toTitleCase(`the ${getRandomTreasureItem()} of ${liveBossName}`)
   const inventory = getEnemyInventory("boss")

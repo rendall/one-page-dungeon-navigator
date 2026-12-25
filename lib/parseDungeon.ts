@@ -344,6 +344,8 @@ export const parseDungeon = (dungeon: JsonDungeon): Dungeon => {
 
 export type DungeonAnalysis = ReturnType<typeof analyzeDungeon>
 
+// Watabou also uses "of" for places named after a symbol or abstract noun.
+// Match the entire last word so e.g. "of Ashara" still identifies a boss.
 const excludedWords = [
   "Arrow",
   "Ash",
@@ -395,15 +397,13 @@ const excludedWords = [
   "Void",
 ]
 
-const excludedWordsPattern = excludedWords.join("|")
+const getBoss = (title: string): string | undefined => {
+  const match = title.trim().match(/\s+of\s+((?:the\s+)?(?:[a-z'-]+\s+)?([a-z'-]+))$/i)
+  if (match && !excludedWords.some((word) => word.toLowerCase() === match[2].toLowerCase())) return match[1]
+}
+
 /** These are expensive calculations that can be done once and passed around */
 export const analyzeDungeon = (dungeon: Dungeon) => {
-  // type DungeonAnalysis
-  const bossPatterns = [
-    new RegExp(`[A-Za-z/s]+ of (?<boss>the [A-Za-z-]+ (?!${excludedWordsPattern})[A-Za-z]+)$`),
-    new RegExp(`[A-Za-z/s]+ of (?<boss>(?!${excludedWordsPattern})[A-Za-z-]+)$`),
-  ]
-
   const deadBossPatterns = [
     /(?<boss>[\w\s]+) is long (dead|gone), but people are still (reluctant|afraid) to come close to the/,
     /(Since|After) the (demise|death|fall|defeat) of (?<boss>[\w\s]+) the [\w\s]+ has changed hands many times./,
@@ -424,10 +424,6 @@ export const analyzeDungeon = (dungeon: Dungeon) => {
 
   const { title, story } = dungeon
 
-  const getBoss = (title: string): string | undefined =>
-    bossPatterns
-      .reduce((all, regex) => (all[0] ? all : regex.test(title) ? [title.match(regex)] : [undefined]), [undefined])
-      .flatMap((o) => o?.groups?.boss)[0]
   const getDeadBoss = (title: string): string | undefined =>
     deadBossPatterns
       .reduce((all, regex) => (all[0] ? all : regex.test(title) ? [title.match(regex)] : [undefined]), [undefined])

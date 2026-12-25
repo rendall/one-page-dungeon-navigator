@@ -3,7 +3,7 @@ const { readFileSync } = require("node:fs")
 const test = require("node:test")
 const { chromium } = require("playwright-core")
 
-// Load the bundled map in the real client without depending on Netlify or external fonts.
+// Keep combat fixtures stable when the public dungeon list is refreshed.
 async function enter(t, browser, file, exit, width = 412, height = 750) {
   const page = await browser.newPage({
     viewport: { width, height },
@@ -13,14 +13,15 @@ async function enter(t, browser, file, exit, width = 412, height = 750) {
   })
   t.after(() => page.close())
   page.setDefaultTimeout(5000)
-  const html = readFileSync("dist/index.html", "utf8").replace(`value="${file}"`, `value="${file}" selected`)
+  const dungeon = JSON.parse(readFileSync(`tests/dungeons/${file}.json`, "utf8"))
+  const svg = readFileSync(`tests/dungeons/${file}.svg`, "utf8")
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url())
     if (url.origin !== "http://localhost") return route.abort()
-    if (url.pathname === "/index.html") return route.fulfill({ contentType: "text/html", body: html })
+    if (url.pathname === "/api/dungeon") return route.fulfill({ json: { dungeon, svg } })
     return route.fulfill({ path: "dist" + url.pathname })
   })
-  await page.goto("http://localhost/index.html")
+  await page.goto(`http://localhost/index.html?seed=${dungeon.seed}&tags=fixture`)
   await page.locator("#avatar").waitFor()
   await page.keyboard.press(exit)
   await page.locator('.control[data-turn="2"]').first().waitFor()

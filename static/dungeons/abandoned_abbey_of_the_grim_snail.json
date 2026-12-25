@@ -1,0 +1,83 @@
+{
+  "version": "1.2.7",
+  "seed": 58708184,
+  "tags": "secret,large",
+  "title": "Abandoned Abbey of the Grim Snail",
+  "story": "The abbey is situated at a bend of the deep Daar-Makorthos. Lately an undead wyrm has made its lair here.",
+  "rects": [
+    { "x": -2, "y": -4, "w": 5, "h": 4 },
+    { "x": 4, "y": -3, "w": 3, "h": 5 },
+    { "x": -6, "y": -3, "w": 3, "h": 5 },
+    { "x": 1, "y": 3, "w": 7, "h": 5 },
+    { "x": 8, "y": -4, "w": 4, "h": 5 },
+    { "x": -5, "y": 3, "w": 3, "h": 4 },
+    { "x": 9, "y": 4, "w": 4, "h": 3 },
+    { "x": 7, "y": -10, "w": 3, "h": 5 },
+    { "x": -9, "y": 3, "w": 3, "h": 3 },
+    { "x": 11, "y": 2, "w": 1, "h": 1 },
+    { "x": 11, "y": -10, "w": 3, "h": 5 },
+    { "x": 3, "y": -10, "w": 3, "h": 5 },
+    { "x": 6, "y": -16, "w": 5, "h": 5, "ending": true },
+    { "x": 0, "y": 0, "w": 1, "h": 1 },
+    { "x": 3, "y": -1, "w": 1, "h": 1 },
+    { "x": -3, "y": -1, "w": 1, "h": 1 },
+    { "x": 4, "y": 2, "w": 1, "h": 1 },
+    { "x": 7, "y": -2, "w": 1, "h": 1 },
+    { "x": -4, "y": 2, "w": 1, "h": 1 },
+    { "x": 8, "y": 5, "w": 1, "h": 1 },
+    { "x": 8, "y": -5, "w": 1, "h": 1 },
+    { "x": -6, "y": 4, "w": 1, "h": 1 },
+    { "x": 11, "y": 3, "w": 1, "h": 1 },
+    { "x": 10, "y": -8, "w": 1, "h": 1 },
+    { "x": 6, "y": -8, "w": 1, "h": 1 },
+    { "x": 8, "y": -11, "w": 1, "h": 1 },
+    { "x": 11, "y": 1, "w": 1, "h": 1 },
+    { "x": 11, "y": -5, "w": 1, "h": 1 }
+  ],
+  "doors": [
+    { "x": 0, "y": 0, "dir": { "x": 0, "y": -1 }, "type": 3 },
+    { "x": 3, "y": -1, "dir": { "x": 1, "y": 0 }, "type": 0 },
+    { "x": -3, "y": -1, "dir": { "x": -1, "y": 0 }, "type": 0 },
+    { "x": 4, "y": 2, "dir": { "x": 0, "y": 1 }, "type": 1 },
+    { "x": 7, "y": -2, "dir": { "x": 1, "y": 0 }, "type": 5 },
+    { "x": -4, "y": 2, "dir": { "x": 0, "y": 1 }, "type": 1 },
+    { "x": 8, "y": 5, "dir": { "x": 1, "y": 0 }, "type": 1 },
+    { "x": 8, "y": -5, "dir": { "x": 0, "y": -1 }, "type": 1 },
+    { "x": -6, "y": 4, "dir": { "x": -1, "y": 0 }, "type": 6 },
+    { "x": 11, "y": 3, "dir": { "x": 0, "y": -1 }, "type": 1 },
+    { "x": 10, "y": -8, "dir": { "x": 1, "y": 0 }, "type": 1 },
+    { "x": 6, "y": -8, "dir": { "x": -1, "y": 0 }, "type": 1 },
+    { "x": 8, "y": -11, "dir": { "x": 0, "y": -1 }, "type": 2 },
+    { "x": 11, "y": 1, "dir": { "x": 0, "y": 1 }, "type": 4 },
+    { "x": 11, "y": -5, "dir": { "x": 0, "y": -1 }, "type": 4 }
+  ],
+  "notes": [
+    {
+      "text": "A great stone double door on the eastern wall of the room.",
+      "ref": "1",
+      "pos": { "x": 5.5, "y": -0.5 }
+    },
+    {
+      "text": "A crystalized body of a cleric, a hourglass of invisibility close to it.",
+      "ref": "2",
+      "pos": { "x": -4.5, "y": -0.5 }
+    },
+    {
+      "text": "An enormous white crystal, puts a person to sleep if struck hard.",
+      "ref": "3",
+      "pos": { "x": -7.5, "y": 4.5 }
+    },
+    { "text": "A potion of flying tucked under some debris.", "ref": "4", "pos": { "x": 12.5, "y": -7.5 } },
+    { "text": "A battered chest holds a halberd and some gold.", "ref": "5", "pos": { "x": 4.5, "y": -7.5 } }
+  ],
+  "columns": [],
+  "water": [
+    { "x": 5, "y": -14 },
+    { "x": 6, "y": -14 },
+    { "x": 5, "y": -13 },
+    { "x": 6, "y": -13 },
+    { "x": 5, "y": -12 },
+    { "x": 6, "y": -12 },
+    { "x": 6, "y": -11 }
+  ]
+}

@@ -107,6 +107,7 @@ const gameLoop = async (dungeon: Dungeon): Promise<void> => {
     if (out.healthMessage) console.info(out.healthMessage)
     if (!out.end) {
       console.info(out.description)
+      if (out.finish) console.info("End your expedition (quit)")
       out.imperatives?.forEach(([label, command]) => console.info(`${label} (${command})`))
       out.exits.forEach((exit) => console.info(exit.description))
     }

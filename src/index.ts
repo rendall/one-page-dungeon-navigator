@@ -7,7 +7,7 @@ import { prepareExpedition } from "./expedition"
 import { Dungeon, Action } from "../lib/dungeon"
 import { parseDungeon } from "../lib/parseDungeon"
 import { game, GameOutput, GameResult } from "../lib/gameLoop"
-import { tallyArray, addCount, toThe } from "../lib/utilties"
+import { showGameSummary } from "./gameSummary"
 
 const INSTRUCTIONS = `
 <p class="instructions">Navigate the dungeon by pressing the buttons below, using the arrow keys, or pressing the following keys:</p>
@@ -417,113 +417,6 @@ const startGame = async (source: DungeonSource, navigation: "push" | "replace" =
   }
 }
 
-const showGameSummary = ({
-  artifact,
-  artifactFound,
-  boss,
-  defeatedBy,
-  enemiesDefeated,
-  moreSecrets,
-  moreTreasures,
-  title,
-  treasuresFound,
-  endResult,
-}: GameResult): void => {
-  const defeatGraphic = document.getElementById("defeat-graphic")!
-  const victoryGraphic = document.getElementById("victory-graphic")!
-  const escapeGraphic = document.getElementById("escape-graphic")!
-  const gameResultElement = document.getElementById("game-result")!
-  const mapLink = document.querySelector<HTMLAnchorElement>("#watabou-link")
-  mapLink.href = dungeonUrl("https://watabou.github.io/one-page-dungeon/", currentSource).href
-  const defeatedByHeader = document.getElementById("defeated-by")!
-  const defeatedByUL = document.getElementById("defeated-by-list")!
-  const enemiesDefeatedUL = document.getElementById("enemies-defeated")!
-  const treasuresFoundUL = document.getElementById("treasures-found")!
-  const moreTreasuresSecrets = document.getElementById("more-treasures-secrets")!
-
-  document.querySelectorAll(".game-result").forEach((item) => item.remove())
-
-  gameResultElement.textContent =
-    endResult === "victory"
-      ? `Victory in The ${title}`
-      : endResult === "defeat"
-      ? `Defeat in The ${title}`
-      : `Escape from The ${title}`
-
-  // the three ending states are:
-  // -victory (alive, and destroyed boss and/or all enemies)
-  // -defeat (killed by enemy)
-  // -escape (quit without victory)
-  defeatGraphic.classList.add("hide")
-  escapeGraphic.classList.add("hide")
-  victoryGraphic.classList.add("hide")
-
-  switch (endResult) {
-    case "victory":
-      victoryGraphic.classList.remove("hide")
-      break
-    case "defeat":
-      defeatGraphic.classList.remove("hide")
-      break
-    case "escape":
-      escapeGraphic.classList.remove("hide")
-      break
-  }
-
-  if (endResult !== "defeat" && artifact) {
-    const message = `You ${artifactFound ? "recovered" : "did not recover"} ${toThe(artifact)}${
-      artifactFound ? "!" : ""
-    }`
-    const artifactResult = document.createElement("p")
-    artifactResult.classList.add("game-result")
-    artifactResult.innerText = message
-    mapLink.insertAdjacentElement("afterend", artifactResult)
-  }
-
-  if (boss) {
-    const message = endResult === "victory" ? `You defeated ${toThe(boss)}!` : `You did not defeat ${toThe(boss)}!`
-    const bossResult = document.createElement("p")
-    bossResult.classList.add("game-result")
-    bossResult.innerText = message
-    mapLink.insertAdjacentElement("afterend", bossResult)
-  }
-
-  const defeatedByList =
-    endResult === "defeat" && defeatedBy
-      ? tallyArray(defeatedBy).map(([count, enemy]) => (count === 1 ? enemy : addCount(count, enemy)))
-      : []
-
-  defeatedByHeader.textContent = endResult === "defeat" ? "You were defeated by:" : ""
-  defeatedByUL.innerHTML = defeatedByList.map((enemy) => `<p>${enemy}</p>`).join("")
-
-  const enemiesList = tallyArray(enemiesDefeated).map(([count, enemy]) =>
-    count === 1 ? enemy : addCount(count, enemy)
-  )
-
-  enemiesDefeatedUL.innerHTML =
-    enemiesList.length === 0 ? "<p>none</p>" : enemiesList.map((listItem: string) => `<p>${listItem}</p>`).join("")
-
-  const treasuresList = tallyArray(treasuresFound).map(([count, treasure]) =>
-    count === 1 ? treasure : addCount(count, treasure)
-  )
-
-  treasuresFoundUL.innerHTML = treasuresList.length
-    ? treasuresList.map((treasure) => `<p>${treasure}</p>`).join("")
-    : "<p>none</p>"
-
-  moreTreasuresSecrets.textContent = ""
-  if (endResult !== "defeat") {
-    if (moreSecrets && moreTreasures)
-      moreTreasuresSecrets.textContent = `There are more secrets and treasures to be discovered in The ${title}`
-    else if (moreSecrets) moreTreasuresSecrets.textContent = `There are more secrets to be discovered in The ${title}`
-    else if (moreTreasures)
-      moreTreasuresSecrets.textContent = `There are more treasures to be discovered in The ${title}`
-  }
-
-  gameSummary.showModal()
-  gameSummary.querySelector(".game-summary-content").scrollTop = 0
-}
-
 const gameEnd = (result: GameResult) => {
   const gameSection = document.querySelector("section#game")
   gameSection.classList.add("hide")
@@ -531,7 +424,9 @@ const gameEnd = (result: GameResult) => {
   const menuSection = document.querySelector("section#menu")
   menuSection.classList.remove("hide")
 
-  if (result.turn > 2 || result.endResult !== "escape") showGameSummary(result)
+  if (result.turn > 2 || result.endResult !== "escape") {
+    showGameSummary(gameSummary, result, dungeonUrl("https://watabou.github.io/one-page-dungeon/", currentSource))
+  }
 }
 
 document.getElementById("game-summary-close-button").addEventListener("click", () => gameSummary.close())

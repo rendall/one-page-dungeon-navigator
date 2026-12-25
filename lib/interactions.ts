@@ -43,6 +43,7 @@ function smith(player: Player): Outcome {
   const blade = inventory.findIndex(
     (item) =>
       /\b(sword|blade|dagger|knife|axe|glaive|rapier|katana|scimitar|halberd)\b/.test(item) &&
+      !item.includes(", a legendary ") &&
       !item.includes("sharpened")
   )
   const after = "The smith is resting after working the steel."

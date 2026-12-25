@@ -126,7 +126,8 @@ const createBoss = (dungeonAnalysis: DungeonAnalysis): Enemy => {
   const name = deadBoss ? `the ${kindOfDead()} of ${bossName}` : liveBossName
   const statuses: EnemyStatus[] = deadBoss && isMagicWeapon() ? ["spectral"] : []
   const bossArtifact = artifact ?? toTitleCase(`the ${getRandomTreasureItem()} of ${liveBossName}`)
-  const inventory = [bossArtifact, ...getEnemyInventory("boss")]
+  const inventory = getEnemyInventory("boss")
+  if (!artifact || !dungeonAnalysis.items.includes(artifact)) inventory.unshift(bossArtifact)
 
   return { ...enemyTemplate, name, statuses, inventory, health: 5, attack: 4, defense: 4, class: "boss" } as Enemy
 }

@@ -39,7 +39,10 @@ const config = {
   plugins: [
     new HtmlWebpackPlugin({
       template: "./src/index.html",
-      templateParameters: () => ({ dungeons: bundledDungeons() }),
+      templateParameters: () => ({
+        dungeons: bundledDungeons(),
+        siteOrigin: new URL(process.env.DEPLOY_PRIME_URL || process.env.URL || "https://one-map.netlify.app").origin,
+      }),
     }),
     new CopyWebpackPlugin({
       patterns: [{ from: "static" }],

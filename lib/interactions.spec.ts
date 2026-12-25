@@ -160,6 +160,85 @@ test("an alarm brings a nearby guard into the room", () => {
   expect(input("east").agents).toHaveLength(0)
 })
 
+test.each([
+  [
+    "A monk, examining a strange, whispering ring.",
+    "A monk is studying something in their hands.",
+    "Look over the monk's shoulder",
+  ],
+  [
+    "A gnome, trying to hide a strange, whispering ring behind their back.",
+    "A gnome slips something behind their back.",
+    "Ask what the gnome is hiding",
+  ],
+])("%s keeps the item hidden until the player asks", (text, visible, label) => {
+  const input = play([text])
+  const start = input("init")
+  expect(start.description).toContain(visible)
+  expect(start.description).not.toMatch(/whispering|ring/)
+  expect(start.imperatives).toEqual([[label, "use 0"]])
+  expect(input("search").description).not.toContain("ring")
+  const result = input("use")
+  expect(result.message).toContain("a strange, whispering ring")
+  expect(result.imperatives).toBeUndefined()
+  expect(input("info").message).toContain("You now have nothing")
+})
+
+test("the player can choose to confront a suspicious figure before the ambush", () => {
+  const input = play(["An old friend, lying in ambush."])
+  const start = input("init")
+  expect(start.description).toContain("You catch a glimpse of an old friend in the shadows.")
+  expect(start.description).not.toContain("ambush")
+  expect(start.imperatives).toEqual([["Confront the old friend", "use 0"]])
+  expect(start.agents).toHaveLength(0)
+  const result = input("use")
+  expect(result.message).toContain("The old friend springs from hiding!")
+  expect(result.agents).toMatchObject([{ name: "an old friend" }])
+})
+
+test("messages, visions and conversations follow exploration instead of repeating the opening", () => {
+  const input = play(
+    ["A villager. Claims to have a message for you.", "A smuggler, talking to an invisible friend."],
+    [],
+    ["A tome on a lectern, shows visions of the distant past when opened.", "A chest holds some gold."]
+  )
+  input("init")
+  const clue = input("use 0").message
+  expect(clue).toContain("Go east to reach a square room you haven't explored.")
+  expect(clue).not.toMatch(/wolves|gold/)
+  input("east")
+  expect(input("use").message).toContain("Search this very room for treasure.")
+  input("search")
+  input("west")
+  expect(input("use 1").message).toContain("no sign of unclaimed treasure")
+})
+
+test("a magical story warns of live enemies without identifying them", () => {
+  const input = play(["A jeweled throne, tells a story of this place when sat on."], [], [], [guard])
+  input("init")
+  const clue = input("use").message
+  expect(clue).toContain("Go east")
+  expect(clue).toContain("Beware")
+  expect(clue).not.toMatch(/orc|wolves/)
+})
+
+test.each([DoorType.secret, DoorType.steel, DoorType.portcullis, DoorType.double])(
+  "a clue cannot reveal a hidden or blocked route (type %s)",
+  (type) => {
+    const input = play(
+      ["A gnome, muttering gibberish.", "A double door with a keyhole to the east."],
+      [],
+      ["A box holds gems."],
+      [guard],
+      type
+    )
+    input("init")
+    const clue = input("use").message
+    expect(clue).not.toMatch(/east|gems|orc|wolves/)
+    expect(clue).toContain("no sign of unclaimed treasure")
+  }
+)
+
 test("clues follow accessible passages and stop pointing at collected treasure", () => {
   const input = play(
     ["A wizard, eager to talk.", "A wall mirror, tells where a treasure is hidden when looked in."],
@@ -316,6 +395,77 @@ test("the Abbey of the Evil vapour hides its effect and awards the whole shield 
   expect(input("info").message).toContain(`You now have ${shield}.`)
 })
 
+test.each([
+  ["A weird, ice-cold to touch object in a trophy case.", "an object in a trophy case", "ice-cold"],
+  [
+    "An uncanny, unnaturally heavy flute in the middle of a pentagram on the ground.",
+    "a flute in the middle of a pentagram",
+    "unnaturally heavy",
+  ],
+  ["A strange, unnaturally light object hovering in the middle of the hall.", "an object", "unnaturally light"],
+  ["A mysterious, warm to touch robe on an altar.", "a robe on an altar", "warm"],
+  [
+    "A corpse of an elf, a strange, unnaturally light scale mail close by.",
+    "a suit of scale mail close by",
+    "unnaturally light",
+  ],
+  [
+    "A stuffed elf cleric with a weird, sticky to touch censer in their hands.",
+    "A stuffed elf cleric holds a censer.",
+    "sticky",
+  ],
+  ["A statue of a gnome, an uncanny, warm to touch orb in its hands.", "an orb in its hands", "warm"],
+])("%s leaves the sensation for pickup", (text, visible, sensation) => {
+  const input = play([text])
+  const start = input("init")
+  expect(start.description).toContain(visible)
+  expect(start.description).not.toContain(sensation)
+  const pickup = input("search")
+  expect(pickup.message).toContain(`It feels ${sensation}.`)
+  expect(pickup.description).not.toContain(sensation)
+  expect(input("info").message).toContain(sensation)
+})
+
+test.each([
+  ["A coin of charming on a pedestal table.", "a coin on a pedestal table", "a coin of charming"],
+  ["A tome of magic missile hovering in the middle of the room.", "a tome", "a tome of magic missile"],
+  ["An enchanted tablet in a glass display case.", "a tablet in a glass display case", "an enchanted tablet"],
+  [
+    "A corpse of a gnome, some gold and a dagger of smiting nearby.",
+    "some gold and a dagger nearby",
+    "a dagger of smiting",
+  ],
+  ["Remains of a thief, a cursed axe in his hands.", "an axe in his hands", "a cursed axe"],
+  ["A statue of an elf, a magic scroll in its hands.", "a scroll in its hands", "a magic scroll"],
+  ["A stuffed human with an eldritch bow in their hands.", "A stuffed human holds a bow.", "an eldritch bow"],
+])("%s keeps enchantments intact but hidden until search", (text, visible, fullName) => {
+  const input = play([text])
+  const start = input("init")
+  expect(start.description).toContain(visible)
+  expect(start.description).not.toMatch(/charming|magic|enchanted|smiting|cursed|eldritch/i)
+  expect(input("search").message).toContain(fullName)
+  expect(input("info").message).toContain(fullName)
+  expect(input("search").message).toContain("nothing")
+})
+
+test("a visible glow, a shaped key and an offered enchantment remain visible", () => {
+  const input = play([
+    "A mysterious, glowing ring on a pedestal.",
+    "A stuffed human bard with a snail-shaped key in their hands.",
+    "A dwarf. Has a sword of life stealing for trade.",
+  ])
+  const start = input("init")
+  expect(start.description).toContain("glowing ring")
+  expect(start.description).toContain("snail-shaped key")
+  expect(start.imperatives).toEqual([["Trade some gold for a sword of life stealing with the dwarf", "use 2"]])
+})
+
+test("a trait containing 'with' stays part of the item in a stuffed figure's hands", () => {
+  const input = play(["A stuffed human barbarian with an uncanny, covered with runes object in their hands."])
+  input("init")
+  expect(input("search").message).toContain("You now have an uncanny, covered with runes object.")
+})
+
 test("multiple items beside a body in Darkstone Citadel remain distinct", () => {
   expect(
     parseNote({
@@ -370,7 +520,7 @@ test("an ambush doesn't duplicate an existing enemy", () => {
 })
 
 test.each([
-  ["A priest. Claims to have a message for you.", "The wolves guard it."],
+  ["A priest. Claims to have a message for you.", "Go east"],
   ["A soldier, shaking out of fear.", "head east"],
   ["A druid, standing over a killed dwarf.", "head east"],
   ["A knight, cooking over a campfire.", "recover one health"],

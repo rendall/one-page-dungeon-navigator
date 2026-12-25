@@ -1,6 +1,6 @@
 import { DoorType, Dungeon, Exit, Room, isItemNote, isEnemy } from "./dungeon"
 import type { GameState } from "./gameLoop"
-import { isMagic, isTreasure, sortExitsClockwise } from "./utilties"
+import { aAn, isMagic, isTreasure, sortExitsClockwise } from "./utilties"
 
 // Navigation, controls and clues must agree on which exit each number selects.
 export function visibleExits(room: Room, state: GameState): Exit[] {
@@ -27,7 +27,7 @@ function route(dungeon: Dungeon, state: GameState, target: (room: Room) => boole
   const visited = new Set(state.rooms?.map((room) => room.id))
   const queue = [{ room: rooms.get(state.id), steps: [] as string[] }]
   for (const { room, steps } of queue) {
-    if (target(room)) return steps
+    if (target(room)) return { room, steps }
     const exits = visibleExits(room, state)
     for (const exit of exits) {
       if (exit.to === "outside" || seen.has(exit.to) || !passable(exit, state)) continue
@@ -42,7 +42,7 @@ function route(dungeon: Dungeon, state: GameState, target: (room: Room) => boole
 }
 
 export function wayOut(dungeon: Dungeon, state: GameState) {
-  return route(dungeon, state, (room) => room.id === 0, true)
+  return route(dungeon, state, (room) => room.id === 0, true)?.steps
 }
 
 export function treasureHint(dungeon: Dungeon, state: GameState): string {
@@ -54,21 +54,35 @@ export function treasureHint(dungeon: Dungeon, state: GameState): string {
         !note.statuses?.includes("searched") &&
         note.items.some((item) => isTreasure(item) || isMagic(item))
     )
-  })
+  })?.steps
   if (!steps) return "There is no sign of unclaimed treasure along the open passages."
   if (!steps.length) return "Search this very room for treasure."
   return `For treasure, go ${steps.join(", then ")} and search there.`
 }
 
-export function warning(dungeon: Dungeon, state: GameState): string {
+function dangerHint(dungeon: Dungeon, state: GameState) {
   const threats = state.agents.filter(isEnemy).filter((a) => !a.statuses.includes("dead"))
-  const steps = route(dungeon, state, (room) => threats.some((a) => a.room === room.id))
-  if (!steps) return "The corridors are quiet for now."
+  const steps = route(dungeon, state, (room) => threats.some((a) => a.room === room.id))?.steps
+  if (!steps) return
   if (!steps.length) return "Look out, you're not alone in here!"
   return `Watch your back if you head ${steps[0]}. There's danger that way.`
 }
 
-export function storyClue(dungeon: Dungeon, state: GameState): string {
-  const lines = dungeon.story.match(/[^.!?]+[.!?]?/g)
-  return lines?.[lines.length - 1].trim() || treasureHint(dungeon, state)
+export function warning(dungeon: Dungeon, state: GameState): string {
+  return dangerHint(dungeon, state) ?? "The corridors are quiet for now."
+}
+
+// The player already knows the introduction. Let stories and messages point
+// to something they can still discover along a passable route.
+export function discoveryClue(dungeon: Dungeon, state: GameState): string {
+  const visited = new Set(state.rooms.map((room) => room.id))
+  const next = route(dungeon, state, (room) => room.id !== state.id && !visited.has(room.id))
+  if (next) {
+    const { room, steps } = next
+    const landmark = aAn(room.description.split(".")[0])
+    const path = steps.length <= 3 ? `Go ${steps.join(", then ")}` : `Start by heading ${steps[0]}`
+    const danger = state.agents.some((a) => isEnemy(a) && a.room === room.id && !a.statuses.includes("dead"))
+    return `${path} to reach ${landmark} you haven't explored.${danger ? " Beware of an enemy there." : ""}`
+  }
+  return dangerHint(dungeon, state) ?? treasureHint(dungeon, state)
 }

@@ -1,8 +1,8 @@
 import { CuriousNote, Dungeon, EncounterNote, Enemy, InteractiveNote, isEnemy, Player, Agent } from "./dungeon"
 import { price } from "./encounters"
 import type { GameState } from "./gameLoop"
-import { passable, storyClue, treasureHint, warning, wayOut } from "./roomClues"
-import { capitalize, deCapitalize, isWeapon, replace, toThe } from "./utilties"
+import { discoveryClue, passable, treasureHint, warning, wayOut } from "./roomClues"
+import { capitalize, isWeapon, replace, toThe } from "./utilties"
 
 // The game loop commits a successful outcome to this note before moving rooms.
 // A missing prerequisite leaves both the note and inventory untouched.
@@ -157,7 +157,7 @@ export function meet(note: EncounterNote, dungeon: Dungeon, state: GameState, no
             : `${who} hands you ${detail} and pays you some gold to take it away.`,
       }
     case "ambush":
-      return confront(state, deCapitalize(note.text.split(",")[0]), `${who} springs from hiding!`, noCombat)
+      return confront(state, detail, `${who} springs from hiding!`, noCombat)
     case "cook": {
       const health = Math.min(player.maxHealth, player.health + 1)
       return {
@@ -205,7 +205,7 @@ export function meet(note: EncounterNote, dungeon: Dungeon, state: GameState, no
       return { message: `${who} steps around the dead ${detail}. “${warning(dungeon, state)}”`, after }
     case "message":
     case "listen":
-      return { message: `You listen to ${subject}. “${storyClue(dungeon, state)}”`, after }
+      return { message: `You listen to ${subject}. “${discoveryClue(dungeon, state)}”`, after }
     case "frightened":
       return { message: `You calm ${subject}. “${warning(dungeon, state)}”`, after }
     case "idle":
@@ -268,7 +268,7 @@ export function activate(note: CuriousNote, dungeon: Dungeon, state: GameState, 
   } else if (action === "tells an unwanted truth") {
     outcome.message += " " + warning(dungeon, state)
   } else if (/^(tells a story|shows visions|allows a person to speak)/.test(action)) {
-    outcome.message += " " + storyClue(dungeon, state)
+    outcome.message += " " + discoveryClue(dungeon, state)
   } else if (
     /^(makes a person (?:slightly )?(?:bigger|smaller|hallucinate)|transforms |turns a person to stone|puts a person to sleep|blinds |drives a person mad)/.test(
       action

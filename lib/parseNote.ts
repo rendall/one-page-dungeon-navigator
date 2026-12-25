@@ -2,6 +2,7 @@ import { legendaryItem } from "./artifacts"
 import { artworkFeature } from "./artwork"
 import { parseEncounter } from "./encounters"
 import { JsonNote, NoteType, Note } from "./dungeon"
+import { visibleLoot } from "./visibleLoot"
 import {
   aAn,
   arrEqual,
@@ -23,7 +24,7 @@ export const notePatterns = [
   /(?<remains>Remains of an? [A-Za-z-\s]+) apparently killed by (?<enemy>[A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) in his hands./,
   /(?<remains>Remains of an? [A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) clutched in his hands./,
   /(?<remains>Remains of an? [A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) in his hands./,
-  /(?<feature>A (?:lifelike )?(?:statue|sculpture) of [A-Za-z-,\s]+), (?<item>[A-Za-z-,\s]+) in its hands./,
+  /(?<feature>A (?:lifelike )?(?:statue|sculpture) of [A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) in its hands./,
   /(?<item>[A-Za-z-,\s]+) hovering (?<hovering>[A-Za-z-,\s]+)./,
   /(?<item>[A-Za-z-,\s]+) in the middle of a (?<feature>[A-Za-z-\s]+)./,
   /(?<item>[A-Za-z-,\s]+) locked in a (?<locked>magical |mechanical | )(?<container>safe)./,
@@ -33,7 +34,7 @@ export const notePatterns = [
   /^(?<item>[A-Za-z-,\s]+) on an (?<feature>altar)\.?$/,
   /^An? (?<corpse>[A-Za-z-\s]+), (?<item>[A-Za-z-,\s]+) (nearby|close to it|close by)./,
   /(?<dying>A dying (?<creature>[A-Za-z-\s]+)), (?<item>[A-Za-z-,\s]+) among his belongings./,
-  /(?<body>A [A-Za-z-,\s]+)(?: (?<npc_class>[A-Za-z-,\s]+)) with (?<item>[A-Za-z-,\s]+) in their hands./,
+  /(?<body>A [A-Za-z-\s]+?) with (?<item>[A-Za-z-,\s]+) in their hands./,
   /(?<hidden>(?<within>A [A-Za-z-,\s]+)) (?:conceals|hides) (?<item>[A-Za-z-,\s]+)./,
   // A comma in "It spawns a mysterious, …" belongs to the reward, not the feature.
   /^(?<feature>The [A-Za-z-\s]+ is filled with (?<object>[A-Za-z-\s]+)\.) It (?<action>[A-Za-z-,\s]+) when (?<trigger>[A-Za-z-\s]+)\.?$/,
@@ -120,47 +121,53 @@ export const parseNote = (note: JsonNote & { id: number }): Note | [Note, Note] 
       return { ...note, type, ...match.groups, items, message: messageSecret }
     }
     case NoteType.feature: {
+      const { visible, taken, discovery } = visibleLoot(items)
       // strip "magically locked" description since there is no game mechanic for locked items
-      const noteText = note.text.replace("magically locked ", "")
+      const noteText = note.text.replace(match.groups.item, visible).replace("magically locked ", "")
       const featureStates = {
         pristine: `Here is ${deCapitalize(noteText)}`,
-        empty: match.groups.feature === "altar" ? "The altar is empty." : `Here is ${deCapitalize(match.groups.feature)}`,
-        message: `You take ${toThe(match.groups.item)}`,
+        empty:
+          match.groups.feature === "altar" ? "The altar is empty." : `Here is ${deCapitalize(match.groups.feature)}`,
+        message: `You take ${taken}${discovery}`,
         items,
       }
       return { ...note, type, ...match.groups, ...featureStates }
     }
     case NoteType.corpse: {
+      const { visible, taken, discovery } = visibleLoot(items)
       const corpseStates = {
-        pristine: `Here is ${deCapitalize(note.text)}`,
+        pristine: `Here is ${deCapitalize(note.text.replace(match.groups.item, visible))}`,
         empty: `Here is ${deCapitalize(match.groups.corpse)}`,
-        message: `You take ${toThe(match.groups.item)}`,
+        message: `You take ${taken}${discovery}`,
         items,
       }
       return { ...note, type, ...match.groups, ...corpseStates }
     }
     case NoteType.hovering: {
+      const { visible, taken, discovery } = visibleLoot(items)
       const hoveringStates = {
-        pristine: `Hovering here ${match.groups.hovering} is ${deCapitalize(match.groups.item)}`,
+        pristine: `Hovering here ${match.groups.hovering} is ${visible}`,
         empty: "",
-        message: `You approach ${toThe(match.groups.item)} hovering ${match.groups.hovering} and take it`,
+        message: `You approach ${taken} hovering ${match.groups.hovering} and take it${discovery}`,
         items,
       }
       return { ...note, type, ...match.groups, ...hoveringStates }
     }
     case NoteType.remains: {
+      const { visible, taken, discovery } = visibleLoot(items)
       const remainsStates = {
-        message: `You loot ${toThe(match.groups.item)} from the ${deCapitalize(toThe(match.groups.remains))}`,
-        pristine: `Here are the ${deCapitalize(note.text)}`,
+        message: `You loot ${taken} from the ${deCapitalize(toThe(match.groups.remains))}${discovery}`,
+        pristine: `Here are the ${deCapitalize(note.text.replace(match.groups.item, visible))}`,
         empty: `The looted ${deCapitalize(toThe(match.groups.remains))} are here`,
       }
       return { ...note, type, ...match.groups, items, ...remainsStates }
     }
     case NoteType.body: {
+      const { visible, taken, discovery } = visibleLoot(items)
       const bodyStates = {
-        message: `You take the ${toThe(match.groups.item)} from ${toThe(match.groups.body)}`,
-        pristine: `${note.text.replace(match.groups.npc_class, `${match.groups.npc_class} is here,`)}`,
-        empty: `${capitalize(toThe(match.groups.body))} ${match.groups.npc_class} is here`,
+        message: `You take ${taken} from ${toThe(match.groups.body)}${discovery}`,
+        pristine: `${match.groups.body} holds ${visible}.`,
+        empty: `${capitalize(toThe(match.groups.body))} stands empty-handed.`,
       }
       return { ...note, type, ...match.groups, items, ...bodyStates }
     }

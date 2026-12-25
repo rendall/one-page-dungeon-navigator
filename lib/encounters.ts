@@ -48,6 +48,7 @@ export type Encounter =
       subject: string
       imperative: string
       detail?: string
+      pristine?: string
     }
 
 export function parseEncounter(text: string): Encounter | undefined {
@@ -76,6 +77,21 @@ export function parseEncounter(text: string): Encounter | undefined {
   for (const kind of Object.keys(situations) as (keyof typeof situations)[]) {
     const [pattern, label] = situations[kind]
     const match = situation.match(pattern)
-    if (match) return { kind, subject, detail: match[1], imperative: label(subject, match[1]) }
+    if (!match) continue
+    const encounter = { kind, subject, detail: match[1], imperative: label(subject, match[1]) }
+    switch (kind) {
+      case "examining":
+        return { ...encounter, pristine: `${person[1]} is studying something in their hands.` }
+      case "hiding":
+        return { ...encounter, pristine: `${person[1]} slips something behind their back.` }
+      case "ambush":
+        return {
+          ...encounter,
+          detail: deCapitalize(person[1]),
+          pristine: `You catch a glimpse of ${deCapitalize(person[1])} in the shadows.`,
+        }
+      default:
+        return encounter
+    }
   }
 }

@@ -53,6 +53,9 @@ Click or tap a room action, use Tab and Enter to choose one, or press `u` for th
 
 - A resting smith can hone a blade for +1 attack or give an unarmed adventurer an iron sword. A captive smith needs rescuing instead.
 - Room descriptions tell you where artwork is. Examine a piece to discover what it depicts, which pattern repeats in the tiles, or what destroyed it. The room remembers your discovery when you return.
+- Look over someone's shoulder or ask what they're hiding to find out what they're holding. Confronting a figure in the shadows can start a fight.
+- Search picks up visible loot, including items on altars. You can see a key's shape or a ring's glow on arrival. Picking up an item reveals its weight, temperature or enchantment. Trade offers still name the item and its price.
+- Messages, stories and visions can point to an unexplored room along a passable route. If you've explored every open path, they can warn of danger or direct you to unclaimed treasure.
 - Trade costs some gold, or rations if the trader offers gold. Giving requested gear hands it over in return for help on your next attack. Allies help with one swing (+2). Use `i` to check your inventory and pending effects.
 - A successful interaction is remembered for that run. You can return with missing supplies or save a healing object until you are hurt. Lockpicks and crowbars are reusable, and rescues leave door keys alone.
 - Treasure hints follow open routes. Creatures and magical objects can also warn you of danger, draw in nearby enemies or start a fight. Some effects are purely descriptive.

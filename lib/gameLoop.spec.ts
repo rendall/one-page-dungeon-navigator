@@ -273,6 +273,24 @@ describe("gameLoop good game()", () => {
     })
   })
 
+  test("a round room gives its diameter before describing the columns and water", () => {
+    const dungeon = parseDungeon({
+      ...minimalDungeon,
+      rects: [{ x: 0, y: 0, w: 5, h: 5, rotunda: true }],
+      columns: [
+        { x: 1, y: 2 },
+        { x: 3, y: 2 },
+        { x: 2, y: 1 },
+        { x: 2, y: 3 },
+      ],
+      water: [{ x: 2, y: 2 }],
+    })
+    const input = game(dungeon, { noCombat: true })
+    expect(input("init").description).toContain(
+      "You are in a round room, 5m across. 4 columns ring the center of the room. Water covers a small area of the floor"
+    )
+  })
+
   test("Test 'use' action that teleports", () => {
     const curiousNote = parseNote({
       text: "A pool of dark water, teleports a person outside the stronghold when drank from.",
@@ -289,7 +307,7 @@ describe("gameLoop good game()", () => {
 
     const eastOutput = input("east")
     expect(eastOutput).toMatchObject({
-      description: expect.stringContaining("You are in a 3m across round room. There is a pool of dark water here."),
+      description: expect.stringContaining("You are in a round room, 3m across. There is a pool of dark water here."),
     })
 
     const useOutput = input("use")

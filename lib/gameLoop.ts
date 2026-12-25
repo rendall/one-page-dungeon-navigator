@@ -811,9 +811,12 @@ const describeRoomFunc =
 
     const enemies = gameState.agents.filter(isEnemy).filter((agent) => agent.room === gameState.id)
     const notes = currentRoom.notes ?? []
+    const setting = currentRoom.rotunda
+      ? currentRoom.description.replace(".", `, ${currentRoom.area}.`)
+      : `${currentRoom.area} ${currentRoom.description}`
 
     const descriptions = [
-      `You are in a ${currentRoom.area} ${currentRoom.description}`,
+      `You are in a ${setting}`,
       describeNotes(notes, gameState.examinedId),
       describeAgents(enemies),
     ]

@@ -91,6 +91,12 @@ export function parseEncounter(text: string): Encounter | undefined {
           pristine: `You catch a glimpse of ${deCapitalize(person[1])} in the shadows.`,
         }
       default:
+        // Watabou separates a character and their request with a full stop.
+        // Join them only for display, after recognizing the interaction.
+        if (text.startsWith(`${person[1]}. `)) {
+          const who = person[1].replace(/^An one-/, "A one-")
+          return { ...encounter, pristine: `${who} ${situation}.` }
+        }
         return encounter
     }
   }

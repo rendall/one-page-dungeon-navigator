@@ -59,6 +59,39 @@ function play(
 const smith = "A smith, sleeping on the ground."
 const lamp = "An ornate lamp, heals a person when lit."
 
+test("the subtle druid's request reads as one sentence and still gives directions", () => {
+  const text = "A subtle druid. Desperately needs help."
+  const input = play([], [], [text])
+  input("init")
+  const room = input("east")
+  expect(room.description).toContain("A subtle druid desperately needs help.")
+  expect(room.imperatives).toEqual([["Show the subtle druid the way out", "use 0"]])
+  expect(input("use").message).toContain("You show the subtle druid the way back: west.")
+})
+
+test.each([
+  ["A cold human. Has a quest for you.", "A cold human has a quest for you."],
+  ["A villager. Claims to have a message for you.", "A villager claims to have a message for you."],
+  ["An elf. Wants to join you.", "An elf wants to join you."],
+  ["A smith. Pleads to borrow a torch.", "A smith pleads to borrow a torch."],
+  ["An one-armed human. Has a quest for you.", "A one-armed human has a quest for you."],
+  ["An honest trader. Has a quest for you.", "An honest trader has a quest for you."],
+  ["A bard. Has an axe of life stealing for trade.", "A bard has an axe of life stealing for trade."],
+])("formats the request without changing the map note: %s", (text, expected) => {
+  const dungeon = map([text])
+  expect(dungeon.rooms[0].notes[0].text).toBe(text)
+  expect(game(dungeon, { noCombat: true })("init").description).toContain(expected)
+})
+
+test("a rear entrance, a request and sentences on a sign keep their own punctuation", () => {
+  const input = play([
+    "A rear entrance into the keep. A noble. Has a quest for you.",
+    "A sign on the wall: STOP. GO BACK.",
+  ])
+  expect(input("init").description).toContain("Here is a rear entrance into the keep. A noble has a quest for you.")
+  expect(input("use 1").message).toContain("STOP. GO BACK.")
+})
+
 test("the selected interaction runs once and does not change the other notes", () => {
   const input = play([smith, lamp], ["a rusty sword"])
   expect(input("init").imperatives).toEqual([

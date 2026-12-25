@@ -714,16 +714,11 @@ export const getEliteNoun = (bossNoun?: string) => {
 
 const raiders = ["orc", "goblin", "hobgoblin", "kobold", "gnoll", "pirate", "bandit", "cultist", "thug"]
 
-export const getRandomRaider = (() => {
-  let raider: string
-  return (reset?: boolean) => {
-    if (raider === undefined || reset === true) {
-      // Generate a new random value on the first call
-      raider = getRandomElementOf(raiders)
-    }
-    return raider
-  }
-})()
+export const getRandomRaider = (previousNames: string[]) => {
+  // Large labyrinths can have more factions than there are raider names.
+  const unused = raiders.filter((name) => !previousNames.includes(name))
+  return getRandomElementOf(unused.length ? unused : raiders)
+}
 
 export const getRandomBossName = () =>
   `${capitalize(getRandomElementOf(bossAdj))} ${capitalize(getRandomElementOf(bossNoun))}`

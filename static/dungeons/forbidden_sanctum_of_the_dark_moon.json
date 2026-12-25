@@ -1,5 +1,6 @@
 {
-  "version": "1.2.4b",
+  "version": "1.2.7",
+  "seed": 770395955,
   "title": "Forbidden Sanctum of the Dark Moon",
   "story": "After being destroyed by a horrible fire a millenium ago the sanctum remained abandoned. These days it is infested by scorpions. Word is that countless treasures of ancient books and gold and jewels are stored here.",
   "rects": [
@@ -81,7 +82,10 @@
     { "text": "A key in a trunk.", "ref": "6", "pos": { "x": -5, "y": 10.5 } },
     { "text": "A key locked in a magical safe.", "ref": "5", "pos": { "x": 12.5, "y": 0 } }
   ],
-  "columns": [],
+  "columns": [
+    { "x": -1, "y": -1 },
+    { "x": 2, "y": -1 }
+  ],
   "water": [
     { "x": -1, "y": -10 },
     { "x": 8, "y": -10 },

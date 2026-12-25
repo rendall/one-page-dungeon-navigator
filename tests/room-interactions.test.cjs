@@ -11,7 +11,7 @@ test("a player can choose a specific interaction in a crowded room", async (t) =
   t.after(() => browser.close())
 
   // Serve a local seed response with three interactions at the entrance.
-  const base = "dist/dungeons/abandoned_halls_of_the_white_king"
+  const base = "tests/dungeons/abandoned_halls_of_the_white_king"
   const dungeon = JSON.parse(readFileSync(base + ".json", "utf8"))
   const svg = readFileSync(base + ".svg", "utf8")
   const notes = [

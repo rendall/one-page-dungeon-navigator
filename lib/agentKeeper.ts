@@ -73,11 +73,8 @@ const getPeonFactionName = (
       if (animalName && !previousNames.includes(animalName)) return animalName
     }
     // fall through if no animal name
-    default: {
-      const getUniqueName = (name = getRandomRaider(true)): string =>
-        previousNames.includes(name) ? getUniqueName(getRandomRaider(true)) : name
-      return getUniqueName()
-    }
+    default:
+      return getRandomRaider(previousNames)
   }
 }
 

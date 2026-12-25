@@ -412,6 +412,7 @@ export const curiousMessage = ({ trigger, action, feature, object }: { [key: str
 export class RandomNumberGenerator {
   private static instance: RandomNumberGenerator
   private seed: number
+  private encounterRoll?: number
 
   private static readonly a: number = 1664525
   private static readonly c: number = 1013904223
@@ -442,6 +443,13 @@ export class RandomNumberGenerator {
 
   public nextInt(min: number, max: number): number {
     return min + Math.floor(this.getNext() * (max - min))
+  }
+
+  // Encounters share one roll within this dungeon. Replaying a seed must
+  // draw that roll again so subsequent loot and combat rolls stay in sync.
+  public getEncounterRoll(reset = false): number {
+    if (this.encounterRoll === undefined || reset) this.encounterRoll = this.getNext()
+    return this.encounterRoll
   }
 }
 
@@ -970,17 +978,7 @@ export const distributeFactionPopulation = (config: { population: number; spaces
 
 export const getRandomNumber = (): number => RandomNumberGenerator.getInstance().getNext()
 
-/** Return a random value and the same random value each time until
- * calling determineRandomValue(true) */
-export const determineRandomValue = (() => {
-  let value: number
-  return (reset?: boolean) => {
-    if (value === undefined || reset === true) {
-      value = getRandomNumber()
-    }
-    return value
-  }
-})()
+export const determineRandomValue = (reset?: boolean) => RandomNumberGenerator.getInstance().getEncounterRoll(reset)
 
 /** Return a value according to the inverse power law */
 export const inverseSquareRandom = (value = 0, power = 2): number => {

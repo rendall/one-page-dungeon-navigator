@@ -1,4 +1,12 @@
-import { inventoryMessage, isArmor, isMagic, isWeapon, expandTally, RandomNumberGenerator } from "./utilties"
+import {
+  determineRandomValue,
+  inventoryMessage,
+  isArmor,
+  isMagic,
+  isWeapon,
+  expandTally,
+  RandomNumberGenerator,
+} from "./utilties"
 
 describe("inventoryMessage()", () => {
   it("should count ordinary items", () => {
@@ -205,6 +213,19 @@ describe("Predicates", () => {
   })
 })
 describe("RandomNumberGenerator", () => {
+  test("the shared encounter roll and the next combat roll replay across dungeon changes", () => {
+    function run(seed: number) {
+      RandomNumberGenerator.setSeed(seed)
+      const encounter = determineRandomValue()
+      expect(determineRandomValue()).toBe(encounter)
+      return [encounter, RandomNumberGenerator.getInstance().getNext()]
+    }
+
+    const first = run(42)
+    expect(run(24)[0]).not.toBe(first[0])
+    expect(run(42)).toEqual(first)
+  })
+
   test("is deterministic for the same seed", () => {
     RandomNumberGenerator.setSeed(42)
     const rng1 = RandomNumberGenerator.getInstance()

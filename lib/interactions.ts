@@ -244,7 +244,6 @@ export function activate(note: CuriousNote, dungeon: Dungeon, state: GameState, 
   if (action === "heals a person") {
     if (player.health >= player.maxHealth) return { message: "You are already at full health.", retry: true }
     outcome.player = { ...(outcome.player ?? player), health: player.maxHealth }
-    outcome.message += ` Your health is now ${player.maxHealth}.`
   } else if (action === "ages a person") {
     outcome.player = {
       ...(outcome.player ?? player),

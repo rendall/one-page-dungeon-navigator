@@ -100,6 +100,13 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
 
     const groups = groupEnemies(result.agents)
     showAttacks(latest, groups)
+    if (result.healthMessage) {
+      // Keep short updates inline, but never hide them inside a collapsed attack group.
+      const last = latest.lastElementChild
+      const feedback = textElement("span", result.healthMessage, "health-message")
+      if (last?.matches("p.agent-message, p.message")) last.append(" ", feedback)
+      else latest.append(feedback)
+    }
     controls = createControls(result, groups)
     room.append(latest, controls)
     room.classList.toggle("opening", opening)

@@ -62,6 +62,7 @@ const gameLoop = async (inputToGame: (input: Action) => GameOutput, action: Acti
   const out: GameOutput = inputToGame(action)
   // console.log(inspect(out, { depth: 6, colors: true }))
   console.info(out.message)
+  if (out.healthMessage) console.info(out.healthMessage)
 
   if (!out.end) {
     console.info(`#${out.turn}: ${out.description}`)

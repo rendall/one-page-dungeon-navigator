@@ -61,6 +61,8 @@ export type GameState = {
   message: string
   rooms?: RoomState[]
   isFleeing?: boolean
+  healthChanged?: boolean
+  potionsUsed?: number
   player: Player
   agents: Agent[]
   turn: number
@@ -69,6 +71,7 @@ export type GameState = {
 
 export type GameOutput = {
   action: Action // This is the last action of the user
+  healthMessage?: string
   message: string
   agents: Agent[]
   room: number
@@ -114,7 +117,7 @@ type GameStateModifier = (gameState: GameState) => GameState
 
 type GameStateEntry = [keyof GameState, GameState[keyof GameState]]
 
-const clearProps: (keyof GameState)[] = ["error", "message", "end", "isFleeing"]
+const clearProps: (keyof GameState)[] = ["error", "message", "end", "isFleeing", "healthChanged", "potionsUsed"]
 
 /** Remove properties from GameState */
 export const resetState: GameStateModifier = (gameState: GameState): GameState => {
@@ -260,7 +263,12 @@ const handleUse =
 
     const updated = addStatus({ ...note, resolvedDescription: result.after }, "used", ...(result.gone ? ["gone"] : []))
     const player = result.player ?? state.player
-    const next = { ...state, player, agents: result.agents ?? state.agents }
+    const next = {
+      ...state,
+      player,
+      agents: result.agents ?? state.agents,
+      healthChanged: player.health !== state.player.health,
+    }
     return compose(
       updateRoomState({ ...room, notes: replace(updated, room.notes) }),
       addMessage(result.message),
@@ -619,6 +627,20 @@ export const attackBy = (attacker: Mortal, defender: Mortal): AttackResult => {
   }
 }
 
+const healingPotion = "a potion of healing"
+
+// Report the final health once, even if the player heals and takes damage in
+// the same turn, or is attacked both while fleeing and on arrival.
+function healthMessage({ player, potionsUsed }: GameState): string {
+  const health = `Health ${player.health}/${player.maxHealth}.`
+  if (!potionsUsed) return health
+
+  const remaining = player.inventory.filter((item) => item === healingPotion).length
+  const dose = potionsUsed === 1 ? healingPotion : `${potionsUsed} potions of healing`
+  const left = remaining === 1 ? "1 healing potion" : `${remaining || "No"} healing potions`
+  return `You quaff ${dose}. ${health} ${left} left.`
+}
+
 export const enemiesAttack: GameStateModifier = (gameState: GameState) => {
   const { player, agents } = gameState
   const enemiesHere = agents
@@ -636,17 +658,22 @@ export const enemiesAttack: GameStateModifier = (gameState: GameState) => {
   const health = attacksResults.reduce((health, { loss }) => health - loss, player.health)
 
   const updatedAgents = enemies.reduce((all, attacker) => replace(attacker, all), agents)
-  const newGameState = { ...gameState, player: { ...player, health }, agents: updatedAgents }
+  const newGameState = {
+    ...gameState,
+    player: { ...player, health },
+    agents: updatedAgents,
+    healthChanged: gameState.healthChanged || health !== player.health,
+  }
 
   if (health < 0) {
-    const healthPotionIndex = player.inventory.findIndex((item) => item === "a potion of healing")
+    const healthPotionIndex = player.inventory.indexOf(healingPotion)
     if (healthPotionIndex >= 0) {
       const inventory = player.inventory
         .slice(0, healthPotionIndex)
         .concat(player.inventory.slice(healthPotionIndex + 1))
 
       const healedPlayer = { ...player, inventory, health: player.maxHealth }
-      return compose(addMessage("You quaff a potion of healing."))({ ...newGameState, player: healedPlayer })
+      return { ...newGameState, player: healedPlayer, potionsUsed: (gameState.potionsUsed ?? 0) + 1 }
     }
     return compose(addMessage("You succumb to the attack and die."))({ ...newGameState, end: true })
   } else return newGameState
@@ -812,6 +839,7 @@ const toOutput = (gameState: GameState): GameOutput => {
   ])
   const output = {
     message: gameState.message,
+    ...(gameState.healthChanged && !gameState.end && { healthMessage: healthMessage(gameState) }),
     room: gameState.id,
     end: gameState.end,
     error: gameState.error,

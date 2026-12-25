@@ -104,6 +104,7 @@ const gameLoop = async (dungeon: Dungeon): Promise<void> => {
 
     out = inputToGame(input)
     console.info(out.message)
+    if (out.healthMessage) console.info(out.healthMessage)
     if (!out.end) {
       console.info(out.description)
       out.imperatives?.forEach(([label, command]) => console.info(`${label} (${command})`))

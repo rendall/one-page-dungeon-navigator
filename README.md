@@ -51,7 +51,9 @@ After you defeat the boss, **End your expedition** appears whenever the room is 
 
 The game recognizes both ways [Watabou’s grammar](https://watabou.github.io/one-page-dungeon/assets/grammar.json) names a legendary artifact in the opening story. The boss carries it unless a room already holds it. The summary honors the recovered artifact separately from treasure, magical finds and defeated enemies.
 
-**Finish your expedition** marks a complete conquest. Visit every room, defeat every enemy, discover secret doors and hidden caches, collect the rooms’ treasure and magical rewards, and recover the legendary artifact or the boss’s named trophy. Spare loot on ordinary enemies is optional. Only a complete conquest reveals the totals. Otherwise, the only hint is “There’s more to discover here.”
+**Finish your expedition** marks a complete conquest. Visit every room, defeat every enemy, discover secret doors and hidden caches, collect the rooms’ treasure and magical rewards, and recover the legendary artifact or the boss’s named trophy. Only a complete conquest reveals the totals. Otherwise, the only hint is “There’s more to discover here.”
+
+Rewards from interacting with people and objects count too. A trade for treasure or a magical item counts when you can pay the asking price. Spare loot on ordinary enemies is optional.
 
 ## [Credits](https://one-map.netlify.app/credits.html)
 

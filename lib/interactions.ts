@@ -1,4 +1,4 @@
-import { CuriousNote, Dungeon, EncounterNote, Enemy, isEnemy, Player, Agent } from "./dungeon"
+import { CuriousNote, Dungeon, EncounterNote, Enemy, InteractiveNote, isEnemy, Player, Agent } from "./dungeon"
 import { price } from "./encounters"
 import type { GameState } from "./gameLoop"
 import { passable, storyClue, treasureHint, warning, wayOut } from "./roomClues"
@@ -14,6 +14,27 @@ export type Outcome = {
   player?: Player
   agents?: Agent[]
   teleport?: boolean
+}
+
+const isDestroyed = (action: string) => ["bursts into flames", "turns into dust", "turns into ashes"].includes(action)
+const turnsHostile = (action: string) => action === "animates" || action === "turns out to be a mimic"
+const healingUnavailable = (action: string, player: Player) =>
+  action === "heals a person" && player.health >= player.maxHealth
+
+// Both the inventory and the conquest check use the items this interaction
+// can give the player. Inspecting an offer must never spend its price.
+export function interactionRewards(note: InteractiveNote, player: Player): string[] {
+  if (note.type === "encounter") {
+    if (note.kind === "disposal") return [note.detail, "some gold"]
+    if (note.kind === "trade" && player.inventory.includes(price(note.detail))) return [note.detail]
+    return []
+  }
+
+  const { action, object, feature } = note
+  if (isDestroyed(action) || turnsHostile(action) || healingUnavailable(action, player)) return []
+  const items = action.startsWith("spawns ") ? [action.slice(7)] : []
+  if (object === "doll") items.push(feature)
+  return items
 }
 
 function confront(state: GameState, name: string, message: string, noCombat: boolean): Outcome {
@@ -126,16 +147,14 @@ export function meet(note: EncounterNote, dungeon: Dungeon, state: GameState, no
         }${who} will help you strike once. Your next attack gains two points.`,
       }
     case "trade":
-      return {
-        player: { ...player, inventory: [...inventory, detail] },
-        after,
-        message: `You give ${subject} ${cost} in exchange for ${detail}.`,
-      }
     case "disposal":
       return {
-        player: { ...player, inventory: [...inventory, detail, "some gold"] },
+        player: { ...player, inventory: [...inventory, ...interactionRewards(note, player)] },
         after,
-        message: `${who} hands you ${detail} and pays you some gold to take it away.`,
+        message:
+          kind === "trade"
+            ? `You give ${subject} ${cost} in exchange for ${detail}.`
+            : `${who} hands you ${detail} and pays you some gold to take it away.`,
       }
     case "ambush":
       return confront(state, deCapitalize(note.text.split(",")[0]), `${who} springs from hiding!`, noCombat)
@@ -229,21 +248,18 @@ function alarm(state: GameState, dungeon: Dungeon, message: string): Outcome {
 }
 
 export function activate(note: CuriousNote, dungeon: Dungeon, state: GameState, noCombat: boolean): Outcome {
-  const { action, message, feature, object, trigger } = note
+  const { action, message, object, trigger } = note
   const { player } = state
-  if (action === "animates" || action === "turns out to be a mimic") {
+  if (turnsHostile(action)) {
     const name = action === "animates" ? `an animated ${object}` : "a mimic"
     return confront(state, name, message, noCombat)
   }
-  const destroyed = ["bursts into flames", "turns into dust", "turns into ashes"].includes(action)
-  const outcome: Outcome = { message, gone: destroyed || trigger === "picked up" }
-  const items: string[] = []
-  if (action.startsWith("spawns ")) items.push(action.slice(7))
-  if (object === "doll" && !destroyed) items.push(feature)
+  if (healingUnavailable(action, player)) return { message: "You are already at full health.", retry: true }
+  const outcome: Outcome = { message, gone: isDestroyed(action) || trigger === "picked up" }
+  const items = interactionRewards(note, player)
   if (items.length) outcome.player = { ...player, inventory: [...player.inventory, ...items] }
 
   if (action === "heals a person") {
-    if (player.health >= player.maxHealth) return { message: "You are already at full health.", retry: true }
     outcome.player = { ...(outcome.player ?? player), health: player.maxHealth }
   } else if (action === "ages a person") {
     outcome.player = {

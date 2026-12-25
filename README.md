@@ -31,6 +31,12 @@ Click or tap a room action, use Tab and Enter to choose one, or press `u` for th
 - A successful interaction is remembered for that run. You can return with missing supplies or save a healing object until you are hurt. Lockpicks and crowbars are reusable, and rescues leave door keys alone.
 - Treasure hints follow open routes. Creatures and magical objects can also warn you of danger, draw in nearby enemies or start a fight. Some effects are purely descriptive.
 
+## Action panel and combat
+
+When you enter a room, its description appears at the top of the action panel. New results fill the space above the controls. If a turn is too long to fit, scroll down for the remaining controls or up to review past turns.
+
+Enemies with the same name share an attack button. **Attack a cultist (6 here)** strikes one cultist per tap and keeps targeting that cultist until it falls. Tap the group's attack summary to read the individual hits and misses without taking a turn.
+
 ## [Credits](https://one-map.netlify.app/credits.html)
 
 - [Oleg Dolya of Watabou's Procgen Arcana](https://watabou.github.io/) is the creator of the One Page Dungeon Generator, upon which this game is entirely based. One Page Dungeon procedurally generates a static map that you can use in your own projects. [Support Oleg on Patreon](https://www.patreon.com/watawatabou/) and be cool like me!
@@ -55,4 +61,4 @@ Click or tap a room action, use Tab and Enter to choose one, or press `u` for th
 ### Test
 
 - `npm run test`
-- `npm run build && node --test tests/menu-layout.test.cjs tests/room-interactions.test.cjs` checks room interactions, dungeon selection and replay in Chromium at desktop and phone sizes. On macOS or Windows, set `CHROMIUM_PATH` as described above.
+- `npm run build && node --test --test-concurrency=1 tests/*.test.cjs` checks action scrolling, combat, room interactions, dungeon selection and replay in Chromium at desktop and phone sizes. On macOS or Windows, set `CHROMIUM_PATH` as described above.

@@ -232,6 +232,7 @@ export type Agent = Mortal & {
   name: string
   room: number
   message?: string
+  attackHit?: boolean
   isEnemy?: boolean
 }
 

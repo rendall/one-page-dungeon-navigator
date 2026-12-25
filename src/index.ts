@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { getNextInput } from "./turnInput"
+import { createActionLog } from "./actionLog"
 import DOMPurify from "dompurify"
 import { prepareExpedition } from "./expedition"
-import { Dungeon, Action, exitDirections, Exit, isEnemy } from "../lib/dungeon"
+import { Dungeon, Action } from "../lib/dungeon"
 import { parseDungeon } from "../lib/parseDungeon"
 import { game, GameOutput, GameResult } from "../lib/gameLoop"
 import { tallyArray, addCount, toThe } from "../lib/utilties"
@@ -163,131 +164,6 @@ const getMidPoint = (d: string) =>
     .reduce(([sumX, sumY]: [number, number], [x, y]: [number, number]) => [sumX + x, sumY + y], [0, 0])
     .map((avg: number) => avg / getCoords(d).length)
 
-const updateMessageScroll = () => {
-  const messageScroll = document.getElementById("message-scroll")
-  messageScroll.scrollTop = messageScroll.scrollHeight
-}
-
-const printMessage = (message: string, type = "message"): HTMLParagraphElement | undefined => {
-  const messageScroll = document.getElementById("message-scroll")
-  switch (type) {
-    case "init":
-      messageScroll.innerHTML = message
-      break
-    case "html":
-      messageScroll.insertAdjacentHTML("beforeend", message)
-      break
-    default: {
-      const messageP = document.createElement("p") as HTMLParagraphElement
-      messageP.classList.add(type)
-      messageP.innerHTML = message
-      messageScroll.appendChild(messageP)
-      if (/You go (east|north|south|west)/.test(message)) printMessage("<hr/>", "html")
-      return messageP
-    }
-  }
-}
-
-const addTouchControls = (result: GameOutput) => {
-  const exits = result.exits
-  const turn = result.turn
-  const enemies = result.agents
-    .filter(isEnemy)
-    .filter((enemy) => !enemy.statuses.includes("dead"))
-    .sort((a, b) => b.id - a.id)
-  const messageScroll = document.getElementById("message-scroll")
-  const ul = document.createElement("ul") as HTMLUListElement
-  ul.classList.add("controls")
-  const createCommandLi = (text: string, command: string) => {
-    const li = document.createElement("li") as HTMLLIElement
-    li.textContent = text
-    li.classList.add("control")
-    li.dataset.command = command
-    li.dataset.turn = turn.toString() // Adding `turn` here enables old controls to be invalidated
-    return li
-  }
-  exits.forEach((exit, i) => {
-    const command = exit.to === "outside" ? "q" : (i + 1).toString()
-    const li = createCommandLi(`${exit.description}${command === "q" ? " (quit)" : ""}`, command)
-    ul.appendChild(li)
-  })
-
-  result.imperatives?.forEach(([text, command]) => {
-    const li = createCommandLi(text, command)
-    li.tabIndex = 0
-    li.setAttribute("role", "button")
-    ul.appendChild(li)
-  })
-
-  if (!result.statuses?.includes("searched")) {
-    const searchLi = createCommandLi("You can also search", "x")
-    ul.appendChild(searchLi)
-  }
-
-  enemies.forEach((enemy) => {
-    const li = createCommandLi(`Attack ${toThe(enemy.name)}`, `attack ${enemy.id}`)
-    ul.appendChild(li)
-  })
-
-  messageScroll.appendChild(ul)
-}
-
-let lastRoomId = -1
-
-const presentResultFunc = (revealRoom: (id: number) => SVGPathElement) => (result: GameOutput) => {
-  const { action } = result
-  let response: HTMLParagraphElement
-  switch (action) {
-    case "init": {
-      const [title, subtitle] = result.message.split("\n")
-      printMessage(`<h1 class="title">${title}</h1><p class="story">${subtitle}</p>`, "init")
-      printMessage(INSTRUCTIONS)
-      break
-    }
-    case "quit":
-    // eslint-disable-next-line no-fallthrough
-    case "noop":
-      // eslint-disable-next-line no-empty
-      break
-    default: {
-      const message = result.message.replace(/\n/g, "<br>")
-      response = printMessage(message)
-      break
-    }
-  }
-  if (result.error) {
-    switch (result.error) {
-      case "syntax":
-        printMessage(`<p class="error">Unknown input.<p>${INSTRUCTIONS}`, "html")
-        break
-
-      default:
-        printMessage(`<p class="error">Unknown error.<p>${INSTRUCTIONS}`, "html")
-        break
-    }
-  }
-
-  const roomId = result.room
-  const description = result.description.trim().replace(/\n/g, "<br>")
-
-  const isRoomChanged = roomId !== lastRoomId
-  lastRoomId = roomId
-  if (isRoomChanged) printMessage(description, "description")
-  result.agents.filter((agent) => agent.message).forEach((agent) => printMessage(agent.message, "agent-message"))
-
-  addTouchControls(result)
-
-  const path: SVGPathElement = revealRoom(roomId)
-  moveAvatar(path.getAttribute("d"))
-  result.exits.forEach((exit) => {
-    if (exit.door) revealRoom(exit.door.id)
-  })
-
-  // On small screens the next turn's buttons can fill the entire panel.
-  if (action.startsWith("use")) requestAnimationFrame(() => response.scrollIntoView({ block: "start" }))
-  else if (action !== "init") requestAnimationFrame(updateMessageScroll)
-}
-
 const getSvgBounds = (svg: SVGElement) => {
   const paths = svg.querySelectorAll("path")
   type Bound = {
@@ -420,43 +296,38 @@ const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
   const paths = getSVGPaths(svg)
   const mask = svg.querySelector("#map-mask") as SVGMaskElement
   const revealRoom = revealRoomFunc(paths, mask)
-  const presentResult = presentResultFunc(revealRoom)
+  const scroll = document.getElementById("message-scroll")
+  const log = createActionLog(scroll, INSTRUCTIONS)
+  const showRoom = (result: GameOutput) => {
+    const path = revealRoom(result.room)
+    moveAvatar(path.getAttribute("d"))
+    result.exits.forEach((exit) => {
+      if (exit.door) revealRoom(exit.door.id)
+    })
+  }
 
   // init game loop functions
   const dungeon: Dungeon = parseDungeon(dungeonData)
   const inputToGame = game(dungeon)
   const initResult = inputToGame("init")
-  presentResult(initResult)
+  log.render(initResult)
+  showRoom(initResult)
 
   const innerGameLoop = async (oldResult: GameOutput): Promise<GameOutput> => {
-    const oldTouchControls = document.querySelectorAll(".control")
-    Array.from(oldTouchControls)
-      .filter((oldControl: HTMLLIElement) => parseInt(oldControl.dataset.turn) < oldResult.turn)
-      .forEach((oldControl: HTMLLIElement) => oldControl.remove())
-
-    const input = await getNextInput(document, document.querySelectorAll<HTMLElement>(".control"))
+    const input = await getNextInput(document, scroll.querySelectorAll<HTMLElement>(".control"))
     const isKey = input.length === 1 || input.startsWith("arrow")
     const action = isKey ? getAction(input) : input
 
     if (input === "#") paths.forEach((_, i) => revealRoom(i))
-    else if (input === "?") printMessage(INSTRUCTIONS, "html")
-    else if (action === "noop") {
-      printMessage(`<p class="error">Unknown command '${input}'</p>${INSTRUCTIONS}`, "html")
-    }
-
-    const pressedOutKey = (input: string, exits: Exit[]) => {
-      const isExitKey = isKey && exitDirections.some((direction) => action === direction)
-      if (!isExitKey) return false
-      const outExits = exits.filter((exit) => exit.to === "outside")
-      if (!outExits) return false
-      return outExits.some((exit) => exit.towards === action)
-    }
-    const isOutKeyPressed = pressedOutKey(input, oldResult.exits)
-    if (isOutKeyPressed) printMessage("You attempt to leave the dungeon. Press 'q' to quit.")
-    const inputAction = isOutKeyPressed ? "noop" : action
-
-    const result: GameOutput = inputToGame(inputAction)
-    presentResult(result)
+    const leaving = oldResult.exits.some((exit) => exit.to === "outside" && exit.towards === action)
+    const result = inputToGame(leaving ? "noop" : action)
+    const unknown = action === "noop" && input !== "#" && input !== "?"
+    let warning: string
+    if (leaving) warning = "You attempt to leave the dungeon. Press 'q' to quit."
+    else if (unknown) warning = `Unknown command '${input}'`
+    else if (result.error) warning = "Unknown input."
+    log.render(result, { warning, help: input === "?" || unknown || result.error === "syntax" })
+    showRoom(result)
 
     if (result.end) {
       return result
@@ -465,11 +336,15 @@ const gameLoop = async ([mapSvgData, dungeonData]: [string, Dungeon]) => {
     }
   }
 
-  window.addEventListener("resize", centerAvatar)
+  const onResize = () => {
+    centerAvatar()
+    log.resize()
+  }
+  window.addEventListener("resize", onResize)
   try {
     return (await innerGameLoop(initResult)) as GameResult
   } finally {
-    window.removeEventListener("resize", centerAvatar)
+    window.removeEventListener("resize", onResize)
   }
 }
 
@@ -520,7 +395,6 @@ const startGame = async (source: DungeonSource = { file: getSelectedDungeon("dun
     }
 
     currentSource = source
-    lastRoomId = -1
     gameSection.classList.remove("hide")
     gameEnd(await gameLoop(files))
   } catch (error) {

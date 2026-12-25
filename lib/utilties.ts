@@ -267,7 +267,7 @@ export const addCount = (count: number, word: string): string => {
   return `${countword} ${pluralObject}`
 }
 
-const pluralize = (word: string) => {
+export const pluralize = (word: string) => {
   const irregular: { [key: string]: string } = {
     // Add more irregular plurals if needed
     cherub: "cherubim",

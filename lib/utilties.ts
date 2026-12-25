@@ -1,3 +1,4 @@
+import { bossVocabulary } from "./bossThemes"
 import type { EnemyClass, Exit, Room } from "./dungeon"
 
 /**
@@ -106,7 +107,7 @@ export const tallyArray = (items: string[]): [number, string][] => {
 /** Given an value with an id, return the id. Otherwise return the value */
 export const toId = (value: Room | number | string) => (value && hasProperty(value, "id") ? (value as Room).id : value)
 /** Randomly choose one of the element's members */
-export const getRandomElementOf = <T>(arr: T[]) => arr[Math.floor(getRandomNumber() * arr.length)]
+export const getRandomElementOf = <T>(arr: readonly T[]) => arr[Math.floor(getRandomNumber() * arr.length)]
 
 /** Compare two arrays and return true if all elements of a are contained in b. Does not accommodate duplicates */
 export const containsElementsOf = (a: unknown[], b: unknown[]): boolean => a.every((e) => b.includes(e))
@@ -193,8 +194,7 @@ export const capitalize = (str: string) => `${str.charAt(0).toUpperCase() + str.
 export const toThe = (str: string) => str.replace(/\b[Aa]n?\b/g, "the")
 
 /** add a or an depending on the string */
-export const aAn = (str: string) =>
-  ["a", "e", "i", "o", "u"].includes(str.charAt(0).toLowerCase()) ? `an ${str}` : `a ${str}`
+export const aAn = (str: string) => (/^(?!one\b)[aeiou]/i.test(str) ? `an ${str}` : `a ${str}`)
 
 /** remove a or an from the front of a string */
 export const deAAn = (str: string) => str.replace(/^[Aa]n?\s+/, "")
@@ -453,76 +453,6 @@ export class RandomNumberGenerator {
   }
 }
 
-const bossAdj = [
-  "serpent",
-  "viper",
-  "spider",
-  "raven",
-  "dread",
-  "mad",
-  "shadow",
-  "dark",
-  "blood",
-  "cursed",
-  "iron",
-  "golden",
-  "diamond",
-  "jade",
-  "storm",
-  "fire",
-  "ice",
-  "void",
-  "purple",
-  "black",
-  "red",
-  "white",
-  "vampire",
-  "undead",
-  "zombie",
-  "silent",
-  "moon",
-  "immortal",
-  "shadow",
-  "fallen",
-  "obsidian",
-  "scarlet",
-  "great",
-  "one-eyed",
-  "lich",
-  "amber",
-  "leper",
-  "grey",
-  "blind",
-  "demon",
-  "blasphemous",
-]
-
-const bossNoun = [
-  "king",
-  "queen",
-  "prince",
-  "emperor",
-  "lord",
-  "lady",
-  "baron",
-  "magus",
-  "savant",
-  "titan",
-  "god",
-  "dragon",
-  "one",
-  "master",
-  "general",
-  "beast",
-  "knight",
-  "witch",
-  "lady",
-  "reaper",
-  "messiah",
-  "priest",
-  "oracle",
-]
-
 const angels = ["seraph", "cherub", "ophan", "potentate", "archangel", "angel"]
 /**
     Alu: Akkadian, 2000-1000 BCE, malevolent spirits associated with disease and illness
@@ -728,8 +658,11 @@ export const getRandomRaider = (previousNames: string[]) => {
   return getRandomElementOf(unused.length ? unused : raiders)
 }
 
-export const getRandomBossName = () =>
-  `${capitalize(getRandomElementOf(bossAdj))} ${capitalize(getRandomElementOf(bossNoun))}`
+export const getRandomBossName = (title = "") => {
+  const { adjectives, nouns } = bossVocabulary(title)
+  // Even a single matching adjective consumes its roll, keeping loot and combat in sync.
+  return `${capitalize(getRandomElementOf(adjectives))} ${capitalize(getRandomElementOf(nouns))}`
+}
 
 const beastAdj = ["huge", "giant", "terrifying", "fearsome", "undead"]
 const monsterAdj = [

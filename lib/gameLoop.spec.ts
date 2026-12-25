@@ -491,6 +491,71 @@ describe("gameLoop good game()", () => {
       })
     })
 
+    function potionRun(inventory: string[], attack: number, attackOnArrival = 0) {
+      const enemy: Enemy = {
+        id: 1,
+        name: "an orc",
+        room: 0,
+        health: 100,
+        attack,
+        defense: 0,
+        class: "peon",
+        inventory: [],
+        statuses: [],
+        isEnemy: true,
+      }
+      const input = game(parseDungeon(twoRoomDungeon), {
+        initGameState: {
+          id: 0,
+          rooms: [],
+          doors: [],
+          turn: 0,
+          message: "",
+          end: false,
+          agents: [enemy, { ...enemy, id: 2, room: 1, attack: attackOnArrival }],
+          player: { health: 10, maxHealth: 10, attack: 1, defense: 0, statuses: [], inventory },
+        },
+      })
+      input("init")
+      return input
+    }
+
+    test("automatic healing counts only the potions of healing left after each dose", () => {
+      const potion = "a potion of healing"
+      const input = potionRun([potion, "a potion of strength", potion, "a key", potion], 11)
+      for (const count of ["2 healing potions", "1 healing potion", "No healing potions"]) {
+        expect(input("attack").healthMessage).toBe(`You quaff a potion of healing. Health 10/10. ${count} left.`)
+      }
+      const defeat = input("attack")
+      expect(defeat.end).toBe(true)
+      expect(defeat.healthMessage).toBeUndefined()
+      expect(defeat.message).toContain("You succumb")
+    })
+
+    test("damage down to zero and subsequent healing preserve the existing threshold", () => {
+      const input = potionRun(["a potion of healing"], 5)
+      expect(input("attack").healthMessage).toBe("Health 5/10.")
+      expect(input("attack").healthMessage).toBe("Health 0/10.")
+      expect(input("attack").healthMessage).toContain("No healing potions left.")
+      expect(input("attack").healthMessage).toBe("Health 5/10.")
+    })
+
+    test("a potion used while fleeing reports health after the next room's attack", () => {
+      const input = potionRun(["a potion of healing", "a potion of healing"], 12, 2)
+      const entered = input("east")
+      expect(entered.room).toBe(1)
+      expect(entered.healthMessage).toBe("You quaff a potion of healing. Health 7/10. 1 healing potion left.")
+    })
+
+    test("two lethal attacks during a move report both potions and the final count", () => {
+      const input = potionRun(["a potion of healing", "a potion of healing"], 12, 12)
+      expect(input("east").healthMessage).toBe("You quaff 2 potions of healing. Health 10/10. No healing potions left.")
+    })
+
+    test("misses do not repeat health information", () => {
+      expect(potionRun([], 0)("attack").healthMessage).toBeUndefined()
+    })
+
     test("fleeing combat", () => {
       const enemy: Enemy = {
         id: 0,

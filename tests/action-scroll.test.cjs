@@ -108,6 +108,9 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     const summary = page.locator("summary").first()
     assert.equal(await attack.innerText(), "Attack a cultist (6 here)")
     assert.equal(await summary.innerText(), "6 cultists attack. 5 hit, 1 misses.")
+    const health = page.locator(".room-log:last-child .turn:last-of-type .health-message")
+    assert.equal(await health.isVisible(), true)
+    assert.match(await health.innerText(), /^Health [\d.]+\/10\.$/)
     const target = await attack.getAttribute("data-command")
     await summary.tap()
     assert.equal(await page.locator("details[open] .agent-message:visible").count(), 6)
@@ -118,6 +121,8 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     assert.equal(await attack.getAttribute("data-command"), target)
     await attack.tap()
     assert.equal(await attack.innerText(), "Attack a cultist (5 here)")
+    assert.equal(await health.innerText(), "You quaff a potion of healing. Health 10/10. 1 healing potion left.")
+    assert.ok((await layout(page)).resultVisible)
     assert.notEqual(await attack.getAttribute("data-command"), target)
     assert.equal(await page.locator("details").count(), 3)
     await page.locator("#message-scroll").evaluate((el) => {

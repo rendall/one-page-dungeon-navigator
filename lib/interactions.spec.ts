@@ -65,7 +65,7 @@ test("the selected interaction runs once and does not change the other notes", (
     ["Wake the smith", "use 0"],
     ["Light the lamp", "use 1"],
   ])
-  expect(input("use 1").message).toContain("heals you")
+  expect(input("use 1")).toMatchObject({ message: expect.stringContaining("heals you"), healthMessage: "Health 4/4." })
   expect(input("info").message).toContain("health is 4")
   expect(input("use 1").imperatives).toEqual([["Wake the smith", "use 0"]])
   expect(input("use").message).toContain("a sharpened sword")
@@ -216,12 +216,20 @@ test("treasure clues respect locked double doors", () => {
   expect(input("use").message).toContain("no sign of unclaimed treasure")
 })
 
+test("campfire healing reports the new total once", () => {
+  const input = play(["A knight, cooking over a campfire."])
+  input("init")
+  expect(input("use").healthMessage).toBe("Health 2/4.")
+  expect(input("search").healthMessage).toBeUndefined()
+})
+
 test("a full-health player can save a healing interaction for later", () => {
   const input = play([lamp, lamp])
   input("init")
   expect(input("use 1").message).toContain("heals you")
   const second = input("use 0")
   expect(second.message).toContain("already at full health")
+  expect(second.healthMessage).toBeUndefined()
   expect(second.imperatives).toEqual([["Light the lamp", "use 0"]])
 })
 

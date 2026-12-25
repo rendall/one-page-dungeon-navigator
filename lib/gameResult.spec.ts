@@ -103,6 +103,68 @@ test("visits, room treasure, hidden caches and magical rewards each matter", () 
   expect(play("quit")).toMatchObject({ completion: { rooms: 2, secrets: 1 }, magicalFinds: ["an enchanted sword"] })
 })
 
+// The only remaining objective is whatever the interaction actually awards.
+function lastRoom(note: string, inventory: string[] = []) {
+  const play = game(vault([note]), { initGameState: start([boss], inventory) })
+  play("init")
+  play("attack")
+  play("search")
+  return play
+}
+
+test.each([
+  {
+    note: "A creepy doll, makes a person forget his name when picked up.",
+    magicalFinds: ["A creepy doll"],
+    treasuresFound: [],
+  },
+  {
+    note: "A pilgrim. Wants to pay you to get rid of an uncanny, covered with sigils rod.",
+    magicalFinds: ["an uncanny, covered with sigils rod"],
+    treasuresFound: ["some gold"],
+  },
+  {
+    note: "A creepy doll, spawns an enchanted sword when picked up.",
+    magicalFinds: ["an enchanted sword", "A creepy doll"],
+    treasuresFound: [],
+  },
+])("totals wait for the reward from $note", ({ note, magicalFinds, treasuresFound }) => {
+  const early = lastRoom(note)
+  expect(early("east").finish).toBe("victory")
+  expect((early("quit") as GameResult).completion).toBeUndefined()
+
+  const play = lastRoom(note)
+  play("east")
+  expect(play("use").finish).toBe("complete")
+  expect(play("use").imperatives).toBeUndefined()
+  expect(play("quit")).toMatchObject({ completion: { rooms: 2, secrets: 0 }, magicalFinds, treasuresFound })
+})
+
+test("a valuable trade counts when the player can pay for it", () => {
+  const offer = "A smith. Has some gold for trade."
+  const play = lastRoom(offer, ["rations"])
+  expect(play("east").finish).toBe("victory")
+  expect(play("use").finish).toBe("complete")
+  expect(play("quit")).toMatchObject({ treasuresFound: ["some gold"] })
+
+  // Two bundled maps offer gold for rations but contain no rations.
+  const broke = lastRoom(offer)
+  expect(broke("east").finish).toBe("complete")
+  expect(broke("use").message).toContain("You need rations")
+  expect(broke("quit")).toMatchObject({ treasuresFound: [] })
+})
+
+test.each([
+  "A creepy doll, turns into ashes when picked up.",
+  "A creepy doll, animates when picked up.",
+  "A creepy doll, turns out to be a mimic when picked up.",
+  "An explorer, examining an uncanny, whispering idol.",
+  "A merchant. Has a crowbar for trade.",
+])("no collectible treasure remains for %s", (note) => {
+  const play = lastRoom(note, ["some gold"])
+  expect(play("east").finish).toBe("complete")
+})
+
 test("a secret door still counts when it has no entry in the player's state", () => {
   const dungeon = vault([], DoorType.secret)
   const state = start([{ ...boss, statuses: ["dead"] }], [artifact])

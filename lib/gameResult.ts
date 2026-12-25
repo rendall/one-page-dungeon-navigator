@@ -1,5 +1,6 @@
-import { DoorType, Dungeon, isCuriousNote, isEnemy, isItemNote, NoteType } from "./dungeon"
+import { DoorType, Dungeon, isInteractive, isEnemy, isItemNote, NoteType } from "./dungeon"
 import type { GameOutput, GameState } from "./gameLoop"
+import { interactionRewards } from "./interactions"
 import { isMagic, isTreasure } from "./utilties"
 
 // In dungeons without a legend the boss carries a named trophy, such as
@@ -39,8 +40,8 @@ function completion(dungeon: Dungeon, state: GameState) {
         secrets++
       } else if (isItemNote(note) && !note.statuses?.includes("searched") && note.items.some(isValuable)) {
         return
-      } else if (isCuriousNote(note) && !note.statuses?.includes("used") && note.action.startsWith("spawns ")) {
-        if (isValuable(note.action.slice(7))) return
+      } else if (isInteractive(note) && !note.statuses?.includes("used")) {
+        if (interactionRewards(note, state.player).some(isValuable)) return
       }
     }
   }

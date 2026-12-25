@@ -52,6 +52,7 @@ Burial sites favor undead or immortal bosses. Unrecognized dungeon types use the
 Click or tap a room action, use Tab and Enter to choose one, or press `u` for the first available interaction. The Node game prints the corresponding `use <note ID>` commands. Search still collects loot. Items that people carry or offer for trade require a separate interaction.
 
 - A resting smith can hone a blade for +1 attack or give an unarmed adventurer an iron sword. A captive smith needs rescuing instead.
+- Room descriptions tell you where artwork is. Examine a piece to discover what it depicts, which pattern repeats in the tiles, or what destroyed it. The room remembers your discovery when you return.
 - Trade costs some gold, or rations if the trader offers gold. Giving requested gear hands it over in return for help on your next attack. Allies help with one swing (+2). Use `i` to check your inventory and pending effects.
 - A successful interaction is remembered for that run. You can return with missing supplies or save a healing object until you are hurt. Lockpicks and crowbars are reusable, and rescues leave door keys alone.
 - Treasure hints follow open routes. Creatures and magical objects can also warn you of danger, draw in nearby enemies or start a fight. Some effects are purely descriptive.

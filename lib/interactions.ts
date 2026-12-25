@@ -214,19 +214,12 @@ export function meet(note: EncounterNote, dungeon: Dungeon, state: GameState, no
     case "read":
       return { message: `You read the ${subject}. “${detail}”`, after: note.text }
     case "examine": {
-      const damage = note.text.split("totally destroyed by ")[1]
-      if (damage) return { message: `You can make out only the damage left by ${damage}` }
-      const image = note.text.split(" depicting ")[1]
-      if (image) return { message: `You study the ${subject}. It depicts ${image}` }
-      const symbol = note.text.match(/of an? (.+) pattern/)?.[1]
-      if (!symbol) return { message: note.text }
-      const repeated = dungeon.notes.some(
-        (n) => n.text !== note.text && n.text.toLowerCase().split(/\W+/).includes(symbol)
-      )
+      const { symbol } = note
+      const repeated =
+        symbol && dungeon.notes.some((n) => n.text !== note.text && n.text.toLowerCase().split(/\W+/).includes(symbol))
       return {
-        message: repeated
-          ? `The ${symbol} appears elsewhere in ${dungeon.title}.`
-          : `You trace the ${symbol} in the tiles. The pattern repeats without a break.`,
+        message: repeated ? `The ${symbol} appears elsewhere in ${dungeon.title}.` : detail,
+        after: note.after,
       }
     }
   }

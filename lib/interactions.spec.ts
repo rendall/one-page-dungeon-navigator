@@ -183,8 +183,92 @@ test("read a sign and examine a mosaic independently of a rear entrance", () => 
   const start = input("init")
   expect(start.description).toContain("rear entrance")
   expect(start.description).not.toContain("RATS")
+  expect(start.description).toContain("A mosaic adorns the floor.")
+  expect(start.description).not.toContain("eye")
   expect(input("use 1").message).toContain("eye")
   expect(input("use 0").message).toContain("DON'T PET THE RATS!")
+})
+
+test("the archive's rear entrance is visible before the wedding mosaic is examined", () => {
+  const input = play(["A rear entrance into the archive. A mosaic depicting a scene of wedding."])
+  const start = input("init")
+  expect(start.description).toContain("Here is a rear entrance into the archive. A mosaic adorns one wall.")
+  expect(start.description).not.toContain("wedding")
+  expect(start.imperatives).toEqual([["Examine the mosaic", "use 0"]])
+  expect(input("search").description).not.toContain("wedding")
+  input("east")
+  expect(input("west").description).not.toContain("wedding")
+
+  const examined = input("use 0")
+  expect(examined.message).toBe("The mosaic depicts a wedding.")
+  expect(examined.description).not.toContain("wedding")
+  expect(examined.imperatives).toBeUndefined()
+  input("east")
+  const back = input("west")
+  expect(back.description).toContain("A mosaic on the wall depicts a wedding.")
+  expect(back.imperatives).toBeUndefined()
+})
+
+test.each([
+  ["A painting", "A painting hangs on the wall."],
+  ["A tapestry on the wall", "A tapestry hangs from the wall."],
+  ["A mural", "A mural covers one wall."],
+  ["A relief", "A relief is carved into the wall."],
+  ["A carving on the wall", "A carving is set into the wall."],
+  ["A fresco", "A fresco adorns the wall."],
+  ["A graffiti", "Graffiti covers part of the wall."],
+  ["A colorful mosaic", "A colorful mosaic adorns one wall."],
+])("%s reveals the full portrait only on examination", (feature, placement) => {
+  const portrait = "the White Prince with a horn in one hand and a symbol of claw in the other."
+  const input = play([`${feature} depicting ${portrait}`])
+  const start = input("init")
+  expect(start.description).toContain(placement)
+  expect(start.description).not.toMatch(/Prince|horn|claw/)
+  expect(input("use").message).toContain(`depicts ${portrait}`)
+})
+
+test("examining one artwork leaves the others undiscovered", () => {
+  const landscape = "the landscape around the abbey as it looked in the distant past."
+  const input = play([
+    `A fresco depicting ${landscape}`,
+    "A mosaic of a moon pattern on the ceiling",
+    "A carving, totally destroyed by fire.",
+  ])
+  const start = input("init")
+  expect(start.description).toContain("A mosaic adorns the ceiling.")
+  expect(start.description).toContain("Only traces of a carving on the wall remain.")
+  expect(start.description).not.toMatch(/abbey|moon|fire/)
+  expect(input("use 1").message).toContain("moon")
+  input("east")
+  const back = input("west")
+  expect(back.description).toContain("A mosaic on the ceiling shows a repeating moon pattern.")
+  expect(back.description).not.toMatch(/abbey|fire/)
+  expect(input("use 0").message).toBe(`The fresco depicts ${landscape}`)
+  expect(input("use 2").message).toContain("damage left by fire")
+})
+
+test("a mosaic on the walls keeps its clue about a recurring symbol", () => {
+  const input = play(["A mosaic of a crown pattern on the walls"], [], ["A box holds a crown."])
+  const start = input("init")
+  expect(start.description).toContain("A mosaic adorns the walls.")
+  expect(start.description).not.toContain("crown")
+  expect(input("use").message).toBe("The crown appears elsewhere in Test vault.")
+})
+
+test("magical art keeps its surface, trigger and effect", () => {
+  const input = play([
+    "A fresco on the ceiling, heals a person when looked at.",
+    "A mural on the wall, turns out to be a mimic when examined.",
+  ])
+  const start = input("init")
+  expect(start.description).toContain("A fresco adorns the ceiling. A mural covers one wall.")
+  expect(start.description).not.toMatch(/heals|mimic/)
+  expect(start.imperatives).toEqual([
+    ["Look at the fresco", "use 0"],
+    ["Examine the mural", "use 1"],
+  ])
+  expect(input("use 0").healthMessage).toBe("Health 4/4.")
+  expect(input("use 1").agents).toMatchObject([{ name: "a mimic" }])
 })
 
 test("a key beside an incenerated body can unlock the gate (seed 651767673)", () => {
@@ -263,7 +347,7 @@ test.each([
   ["A pilgrim, checking the content of a broken chest.", "the broken chest"],
   ["A bard. Wants to pay you to get rid of a strange, humming idol.", "a strange, humming idol and some gold"],
   ["A mosaic on the wall, totally destroyed by fire.", "damage left by fire"],
-  ["A carving depicting a scene of battle.", "depicts a scene of battle"],
+  ["A carving depicting a scene of battle.", "depicts a battle"],
 ])("%s supports a one-time interaction", (text, reaction) => {
   const input = play([text], [], [], [guard])
   const action = input("init").imperatives[0][1]

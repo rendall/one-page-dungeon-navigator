@@ -30,6 +30,7 @@ import {
   sortById,
   sortExitsClockwise,
   toId,
+  toWords,
 } from "./utilties"
 
 export const facingDirection = (door: Door): ExitDirection => {
@@ -124,19 +125,19 @@ const waterDescription = (room: Rect, water?: Water[]) => {
   return `${basicDescription}${here}${floodDesc}. `
 }
 
-const describeRoom = (room: Rect, exits: Exit[], columns?: Column[], water?: Water[]): string => {
-  const noun = getRoomNoun(room, exits)
-  const columnDesc =
-    columns && columns.length > 0
-      ? room.rotunda
-        ? `${columns.length} columns ring the center of the room. `
-        : `There are ${Math.floor(columns.length)} columns arranged in two rows of ${Math.floor(
-            columns.length / 2
-          )} here. `
-      : ""
-  const waterDesc = waterDescription(room, water)
-  const description = `${noun}. ${columnDesc}${waterDesc}`.trim()
-  return description
+const columnDescription = (room: Rect, count: number) => {
+  if (!count) return ""
+  if (count === 1) return "There is one column."
+  if (count > 4 && room.rotunda) return `${count} columns ring the center of the room.`
+  if (count <= 4 || count % 2 !== 0) return `There are ${toWords(count)} columns.`
+  return `There are ${count} columns arranged in two rows of ${count / 2} here.`
+}
+
+const describeRoom = (room: Rect, exits: Exit[], columns: Column[], water?: Water[]): string => {
+  return [`${getRoomNoun(room, exits)}.`, columnDescription(room, columns.length), waterDescription(room, water)]
+    .filter(Boolean)
+    .join(" ")
+    .trim()
 }
 
 const random = <T>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)]

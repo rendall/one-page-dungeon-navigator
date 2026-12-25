@@ -207,6 +207,7 @@ const expectedParsedMockDungeon: Dungeon = {
     {
       id: 0,
       description: "round room.",
+      rotunda: true,
       area: "3m across",
       exits: [
         {

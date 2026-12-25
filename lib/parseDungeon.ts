@@ -332,6 +332,7 @@ export const parseDungeon = (dungeon: JsonDungeon): Dungeon => {
         w: fullRoom.w,
         h: fullRoom.h,
         notes,
+        ...(fullRoom.rotunda ? { rotunda: true } : {}),
         ...(fullRoom.ending ? { ending: true } : {}),
         ...(door ? { door } : {}),
       }

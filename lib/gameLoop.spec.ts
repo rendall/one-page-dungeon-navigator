@@ -273,6 +273,23 @@ describe("gameLoop good game()", () => {
     })
   })
 
+  test.each([
+    [1, "There is one column."],
+    [2, "There are two columns."],
+    [3, "There are three columns."],
+    [4, "There are four columns."],
+    [5, "There are five columns."],
+    [6, "There are 6 columns arranged in two rows of 3 here."],
+    [10, "There are 10 columns arranged in two rows of 5 here."],
+  ] as const)("describes %i columns without inventing partial rows", (count, expected) => {
+    const dungeon = parseDungeon({
+      ...minimalDungeon,
+      rects: [{ x: 0, y: 0, w: 6, h: 3 }],
+      columns: Array.from({ length: count }, (_, i) => ({ x: 1 + Math.floor(i / 2), y: 1 + (i % 2) })),
+    })
+    expect(dungeon.rooms[0].description).toBe(`room. ${expected}`)
+  })
+
   test("a round room gives its diameter before describing the columns and water", () => {
     const dungeon = parseDungeon({
       ...minimalDungeon,
@@ -287,7 +304,7 @@ describe("gameLoop good game()", () => {
     })
     const input = game(dungeon, { noCombat: true })
     expect(input("init").description).toContain(
-      "You are in a round room, 5m across. 4 columns ring the center of the room. Water covers a small area of the floor"
+      "You are in a round room, 5m across. There are four columns. Water covers a small area of the floor"
     )
   })
 

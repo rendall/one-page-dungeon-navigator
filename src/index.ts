@@ -6,6 +6,7 @@ import { createActionLog } from "./actionLog"
 import DOMPurify from "dompurify"
 import { prepareExpedition } from "./expedition"
 import { Dungeon, Action } from "../lib/dungeon"
+import { formatDungeonText } from "../lib/dungeonText"
 import { parseDungeon } from "../lib/parseDungeon"
 import { game, GameOutput, GameResult } from "../lib/gameLoop"
 import { showGameSummary } from "./gameSummary"
@@ -400,7 +401,7 @@ const startGame = async (source: DungeonSource, navigation: "push" | "replace" =
         if (navigation === "push") history.pushState(null, "", url)
         else history.replaceState(null, "", url)
       }
-      document.title = files[1].title + " · One Page Dungeon Explorer"
+      document.title = formatDungeonText(files[1].title) + " · One Page Dungeon Explorer"
     })
     if (!controller.signal.aborted) gameEnd(result)
   } catch (error) {

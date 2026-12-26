@@ -6,6 +6,7 @@ const { RedirectsHandler } = require("@netlify/redirects")
 const { DomUtils, parseDocument } = require("htmlparser2")
 const { chromium } = require("playwright-core")
 const sharp = require("sharp")
+const { formatDungeonText } = require("../lib/dungeonText.ts")
 const catalog = require("../scripts/bundled-dungeons.cjs")()
 const home = "http://localhost/"
 const tagged = catalog.find((entry) => entry.tags)
@@ -46,8 +47,9 @@ test("shared links serve each bundled dungeon's story and entrance image before 
     assert.equal(await pagePath(home + `?tags=${tags}&seed=${seed}`), path)
     assert.equal(await pagePath(home + "?seed=" + String(seed).padStart(10, "0")), path)
     assert.equal(meta["og:title"], title)
-    const { story } = JSON.parse(readFileSync(`static/dungeons/${file}.json`, "utf8"))
-    assert.ok(meta["og:description"] && story.startsWith(meta["og:description"]))
+    const { story, title: original } = JSON.parse(readFileSync(`static/dungeons/${file}.json`, "utf8"))
+    assert.equal(title, original.replace(/^Undeground /, "Underground "))
+    assert.ok(meta["og:description"] && formatDungeonText(story).startsWith(meta["og:description"]))
     assert.equal(meta["og:type"], "website")
     assert.equal(meta["twitter:card"], "summary_large_image")
     for (const key of ["title", "description", "image", "image:alt"]) {
@@ -172,6 +174,46 @@ test("dungeon links and browser history", async (t) => {
     await page.keyboard.press("q")
     await checkMapLink(page, tagged)
     assert.deepEqual(requests, [])
+  })
+
+  await t.test("the corrected menu and preview still load the original Scarlet Bat files", async (t) => {
+    const scarlet = catalog.find((item) => item.seed === 860433508)
+    const { page, requests } = await visit(t, "?seed=" + scarlet.seed)
+    const title = "Underground Abbey of the Scarlet Bat"
+    await checkDungeon(page, { ...scarlet, title })
+    assert.equal(await page.title(), title + " · One Page Dungeon Explorer")
+    assert.equal(await page.locator('meta[property="og:title"]').getAttribute("content"), title)
+    assert.equal(
+      (await page.locator('option[value="undeground_abbey_of_the_scarlet_bat"]').textContent()).trim(),
+      title
+    )
+    assert.deepEqual(requests, [])
+  })
+
+  await t.test("generated encounters and magical finds keep working with their original spellings", async (t) => {
+    const base = "tests/dungeons/abandoned_halls_of_the_white_king"
+    const dungeon = JSON.parse(readFileSync(base + ".json", "utf8"))
+    const svg = readFileSync(base + ".svg", "utf8")
+    dungeon.title = "Undeground Abbey"
+    dungeon.story = "For a millenium the abbey remained sealed."
+    dungeon.notes = [
+      "A niddle of resurection hovering in the middle of the room.",
+      "A tattoed dwarf, weak of starvation.",
+    ].map((text, i) => ({ text, ref: String(i + 1), pos: { x: 0, y: -1 } }))
+    const { page } = await visit(t, "?seed=15", (route) => route.fulfill({ json: { dungeon, svg } }))
+    await page.locator("#avatar").waitFor()
+    assert.equal(await page.title(), "Underground Abbey · One Page Dungeon Explorer")
+    assert.match(await page.innerText(".story"), /a millennium/)
+    assert.match(await page.innerText(".description"), /a needle\b/)
+    assert.doesNotMatch(await page.innerText(".description"), /resurrection/)
+    const offer = page.getByText("Give rations to the tattooed dwarf")
+    assert.equal(await offer.getAttribute("data-command"), "use 1")
+    await page.keyboard.press("x")
+    assert.match(await page.innerText("#message-scroll"), /a needle of resurrection/)
+    await page.keyboard.press("q")
+    await page.locator("#game-summary").waitFor()
+    assert.match(await page.innerText("#game-result"), /Underground Abbey/)
+    assert.equal(await page.innerText("#magical-finds"), "a needle of resurrection")
   })
 
   await t.test("generated maps keep local clips and render like bundled maps", async (t) => {

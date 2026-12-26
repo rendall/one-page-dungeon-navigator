@@ -1,4 +1,5 @@
 import type { GameResult } from "../lib/gameResult"
+import { formatDungeonText } from "../lib/dungeonText"
 import { addCount, tallyArray, toThe } from "../lib/utilties"
 
 function showList(id: string, items: string[]) {
@@ -7,7 +8,7 @@ function showList(id: string, items: string[]) {
   list.replaceChildren(
     ...tallyArray(items).map(([count, item]) => {
       const row = document.createElement("li")
-      row.textContent = addCount(count, item)
+      row.textContent = formatDungeonText(addCount(count, item))
       return row
     })
   )
@@ -38,16 +39,16 @@ function showProgress({ completion, enemiesDefeated }: GameResult) {
 export function showGameSummary(dialog: HTMLDialogElement, result: GameResult, mapUrl: URL) {
   const { title, endResult, boss, defeatedBy, artifact, treasuresFound, magicalFinds, enemiesDefeated } = result
   const heading = { victory: "Victory in", defeat: "Defeat in", escape: "Escape from" }
-  document.getElementById("game-result").textContent = `${heading[endResult]} the ${title}`
+  document.getElementById("game-result").textContent = `${heading[endResult]} the ${formatDungeonText(title)}`
   for (const ending of Object.keys(heading)) {
     document.getElementById(ending + "-graphic").classList.toggle("hide", ending !== endResult)
   }
   dialog.querySelector<HTMLAnchorElement>("#watabou-link").href = mapUrl.href
 
   const bossResult = document.getElementById("boss-result")
-  bossResult.textContent = boss ? `You defeated ${toThe(boss)}!` : ""
+  bossResult.textContent = boss ? `You defeated ${formatDungeonText(toThe(boss))}!` : ""
   document.getElementById("artifact-recovered").hidden = !artifact
-  document.getElementById("artifact-name").textContent = artifact ?? ""
+  document.getElementById("artifact-name").textContent = formatDungeonText(artifact ?? "")
   showProgress(result)
   showList("defeated-by-list", endResult === "defeat" ? defeatedBy : [])
   showList("treasures-found", treasuresFound)

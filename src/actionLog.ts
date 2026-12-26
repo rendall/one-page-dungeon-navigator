@@ -1,11 +1,12 @@
 import type { GameOutput } from "../lib/gameLoop"
+import { formatDungeonText } from "../lib/dungeonText"
 import { toThe } from "../lib/utilties"
 import { attackSummary, groupEnemies } from "./combat"
 
 function textElement(tag: string, text: string, className = "") {
   const element = document.createElement(tag)
   element.className = className
-  element.textContent = text
+  element.textContent = formatDungeonText(text)
   return element
 }
 

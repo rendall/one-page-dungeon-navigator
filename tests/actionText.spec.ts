@@ -49,7 +49,29 @@ test("highlight the new total even when the new item is already in the inventory
   expect(inventorySummary(before).gains).toEqual([])
 })
 
-test("avoid bolding a whole haul or an unchanged item with the same prefix", () => {
+test("the Dread imp's loot highlights each find and all four changed inventory entries in their own order", () => {
+  const potion = "a potion of healing"
+  const before = ["a wooden shield", potion, potion, potion, "a long sword", "a looking glass"]
+  const drops = ["a magic sword", potion, "a magic leather armor", "a carpet"]
+  const { text, gains } = inventorySummary([...before, ...drops], before)
+  const message =
+    "You loot the corpse of the Dread imp and find a magic sword, a potion of healing, a magic leather armor and a carpet! You now have " +
+    text +
+    "."
+  expect(emphasis("search", message, gains)).toEqual([
+    ["action", "You loot the corpse of the Dread imp"],
+    ["outcome", "a magic sword"],
+    ["outcome", potion],
+    ["outcome", "a magic leather armor"],
+    ["outcome", "a carpet"],
+    ["outcome", "four potions of healing"],
+    ["outcome", "a magic sword"],
+    ["outcome", "a magic leather armor"],
+    ["outcome", "a carpet"],
+  ])
+})
+
+test("keep separators and an unchanged item with the same prefix plain", () => {
   const before = ["a sword of frost", "a helmet"]
   const { text, gains } = inventorySummary([...before, "a sword", "a shield", "an axe"], before)
   const message = "You open the chest and find a sword, a shield and an axe. You now have " + text + "."
@@ -58,8 +80,35 @@ test("avoid bolding a whole haul or an unchanged item with the same prefix", () 
     "You open the chest",
     "a sword",
     "a shield",
+    "an axe",
+    "a sword",
+    "a shield",
+    "an axe",
   ])
-  expect(parts[1].start).toBe(message.lastIndexOf("a sword"))
+  expect(parts[4].start).toBe(message.lastIndexOf("a sword"))
+})
+
+test("keep commas inside item names and leave the hiding place plain", () => {
+  const gains = ["a strange, ice-cold to touch rod", "Meheri, a legendary rod"]
+  const message =
+    "Searching the room, you find a strange, ice-cold to touch rod and Meheri, a legendary rod among rubble on the ground. " +
+    "You now have a strange, ice-cold to touch rod and Meheri, a legendary rod."
+  const items = [
+    ["outcome", "a strange rod, ice-cold to the touch"],
+    ["outcome", "Meheri, a legendary rod"],
+  ]
+  expect(emphasis("search", message, gains)).toEqual([["action", "Searching the room"], ...items, ...items])
+})
+
+test("show both copies on discovery and the combined total in the inventory", () => {
+  expect(
+    emphasis("search", "You take the orb and the orb from the skeleton. You now have two orbs.", ["two orbs"])
+  ).toEqual([
+    ["action", "You take"],
+    ["outcome", "the orb"],
+    ["outcome", "the orb"],
+    ["outcome", "two orbs"],
+  ])
 })
 
 test("apply display corrections before marking items, keeping the boost with its item", () => {

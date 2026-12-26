@@ -40,7 +40,7 @@ export const notePatterns = [
   /^(?<feature>The [A-Za-z-\s]+ is filled with (?<object>[A-Za-z-\s]+)\.) It (?<action>[A-Za-z-,\s]+) when (?<trigger>[A-Za-z-\s]+)\.?$/,
   /^(?<feature>[A-Za-z-,\s]+? (?<object>[a-z]+)(\son a lectern|\son the wall|\son the ground)?), (?<action>[A-Za-z-,\s]+) (when|if) (?<trigger>[A-Za-z-,\s]+)./,
   /(?<item>[A-Za-z-,\s]+) (?:tucked under|among|at the|hidden in) (?<hidden>[A-Za-z-,\s]+)./,
-  /(?<item>[A-Za-z-\s]+) under (?<hidden>[A-Za-z-,\s]+)./,
+  /(?<item>[A-Za-z-,\s]+) under (?<hidden>[A-Za-z-,\s]+)./,
   /(?<door>[A-Za-z-,\s]+) with (?<keyholes>(a|two|three|four) keyholes?) (?:on the|to the) (?<direction>(north|south|east|west))(?:ern wall)?/,
   /(?<door>[A-Za-z-,\s]+) (?:on the|to the) (?<direction>(north|south|east|west))(?:ern wall)?/,
   /(?<container>[A-Za-z-,\s]+) containing (?<item>[A-Za-z-,\s]+)./,

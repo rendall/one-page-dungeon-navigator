@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1839829297,
-  "balance": { "health": 2, "reward": { "room": 7, "slots": [1, 3] } },
+  "balance": { "boost": { "item": "a magic dagger", "attack": 1 }, "reward": { "room": 11, "slots": [3, 4] } },
   "tags": "crumbling,secret,dangerous",
   "title": "Undeground Dungeon of the Dread Beast",
   "story": "The Dread Beast is long gone, but people are still afraid to come close to the dungeon. Now it is controlled by a band of goblins. The dungeon of the Dread Beast is a place of growth of a rare specie of mushrooms.",

@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1093923350,
-  "balance": { "health": 2 },
+  "balance": { "boost": { "item": "a glowing rapier", "attack": 3 }, "reward": { "room": 15, "slots": [0] } },
   "tags": "crumbling,deep,dwelling",
   "title": "Ruined Citadel of the Dread Emperor",
   "story": "After being destroyed by a terrible fire several centuries ago the citadel of the Dread Emperor remained deserted. Recently a huge fire-breathing beast has made its home here.",

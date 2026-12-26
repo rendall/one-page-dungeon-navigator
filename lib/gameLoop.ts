@@ -230,15 +230,24 @@ const addStatusToNote =
 const addStatusToDoor = (door: DoorState, ...statuses: string[]) => updateDoorState(addStatus(door, ...statuses))
 
 const addToInventory =
-  (items: string[]): GameStateModifier =>
+  (items: string[], boost?: Mortal["boost"]): GameStateModifier =>
   (gameState: GameState) => {
     const inventory = [...gameState.player.inventory, ...items]
     const player = { ...gameState.player, inventory }
+    if (boost) player.boost = boost
     return { ...gameState, player }
   }
 
+// Keep the item name intact for quests and trades. Only one copy carries the boost.
+function showBoost(items: string[], boost?: Mortal["boost"]) {
+  if (!boost) return items
+  const index = items.indexOf(boost.item)
+  return items.map((item, i) => (i === index ? `${item} (+${boost.attack} attack)` : item))
+}
+
 const addInventoryMessage = (): GameStateModifier => (gameState: GameState) => {
-  const inventory = inventoryMessage(gameState.player.inventory)
+  const { player } = gameState
+  const inventory = inventoryMessage(showBoost(player.inventory, player.boost))
   return compose(addMessage(`You now have ${inventory === "" ? "nothing" : inventory}.`))(gameState)
 }
 
@@ -300,13 +309,14 @@ const handleSearch =
       .filter((agent: Enemy) => !agent.statuses.includes("searched"))
       .find((agent) => agent)
     if (unsearchedDeadEnemy) {
+      const { boost } = unsearchedDeadEnemy
       const items = unsearchedDeadEnemy.inventory.concat(unsearchedDeadEnemy.drops ?? [])
       const message = items.length
-        ? `You loot the corpse of ${toThe(unsearchedDeadEnemy.name)} and find ${toList(items)}!`
+        ? `You loot the corpse of ${toThe(unsearchedDeadEnemy.name)} and find ${toList(showBoost(items, boost))}!`
         : `You search the corpse of ${toThe(unsearchedDeadEnemy.name)} and find nothing.`
       const newGameState = compose(addMessage(message), addStatusToAgent(unsearchedDeadEnemy, "searched"))(gameState)
 
-      return items.length ? compose(addToInventory(items), addInventoryMessage())(newGameState) : newGameState
+      return items.length ? compose(addToInventory(items, boost), addInventoryMessage())(newGameState) : newGameState
     }
 
     const unopenedContainer = currentRoom.notes?.find(

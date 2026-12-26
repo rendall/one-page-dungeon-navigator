@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1737042800,
-  "balance": { "health": 1 },
+  "balance": { "boost": null, "reward": { "room": 1, "slots": [2, 4] } },
   "tags": "temple,compact,small",
   "title": "Forlorn Chapel of the Cursed Lady",
   "story": "The chapel of the Cursed Lady is situated deep in the dark woodland, protected by the impassable terrain and harsh weather. Now it is controlled by a gang of pirates.",

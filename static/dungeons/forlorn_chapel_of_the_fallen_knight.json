@@ -1,7 +1,10 @@
 {
   "version": "1.2.7",
   "seed": 1726638955,
-  "balance": { "health": 1, "reward": { "room": 4, "slots": [1] } },
+  "balance": {
+    "boost": { "item": "The Dice of the Fallen Knight", "attack": 3 },
+    "reward": { "room": 1, "slots": [3, 5] }
+  },
   "tags": "temple,compact,small",
   "title": "Forlorn Chapel of the Fallen Knight",
   "story": "Long after the Fallen Knight's death the chapel remained deserted. Recently an undead beholder has made its lair here.",

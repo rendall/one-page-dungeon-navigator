@@ -1,7 +1,16 @@
 import { DoorType, Dungeon, Enemy, Exit, Player, Room } from "../lib/dungeon"
 import { attackBy } from "../lib/gameLoop"
 import { RandomNumberGenerator } from "../lib/utilties"
-import { encounter, hitChance, initialHealth, landHit, power, strike, survival } from "../scripts/balance/combat"
+import {
+  encounter,
+  hitChance,
+  initialHealth,
+  landHit,
+  lineup,
+  power,
+  strike,
+  survival,
+} from "../scripts/balance/combat"
 import { evaluate, plan, prepare } from "../scripts/balance/routes"
 import house from "../static/dungeons/duskstar_house.json"
 
@@ -45,7 +54,7 @@ test("at zero health, repeated mutual misses form a geometric series", () => {
 })
 
 test("a volley can spend only one potion, and defeated foes stop attacking", () => {
-  const attackers = [foe(1, 1), foe(1, 2)].map((e) => ({ ...e, attack: 10, defense: 0 }))
+  const attackers = lineup([foe(1, 1), foe(1, 2)].map((e) => ({ ...e, attack: 10, defense: 0 })))
   const hero = { attack: 1, defense: 0, armor: 0 }
   const start = initialHealth(2, 2, 2)
   expect(encounter(start, 2, hero, attackers).state).toEqual(initialHealth(2, 2, 0).concat([0, 0, 0, 0, 0, 0]))
@@ -95,8 +104,9 @@ test.each([DoorType.steel, DoorType.portcullis])("one-way door %i must be approa
 })
 
 test("Duskstar House offers a potion detour without an early weapon upgrade", () => {
-  const result = evaluate(house)
-  expect(result).toEqual(evaluate(house))
+  const original = { ...house, balance: undefined }
+  const result = evaluate(original)
+  expect(result).toEqual(evaluate(original))
   expect(result.direct.fights.map((f) => f.room)).toEqual([1, 5])
   expect(result.best.fights.map((f) => f.room)).toEqual([2, 1, 5])
   const hydra = result.best.fights[1]

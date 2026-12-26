@@ -7,7 +7,8 @@ export const maxArmorBonus = 5
 
 export const calculateMagicBonus = (mortal: Mortal): number =>
   mortal.inventory?.reduce<number>((bonus: number, item: string) => (isMagic(item) ? bonus + 1 : bonus), 0)
-export const calculateAttackBonus = (mortal: Mortal) => {
+export const itemBoost = ({ inventory, boost }: Mortal) => (boost && inventory.includes(boost.item) ? boost.attack : 0)
+export const equipmentAttack = (mortal: Mortal) => {
   const bonus =
     mortal.inventory?.reduce(
       (bonus, item) => (isWeapon(item) ? bonus + (item.includes("sharpened ") ? 2 : 1) : bonus),
@@ -15,6 +16,7 @@ export const calculateAttackBonus = (mortal: Mortal) => {
     ) ?? 0
   return isPlayer(mortal) && mortal.balanced ? Math.min(bonus, maxAttackBonus) : bonus
 }
+export const calculateAttackBonus = (mortal: Mortal) => equipmentAttack(mortal) + itemBoost(mortal)
 export const calculateDefenseBonus = (mortal: Mortal) => {
   const bonus =
     mortal.inventory?.reduce((bonus, item) => (isArmor(item) ? bonus + 1 : bonus), calculateMagicBonus(mortal)) ?? 0
@@ -24,7 +26,7 @@ export const calculateDefenseBonus = (mortal: Mortal) => {
 // Slots 0–5 index the last six items. Boss creation prepends the optional
 // named trophy or quest artifact, which always stays with the boss.
 export const bossGearCount = 6
-export type Balance = { health: number; reward?: { room: number; slots: number[] } }
+export type Balance = { boost: Mortal["boost"] | null; reward?: { room: number; slots: number[] } }
 
 export function splitGear(items: string[], slots: number[]) {
   const offset = items.length - bossGearCount
@@ -38,17 +40,18 @@ export function splitGear(items: string[], slots: number[]) {
 }
 
 // Called once on freshly generated enemies, before the first turn.
-export function equipBoss(enemies: Enemy[], { health, reward }: Balance) {
+export function equipBoss(enemies: Enemy[], { boost, reward }: Balance) {
   const boss = enemies.find((e) => e.class === "boss")
   if (!boss) return
-  boss.health = health
-  if (!reward || reward.room === boss.room) return
-
   // Default combat kills the lowest ID last. Keep these items out of the
   // guard's combat stats until the player searches the body.
-  const guard = enemies.find((e) => e.room === reward.room)
-  if (!guard) return
-  const { inventory, drops } = splitGear(boss.inventory, reward.slots)
-  guard.drops = drops
-  boss.inventory = inventory
+  if (reward && reward.room !== boss.room) {
+    const guard = enemies.find((e) => e.room === reward.room)
+    if (guard) {
+      const { inventory, drops } = splitGear(boss.inventory, reward.slots)
+      guard.drops = drops
+      boss.inventory = inventory
+    }
+  }
+  if (boost && boss.inventory.includes(boost.item)) boss.boost = boost
 }

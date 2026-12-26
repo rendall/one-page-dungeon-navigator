@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1510579465,
-  "balance": { "health": 5, "reward": { "room": 4, "slots": [0, 2, 4] } },
+  "balance": { "boost": null, "reward": { "room": 4, "slots": [0, 2, 4] } },
   "tags": "treasure,colonnades,deep",
   "title": "Duskcrown Palace",
   "story": "For a millenium the palace was considered lost. Recently a giant sphinx has made its lair here. Word is that a legendary rod Karrash-Din is hidden here.",

@@ -1,7 +1,10 @@
 {
   "version": "1.2.7",
   "seed": 1015231846,
-  "balance": { "health": 3 },
+  "balance": {
+    "boost": { "item": "The Pin of the Obsidian Emperor", "attack": 1 },
+    "reward": { "room": 2, "slots": [1] }
+  },
   "tags": "tomb,cramped,dwelling",
   "title": "Mausoleum of the Obsidian Emperor",
   "story": "After being destroyed in a horrible battle a millenium ago the mausoleum of the Obsidian Emperor remained uninhabited. Lately a band of bandits rediscovered it, making it their headquarters. Rumors say that the mausoleum is rich with gold and jewels and ancient books.",

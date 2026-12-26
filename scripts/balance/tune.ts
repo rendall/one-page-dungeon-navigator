@@ -1,8 +1,9 @@
 import { createMenaceManifest } from "../../lib/agentKeeper"
-import { Balance, bossGearCount, maxArmorBonus, maxAttackBonus, splitGear } from "../../lib/balance"
+import { Balance, bossGearCount, splitGear } from "../../lib/balance"
 import { DoorType, Enemy, isEnemy, JsonDungeon, Player } from "../../lib/dungeon"
 import { analyzeDungeon, parseDungeon } from "../../lib/parseDungeon"
-import { bonuses, encounter, initialHealth, power, strike, survival } from "./combat"
+import { getRandomElementOf, isMagic } from "../../lib/utilties"
+import { bonuses, encounter, initialHealth, lineup, playerPower, power, strike, survival } from "./combat"
 import { defaultWidth, plan, prepare } from "./routes"
 
 type Site = ReturnType<typeof prepare>[number]
@@ -14,34 +15,21 @@ function choices(boss: Enemy) {
   const byBonus = new Map<string, number[]>()
   for (let mask = 0; mask < 1 << items.length; mask++) {
     const slots = items.map((_, i) => i).filter((i) => mask & (1 << i))
-    if (slots.length > 3) continue
+    if (slots.length > 4) continue
     const { attack, armor } = bonuses(slots.map((i) => items[i]))
     const key = attack + "," + armor
     if (!byBonus.has(key) || byBonus.get(key).length > slots.length) byBonus.set(key, slots)
   }
-  return Array.from(byBonus.values())
-}
-
-// A successful hit has to take health *below* zero. Try progressively
-// longer fights when the short one would be too easy. Never raise health.
-function healthOptions(health: number, damage: number, chance: number) {
-  const required = Math.floor(health / damage) + 1
-  if (required / chance <= 12) return [health]
-  const options = new Set<number>()
-  for (let swings = 10; swings <= 32; swings += 2) {
-    const hits = Math.max(2, Math.floor(swings * chance + 1e-10))
-    options.add(Math.min(health, hits * damage - 1))
-  }
-  return Array.from(options)
+  return Array.from(byBonus.values()).sort((a, b) => a.length - b.length)
 }
 
 // Prefer the 15–70% band. Aim a little below 30% on the original route,
 // since moving loot can open up a better route. Pacing targets are soft.
-function cost(win: number, reach: number, items: number, bossSwings: number, roomSwings: number) {
+function cost(win: number, reach: number, items: number, boost: number, bossSwings: number, roomSwings: number) {
   return (
     Math.abs(win - 0.22) +
     (win < 0.15 ? 3 : win > 0.7 ? 1 : 0) +
-    0.01 * items +
+    0.01 * (items + boost) +
     0.1 * Math.abs(reach - 0.62) +
     0.012 * Math.max(0, bossSwings - 12) +
     0.006 * Math.max(0, roomSwings - 16) +
@@ -58,17 +46,16 @@ function tune(route: Site[], player: Player, boss: Enemy): Balance {
   const initial = bonuses(player.inventory)
   const final = route[route.length - 1]
   const earlier = route.slice(0, -1)
+  // Check the original inventory before removing gear. Some story artifacts
+  // already appear in the dungeon, leaving the boss without a prize.
+  const hasPrize = boss.inventory.length > bossGearCount
 
   function approach(target: Site, reward: ReturnType<typeof bonuses>) {
     let state = start
     let { attack, armor } = initial
-    const hero = () => ({
-      attack: player.attack + Math.min(attack, maxAttackBonus),
-      defense: player.defense + Math.min(armor, maxArmorBonus),
-      armor: Math.min(armor, maxArmorBonus),
-    })
+    const hero = () => playerPower(player, attack, armor)
     for (const site of earlier) {
-      if (site.foes.length) state = encounter(state, max, hero(), site.foes, site.room.id !== 0).state
+      if (site.foes.length) state = encounter(state, max, hero(), site.defenders, site.room.id !== 0).state
       attack += site.attack + (site === target ? reward.attack : 0)
       armor += site.armor + (site === target ? reward.armor : 0)
       if (site.potions)
@@ -79,32 +66,41 @@ function tune(route: Site[], player: Player, boss: Enemy): Balance {
     return { state, hero: hero() }
   }
 
-  let best: Balance
+  let best: { items: string[]; attack: number; reward?: Balance["reward"] }
   let lowest = Infinity
   for (const slots of choices(boss)) {
     const { inventory, drops } = splitGear(boss.inventory, slots)
+    const items = inventory.filter((item, i) => (hasPrize && i === 0) || isMagic(item) || item.startsWith("a glowing "))
     const reward = bonuses(drops)
     const adjusted = { ...boss, inventory }
     const stats = power(adjusted)
+    const variants = Array.from({ length: items.length ? 4 : 1 }, (_, attack) =>
+      lineup(final.foes.map((e) => (e === boss ? { ...adjusted, attack: boss.attack + attack } : e)))
+    )
     // An empty selection always competes, even if the boss is the first fight.
     const targets = slots.length ? earlier.filter((site) => site.foes.length) : [undefined]
     for (const target of targets) {
       const { state, hero } = approach(target, reward)
       const reach = survival(state)
       const { damage, chance } = strike(hero, stats)
-      for (const health of healthOptions(boss.health, damage, chance)) {
-        const foes = final.foes.map((e) => (e === boss ? { ...adjusted, health } : e))
-        const fight = encounter(state, max, hero, foes, final.room.id !== 0)
-        const swings = (Math.floor(health / damage) + 1) / chance
-        const score = cost(survival(fight.state), reach, slots.length, swings, fight.swings)
+      // The boost changes only the boss's attacks. Defeat requires health below zero.
+      const swings = (Math.floor(boss.health / damage) + 1) / chance
+      for (let attack = 0; attack < variants.length; attack++) {
+        const fight = encounter(state, max, hero, variants[attack], final.room.id !== 0)
+        const score = cost(survival(fight.state), reach, slots.length, attack, swings, fight.swings)
         if (score < lowest) {
           lowest = score
-          best = target ? { health, reward: { room: target.room.id, slots } } : { health }
+          best = { items, attack }
+          if (target) best.reward = { room: target.room.id, slots }
         }
       }
     }
   }
-  return best
+  // Draw once from the seeded generator during planning. Playing the saved
+  // dungeon consumes no additional random rolls, even for duplicate gear.
+  const { items, attack, reward } = best
+  const boost = attack ? { item: getRandomElementOf(items), attack } : null
+  return reward ? { boost, reward } : { boost }
 }
 
 // Runs offline for the collection and once per uncached Watabou export.
@@ -125,7 +121,7 @@ export function planBalance(input: JsonDungeon, width = defaultWidth): Balance |
   const byId = new Map(sites.map((s) => [s.room.id, s]))
   return tune(
     route.rooms.map((id) => byId.get(id)),
-    player,
+    { ...player, balanced: true },
     boss
   )
 }

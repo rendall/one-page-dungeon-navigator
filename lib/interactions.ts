@@ -1,5 +1,5 @@
 import { CuriousNote, Dungeon, EncounterNote, Enemy, InteractiveNote, isEnemy, Player, Agent } from "./dungeon"
-import { calculateAttackBonus, maxAttackBonus } from "./balance"
+import { equipmentAttack, maxAttackBonus } from "./balance"
 import { price } from "./encounters"
 import type { GameState } from "./gameLoop"
 import { discoveryClue, passable, treasureHint, warning, wayOut } from "./roomClues"
@@ -73,11 +73,13 @@ function smith(player: Player): Outcome {
     const weapon = inventory[blade]
     inventory[blade] = weapon.replace(/^(?:an? )?(?:rusty )?/, "a sharpened ")
     const effect =
-      player.balanced && calculateAttackBonus(player) === maxAttackBonus
+      player.balanced && equipmentAttack(player) === maxAttackBonus
         ? "Your equipment already grants its full attack bonus."
         : "It grants one extra point of attack."
+    const updated = { ...player, inventory }
+    if (player.boost?.item === weapon) updated.boost = { ...player.boost, item: inventory[blade] }
     return {
-      player: { ...player, inventory },
+      player: updated,
       after,
       message: `The smith hones ${toThe(weapon)} to a keen edge. ${effect}`,
     }
@@ -143,14 +145,17 @@ export function meet(note: EncounterNote, dungeon: Dungeon, state: GameState, no
     }
     case "recruit":
     case "hire":
-    case "borrow":
+    case "borrow": {
+      const assisted = { ...player, inventory: cost ? inventory : player.inventory, assistance: subject }
+      if (cost && player.boost?.item === cost && !inventory.includes(cost)) delete assisted.boost
       return {
-        player: { ...player, inventory: cost ? inventory : player.inventory, assistance: subject },
+        player: assisted,
         gone: true,
         message: `${
           cost ? `You hand over ${cost}. ` : ""
         }${who} will help you strike once. Your next attack gains two points.`,
       }
+    }
     case "trade":
     case "disposal":
       return {

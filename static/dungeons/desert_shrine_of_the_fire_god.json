@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 326608919,
-  "balance": { "health": 3, "reward": { "room": 16, "slots": [4] } },
+  "balance": { "boost": null, "reward": { "room": 18, "slots": [0, 4] } },
   "tags": "dry,temple,multi-level",
   "title": "Desert Shrine of the Fire God",
   "story": "Long after the Fire God's defeat the shrine remained deserted. Lately a pack of man-eating snakes have made its home here.",

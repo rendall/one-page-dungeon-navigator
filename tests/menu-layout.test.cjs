@@ -41,6 +41,11 @@ test("dungeon selection and replay stay reachable on short screens", async (t) =
       await page.goto("http://localhost/index.html")
       assert.equal(await page.evaluate(() => innerWidth), width)
       await page.waitForSelector("#avatar")
+      const panel = page.locator("#message-scroll")
+      const keyboardGuide = panel.getByText("To search for secrets")
+      const touchTip = panel.getByText("Tap the circle to recenter.")
+      assert.equal(await keyboardGuide.isVisible(), !isMobile)
+      assert.equal(await touchTip.isVisible(), isMobile)
       await page.keyboard.press("q")
 
       const list = page.locator("#dungeon-select")
@@ -54,6 +59,9 @@ test("dungeon selection and replay stay reachable on short screens", async (t) =
       await assertReachable(page, "#map-container")
       await assertReachable(page, "#message-scroll")
 
+      await page.keyboard.press("?")
+      await panel.locator(".turn .instructions").waitFor()
+      assert.ok(await keyboardGuide.last().isVisible())
       await page.keyboard.press("x")
       await page.keyboard.press("q")
       await page.waitForSelector("#game-summary")
@@ -70,6 +78,8 @@ test("dungeon selection and replay stay reachable on short screens", async (t) =
       }
       await page.click("#try-again")
       await page.waitForSelector("#game:not(.hide) #avatar")
+      assert.equal(await keyboardGuide.isVisible(), !isMobile)
+      assert.equal(await touchTip.isVisible(), isMobile)
       await page.keyboard.press("x")
       await page.keyboard.press("q")
       await page.waitForSelector("#game-summary")

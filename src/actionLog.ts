@@ -104,7 +104,10 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
     if (opening) {
       const [title, story] = result.message.split("\n")
       scroll.replaceChildren(textElement("h1", title, "title"), textElement("p", story, "story"))
-      scroll.insertAdjacentHTML("beforeend", instructions)
+      const intro = matchMedia("(pointer: coarse)").matches
+        ? "<p>Drag the map. Tap the circle to recenter.</p><hr>"
+        : instructions
+      scroll.insertAdjacentHTML("beforeend", intro)
     }
 
     latest = document.createElement("div")

@@ -26,6 +26,17 @@ const corrections: Record<string, string> = {
 
 const wording = new RegExp(`\\b(?:${Object.keys(corrections).join("|")})\\b`, "gi")
 
+// Watabou's mystery_item puts every trait before the noun. Match only known
+// traits and keep compound nouns together without taking in surrounding prose.
+const mysteryItem = new RegExp(
+  "\\b(mysterious|strange|uncanny|weird), (?:" +
+    "(covered with (?:glyphs|runes|hieroglyphs|carvings|sigils)|made of an unknown material)|" +
+    "(ice-cold|warm|sticky) to touch|" +
+    "((?:slightly )?(?:vibrating|humming|glowing|sparkling|translucent)|unnaturally (?:light|heavy)|whispering|singing|bleeding|smoking|burning)" +
+    ") ((?:(?:tarot|looking|chess|long|leather|scale) )?[a-z-]+)\\b",
+  "gi"
+)
+
 export function formatDungeonText(text = ""): string {
   return text
     .replace(wording, (match) => {
@@ -34,6 +45,12 @@ export function formatDungeonText(text = ""): string {
       if (match === match.toUpperCase()) return replacement.toUpperCase()
       if (match[0] === match[0].toUpperCase()) return replacement[0].toUpperCase() + replacement.slice(1)
       return replacement
+    })
+    .replace(mysteryItem, (_, adjective, after, feel, before, noun: string) => {
+      const item = noun.replace(/^(chainmail|scale mail)(s?)$/, "suit$2 of $1").replace(/^dice(s?)$/, "set$1 of dice")
+      if (after) return `${adjective} ${item} ${after}`
+      if (feel) return `${adjective} ${item}, ${feel} to the touch`
+      return `${adjective} ${before} ${item}`
     })
     .replace(/\b([Aa]) (?=(?:iron|hourglass|elf|ogre|orc|eagle|owl|ant|ape|octopus|alligator)\b)/g, "$1n ")
     .replace(/\b([Aa])n (?=one-(?:eyed|armed)\b)/g, "$1 ")

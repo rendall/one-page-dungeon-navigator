@@ -250,7 +250,10 @@ export const addCount = (count: number, word: string): string => {
 
   // takes care of properly pluralizing the correct object
   // {object: 'an eldritch potion', prepositional: ' of healing'} => "eldritch potions of healing"
-  const { object, prepositional } = word.match(/(?<object>[\w\s,]+)(?<prepositional> of (?:an? )?\w+)/)?.groups || {
+  // In "made of an unknown material" the item to pluralize still comes last.
+  const { object, prepositional } = word.match(
+    /(?<object>[\w\s,]+)(?<prepositional> of (?!an unknown material\b)(?:an? )?\w+)/
+  )?.groups || {
     object: word,
   }
 

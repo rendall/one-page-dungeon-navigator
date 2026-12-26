@@ -199,6 +199,7 @@ test("dungeon links and browser history", async (t) => {
     dungeon.notes = [
       "A niddle of resurection hovering in the middle of the room.",
       "A tattoed dwarf, weak of starvation.",
+      "A floor mirror, spawns a mysterious, covered with glyphs shield when looked in.",
     ].map((text, i) => ({ text, ref: String(i + 1), pos: { x: 0, y: -1 } }))
     const { page } = await visit(t, "?seed=15", (route) => route.fulfill({ json: { dungeon, svg } }))
     await page.locator("#avatar").waitFor()
@@ -210,10 +211,17 @@ test("dungeon links and browser history", async (t) => {
     assert.equal(await offer.getAttribute("data-command"), "use 1")
     await page.keyboard.press("x")
     assert.match(await page.innerText("#message-scroll"), /a needle of resurrection/)
+    await page.getByText("Look in the mirror").click()
+    assert.match(await page.innerText("#message-scroll"), /spawns a mysterious shield covered with glyphs/)
+    await page.keyboard.press("i")
+    assert.match(await page.locator(".message").last().innerText(), /a mysterious shield covered with glyphs/)
     await page.keyboard.press("q")
     await page.locator("#game-summary").waitFor()
     assert.match(await page.innerText("#game-result"), /Underground Abbey/)
-    assert.equal(await page.innerText("#magical-finds"), "a needle of resurrection")
+    assert.deepEqual(await page.locator("#magical-finds li").allTextContents(), [
+      "a needle of resurrection",
+      "a mysterious shield covered with glyphs",
+    ])
   })
 
   await t.test("generated maps keep local clips and render like bundled maps", async (t) => {

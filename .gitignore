@@ -4,3 +4,5 @@ RAW
 coverage/*
 dist/*
 ./**/*.js
+/reports/balance.html
+/reports/balance.json

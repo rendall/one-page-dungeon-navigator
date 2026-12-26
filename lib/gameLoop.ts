@@ -40,6 +40,7 @@ import {
   groupAgents,
   hereIs,
   inventoryMessage,
+  inventorySummary,
   period,
   replace,
   toList,
@@ -64,6 +65,7 @@ export type GameState = {
   examinedId?: number
   healthChanged?: boolean
   potionsUsed?: number
+  inventoryGains?: string[]
   player: Player
   agents: Agent[]
   turn: number
@@ -74,6 +76,7 @@ export type GameOutput = {
   finish?: "victory" | "complete"
   action: Action // This is the last action of the user
   healthMessage?: string
+  inventoryGains?: string[]
   message: string
   agents: Agent[]
   room: number
@@ -127,6 +130,7 @@ const clearProps: (keyof GameState)[] = [
   "examinedId",
   "healthChanged",
   "potionsUsed",
+  "inventoryGains",
 ]
 
 /** Remove properties from GameState */
@@ -245,11 +249,17 @@ function showBoost(items: string[], boost?: Mortal["boost"]) {
   return items.map((item, i) => (i === index ? `${item} (+${boost.attack} attack)` : item))
 }
 
-const addInventoryMessage = (): GameStateModifier => (gameState: GameState) => {
-  const { player } = gameState
-  const inventory = inventoryMessage(showBoost(player.inventory, player.boost))
-  return compose(addMessage(`You now have ${inventory === "" ? "nothing" : inventory}.`))(gameState)
-}
+const addInventoryMessage =
+  (previous?: Player): GameStateModifier =>
+  (gameState: GameState) => {
+    const { player } = gameState
+    const { text, gains } = inventorySummary(
+      showBoost(player.inventory, player.boost),
+      previous && showBoost(previous.inventory, previous.boost)
+    )
+    const next = addMessage(`You now have ${text || "nothing"}.`)(gameState)
+    return gains.length ? { ...next, inventoryGains: gains } : next
+  }
 
 /** Set current room id to id */
 const moveTo =
@@ -292,7 +302,7 @@ const handleUse =
     return compose(
       updateRoomState({ ...room, notes: replace(updated, room.notes) }),
       addMessage(result.message),
-      ...(player.inventory !== state.player.inventory ? [addInventoryMessage()] : []),
+      ...(player.inventory !== state.player.inventory ? [addInventoryMessage(state.player)] : []),
       ...(result.teleport ? [moveTo(0), addMessage("You return, and enter.")] : [])
     )(next)
   }
@@ -316,7 +326,9 @@ const handleSearch =
         : `You search the corpse of ${toThe(unsearchedDeadEnemy.name)} and find nothing.`
       const newGameState = compose(addMessage(message), addStatusToAgent(unsearchedDeadEnemy, "searched"))(gameState)
 
-      return items.length ? compose(addToInventory(items, boost), addInventoryMessage())(newGameState) : newGameState
+      return items.length
+        ? compose(addToInventory(items, boost), addInventoryMessage(gameState.player))(newGameState)
+        : newGameState
     }
 
     const unopenedContainer = currentRoom.notes?.find(
@@ -328,7 +340,7 @@ const handleSearch =
         addMessage(unopenedContainer.message),
         addStatusToNote(unopenedContainer.id, "searched"),
         addToInventory(unopenedContainer.items),
-        addInventoryMessage()
+        addInventoryMessage(gameState.player)
       )(gameState)
 
       return newGameState
@@ -343,7 +355,7 @@ const handleSearch =
         addMessage(unAcquiredItem.message),
         addStatusToNote(unAcquiredItem.id, "searched"),
         addToInventory(unAcquiredItem.items),
-        addInventoryMessage()
+        addInventoryMessage(gameState.player)
       )(gameState)
 
       return newGameState
@@ -358,7 +370,7 @@ const handleSearch =
         addMessage(undiscoveredSecret.message),
         addStatusToNote(undiscoveredSecret.id, "searched"),
         addToInventory(undiscoveredSecret.items),
-        addInventoryMessage()
+        addInventoryMessage(gameState.player)
       )(gameState)
 
       return newGameState
@@ -855,6 +867,7 @@ const toOutput = (gameState: GameState): GameOutput => {
   ])
   const output = {
     message: gameState.message,
+    ...(gameState.inventoryGains && { inventoryGains: gameState.inventoryGains }),
     ...(gameState.healthChanged && !gameState.end && { healthMessage: healthMessage(gameState) }),
     room: gameState.id,
     end: gameState.end,

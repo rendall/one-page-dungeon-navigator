@@ -30,6 +30,14 @@ describe("parseNote()", () => {
     expect(secretNote.type).toBe(NoteType.secret)
   })
 
+  test("keep every item in a list hidden under furniture", () => {
+    const text = "Some gold, a sword and a flask of holy water under pieces of broken furniture."
+    expect(parseNote({ ...minNote, text })).toMatchObject({
+      type: NoteType.secret,
+      items: ["some gold", "a sword", "a flask of holy water"],
+    })
+  })
+
   test("'Here is a bard. Wants to pay you to get rid of an uncanny, slightly humming idol.' should be type None", () => {
     const noneNote = parseNote({
       ...minNote,

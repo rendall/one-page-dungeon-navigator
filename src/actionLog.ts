@@ -2,11 +2,28 @@ import type { GameOutput } from "../lib/gameLoop"
 import { formatDungeonText } from "../lib/dungeonText"
 import { toThe } from "../lib/utilties"
 import { attackSummary, groupEnemies } from "./combat"
+import { actionText } from "./actionText"
 
 function textElement(tag: string, text: string, className = "") {
   const element = document.createElement(tag)
   element.className = className
   element.textContent = formatDungeonText(text)
+  return element
+}
+
+// Dungeon text can include user-supplied names and signs. Always insert it as text.
+function feedback(tag: string, className: string, { text, parts }: ReturnType<typeof actionText>) {
+  const element = document.createElement(tag)
+  element.className = className
+  let cursor = 0
+  for (const { start, end, role } of parts) {
+    const span = document.createElement("span")
+    span.className = role
+    span.textContent = text.slice(start, end)
+    element.append(text.slice(cursor, start), span)
+    cursor = end
+  }
+  element.append(text.slice(cursor))
   return element
 }
 
@@ -92,7 +109,10 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
 
     latest = document.createElement("div")
     latest.className = "turn"
-    const message = !opening && result.message ? textElement("p", result.message, "message") : null
+    const message =
+      !opening && result.message
+        ? feedback("p", "message", actionText(result.action, result.message, result.inventoryGains))
+        : null
     if (roomId !== result.room) {
       // Keep movement in the history above the new room's description.
       if (message) scroll.append(message, document.createElement("hr"))
@@ -111,9 +131,9 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
     if (result.healthMessage) {
       // Keep short updates inline, but never hide them inside a collapsed attack group.
       const last = latest.lastElementChild
-      const feedback = textElement("span", result.healthMessage, "health-message")
-      if (last?.matches("p.agent-message, p.message")) last.append(" ", feedback)
-      else latest.append(feedback)
+      const health = feedback("span", "health-message", actionText("health", result.healthMessage))
+      if (last?.matches("p.agent-message, p.message")) last.append(" ", health)
+      else latest.append(health)
     }
     if (!complete && result.finish === "complete") {
       latest.append(

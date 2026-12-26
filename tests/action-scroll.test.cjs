@@ -103,6 +103,44 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     assert.ok((await layout(page)).resultVisible)
   })
 
+  await t.test("only the latest turn emphasizes player actions, outcomes and changed counts", async (t) => {
+    const page = await enter(t, browser, "hidden_abbey_of_the_black_prince", "2", 390, 844)
+    const turns = page.locator(".room-log:last-child > .turn")
+    const latest = turns.last()
+    const styles = (turn) =>
+      turn.locator(".action, .outcome").evaluateAll((spans) =>
+        spans.map((span) => {
+          const style = getComputedStyle(span)
+          return [span.textContent, style.fontStyle, style.fontWeight]
+        })
+      )
+    await page.keyboard.press("v")
+    await page.locator('.control[data-turn="3"]').first().waitFor()
+    assert.deepEqual(await styles(latest), [
+      ["You attack the cultist", "italic", "400"],
+      ["miss", "normal", "700"],
+      ["1/10", "normal", "700"],
+    ])
+    await page.keyboard.press("v")
+    await page.locator('.control[data-turn="4"]').first().waitFor()
+    assert.deepEqual(await styles(turns.nth(1)), [
+      ["You attack the cultist", "normal", "400"],
+      ["miss", "normal", "400"],
+      ["1/10", "normal", "400"],
+    ])
+    assert.deepEqual(await latest.locator(".message .outcome").allTextContents(), ["hit", "The cultist is dead."])
+    assert.equal(await latest.locator("details .outcome, details .action").count(), 0)
+    await page.keyboard.press("v")
+    await page.keyboard.press("v")
+    await page.keyboard.press("x")
+    await page.locator('.control[data-turn="7"]').first().waitFor()
+    assert.deepEqual(await latest.locator(".message .outcome").allTextContents(), [
+      "a potion of healing",
+      "two potions of healing",
+    ])
+    assert.ok((await layout(page)).resultVisible)
+  })
+
   await t.test("six enemies share a target button and expandable results without spending a turn", async (t) => {
     const page = await enter(t, browser, "hidden_abbey_of_the_black_prince", "2")
     const attack = page.locator('[data-command^="attack "]')

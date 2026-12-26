@@ -76,6 +76,8 @@ Click or tap a room action, use Tab and Enter to choose one, or press `u` for th
 
 When you enter a room, its description appears at the top of the action panel. New results fill the space above the controls. If a turn is too long to fit, scroll down for the remaining controls or up to review past turns.
 
+On the latest turn, look for your action in italics and the result in bold. For example, *You attack the blood-sucking sphinx* and **hit**! **The blood-sucking sphinx is dead.** Earlier turns return to plain text.
+
 Enemies with the same name share an attack button. **Attack a cultist (6 here)** strikes one cultist per tap and keeps targeting that cultist until it falls. Tap the group's attack summary to read the individual hits and misses without taking a turn.
 
 The action panel shows your health after you take damage or heal. When you automatically quaff a potion of healing, it also tells you how many healing potions you have left.

@@ -331,16 +331,26 @@ export const groupAgents = (agentDescriptions: string[]) => {
   return capitalize(list)
 }
 
-/** Create inventory message */
-export const inventoryMessage = (inventory?: string[]) => {
-  if (!inventory) return ""
+function inventoryCounts(inventory: string[]) {
   const keySort = (a: string, b: string) => (a.endsWith("key") ? -1 : b.endsWith("key") ? 1 : 0) // keys should always be the first item listed
-  const itemCount = [...inventory]
+  return [...inventory]
     .sort(keySort)
     .reduce((acc: { [key: string]: number }, curr: string) => ({ ...acc, [curr]: (acc[curr] || 0) + 1 }), {})
-  const items = Object.entries(itemCount).map(([item, count]: [string, number]) => addCount(count, item))
-  return toList(items)
 }
+
+// Compare the actual counts before pluralizing or joining names that may contain commas.
+export function inventorySummary(inventory: string[], previous?: string[]) {
+  const before = previous && inventoryCounts(previous)
+  const gains: string[] = []
+  const items = Object.entries(inventoryCounts(inventory)).map(([item, count]) => {
+    const label = addCount(count, item)
+    if (before && count > (before[item] ?? 0)) gains.push(label)
+    return label
+  })
+  return { text: toList(items), gains }
+}
+
+export const inventoryMessage = (inventory?: string[]) => (inventory ? inventorySummary(inventory).text : "")
 
 /** Do keys match keyholes */
 export const doKeysMatchKeyholes = (keyholes: string, keys: string[]) => {

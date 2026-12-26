@@ -171,6 +171,15 @@ p.description {
   white-space: pre-line;
 }
 
+/* Controls follow the newest turn. Previous rooms and turns stay plain. */
+.room-log:last-child > .turn:last-of-type .action {
+  font-style: italic;
+}
+
+.room-log:last-child > .turn:last-of-type .outcome {
+  font-weight: 700;
+}
+
 .turn summary {
   cursor: pointer;
 }

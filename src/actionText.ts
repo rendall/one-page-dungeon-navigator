@@ -1,5 +1,6 @@
 import { formatDungeonText } from "../lib/dungeonText"
 import type { Action } from "../lib/dungeon"
+import { splitItemList } from "../lib/parseNote"
 
 // Mark only the parts of familiar messages that answer "what did I do?" and
 // "what happened?". Keep the original text, including any surrounding narration.
@@ -17,7 +18,7 @@ export function actionText(action: Action | "health", message: string, inventory
     parts.push({ start, end: cursor, role })
   }
 
-  // Don't turn a long description or a whole haul into a block of bold type.
+  // Don't turn a long description into a block of bold type.
   function shortResult(phrase: string) {
     if (phrase.length <= 45 && phrase.split(" ").length <= 7) mark(phrase)
   }
@@ -32,16 +33,17 @@ export function actionText(action: Action | "health", message: string, inventory
       mark(strike[3])
     }
   } else if (action === "search") {
-    const find = text.match(
+    // Split the original list before display corrections move commas inside item names.
+    const find = message.match(
       /^(You (?:search|loot|open).*?|Searching the room)(?: and| but|, you) (?:find|discover) (nothing\b|[^.!?]+)/
     )
-    const take = text.match(/^(You take|You loot|You approach) (.+?)(?: from | hovering |[.!?])/)
-    if (find) {
-      mark(find[1], "action")
-      if (inventoryGains.length <= 1) shortResult(find[2].split(/ hidden within |, just as /)[0])
-    } else if (take) {
-      mark(take[1], "action")
-      if (inventoryGains.length <= 1) shortResult(take[2])
+    const result = find ?? message.match(/^(You take|You loot|You approach) (.+?)(?: from | hovering |[.!?])/)
+    if (result) {
+      mark(formatDungeonText(result[1]), "action")
+      const loot = result[2].split(/ hidden within | tucked under | among | at the | hidden in | under |, just as /)[0]
+      if (inventoryGains.length) {
+        for (const item of splitItemList(loot)) mark(formatDungeonText(item))
+      } else shortResult(formatDungeonText(loot))
     }
   } else if (action.startsWith("use")) {
     const depiction = text.match(/^The \w+ depicts ([^.!?]+)/)
@@ -58,7 +60,7 @@ export function actionText(action: Action | "health", message: string, inventory
   if (inventory >= 0 && inventoryGains.length) {
     cursor = inventory + "You now have ".length
     const lower = text.toLowerCase()
-    for (const label of inventoryGains.slice(0, 2)) {
+    for (const label of inventoryGains) {
       const item = formatDungeonText(label).toLowerCase()
       // An existing "a sword of frost" must not match a newly found "a sword".
       let start = lower.indexOf(item, cursor)
@@ -67,7 +69,7 @@ export function actionText(action: Action | "health", message: string, inventory
       }
       if (start >= 0) {
         cursor = start
-        shortResult(text.slice(start, start + item.length))
+        mark(text.slice(start, start + item.length))
       }
     }
   }

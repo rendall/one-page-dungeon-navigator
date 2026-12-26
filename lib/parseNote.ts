@@ -83,13 +83,12 @@ export const matchType = (note: null | RegExpMatchArray): NoteType => {
   return NoteType.none
 }
 
+// Keep commas inside mystery traits and named artifacts when reading a loot list.
+export const splitItemList = (items: string): string[] =>
+  items.split(/ and |(?<!mysterious|strange|uncanny|weird),(?! a legendary )/).map((item) => item.trim())
+
 export const parseItems = (items: string): string[] =>
-  items.split(" and ").flatMap((item) =>
-    item
-      .split(/(?<!mysterious|strange|uncanny|weird),(?! a legendary )/)
-      .map((item) => item.trim())
-      .map((item) => legendaryItem(item) ?? deCapitalize(item))
-  )
+  splitItemList(items).map((item) => legendaryItem(item) ?? deCapitalize(item))
 
 export const parseNote = (note: JsonNote & { id: number }): Note | [Note, Note] => {
   // Interpret offers and named objects before the generic "item in container" patterns.

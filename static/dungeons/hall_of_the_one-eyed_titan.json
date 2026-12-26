@@ -1,0 +1,83 @@
+{
+  "version": "1.2.7",
+  "seed": 1103266345,
+  "tags": "spacious,chaotic,dwelling",
+  "title": "Hall of the One-eyed Titan",
+  "story": "After being destroyed in a great battle decades ago the hall of the One-eyed Titan remained uninhabited. Recently a giant chimera has made its home here.",
+  "rects": [
+    { "x": 1, "y": -2, "w": 2, "h": 5 },
+    { "x": 1, "y": 4, "w": 1, "h": 1 },
+    { "x": 1, "y": -5, "w": 1, "h": 2 },
+    { "x": -1, "y": 4, "w": 1, "h": 1 },
+    { "x": 3, "y": 4, "w": 2, "h": 1 },
+    { "x": 1, "y": -9, "w": 1, "h": 3 },
+    { "x": 2, "y": 6, "w": 5, "h": 7 },
+    { "x": -2, "y": -7, "w": 2, "h": 1 },
+    { "x": -1, "y": -14, "w": 5, "h": 4 },
+    { "x": -1, "y": 6, "w": 2, "h": 1 },
+    { "x": -7, "y": -9, "w": 4, "h": 5 },
+    { "x": 5, "y": -13, "w": 7, "h": 5 },
+    { "x": -7, "y": 4, "w": 5, "h": 5, "ending": true },
+    { "x": 0, "y": 0, "w": 1, "h": 1 },
+    { "x": 1, "y": 3, "w": 1, "h": 1 },
+    { "x": 1, "y": -3, "w": 1, "h": 1 },
+    { "x": 0, "y": 4, "w": 1, "h": 1 },
+    { "x": 2, "y": 4, "w": 1, "h": 1 },
+    { "x": 1, "y": -6, "w": 1, "h": 1 },
+    { "x": 4, "y": 5, "w": 1, "h": 1 },
+    { "x": 0, "y": -7, "w": 1, "h": 1 },
+    { "x": 1, "y": -10, "w": 1, "h": 1 },
+    { "x": 1, "y": 6, "w": 1, "h": 1 },
+    { "x": -3, "y": -7, "w": 1, "h": 1 },
+    { "x": 4, "y": -11, "w": 1, "h": 1 },
+    { "x": -2, "y": 6, "w": 1, "h": 1 },
+    { "x": -8, "y": 6, "w": 1, "h": 1 },
+    { "x": -2, "y": 4, "w": 1, "h": 1 }
+  ],
+  "doors": [
+    { "x": 0, "y": 0, "dir": { "x": 1, "y": 0 }, "type": 3 },
+    { "x": 1, "y": 3, "dir": { "x": 0, "y": 1 }, "type": 5 },
+    { "x": 1, "y": -3, "dir": { "x": 0, "y": -1 }, "type": 2 },
+    { "x": 0, "y": 4, "dir": { "x": -1, "y": 0 }, "type": 0 },
+    { "x": 2, "y": 4, "dir": { "x": 1, "y": 0 }, "type": 0 },
+    { "x": 1, "y": -6, "dir": { "x": 0, "y": -1 }, "type": 0 },
+    { "x": 4, "y": 5, "dir": { "x": 0, "y": 1 }, "type": 2 },
+    { "x": 0, "y": -7, "dir": { "x": -1, "y": 0 }, "type": 0 },
+    { "x": 1, "y": -10, "dir": { "x": 0, "y": -1 }, "type": 1 },
+    { "x": 1, "y": 6, "dir": { "x": -1, "y": 0 }, "type": 1 },
+    { "x": -3, "y": -7, "dir": { "x": -1, "y": 0 }, "type": 1 },
+    { "x": 4, "y": -11, "dir": { "x": 1, "y": 0 }, "type": 0 },
+    { "x": -2, "y": 6, "dir": { "x": -1, "y": 0 }, "type": 1 },
+    { "x": -8, "y": 6, "dir": { "x": -1, "y": 0 }, "type": 8 },
+    { "x": -2, "y": 4, "dir": { "x": -1, "y": 0 }, "type": 7 }
+  ],
+  "notes": [
+    {
+      "text": "A battered ironbound double door with two keyholes on the southern wall.",
+      "ref": "1",
+      "pos": { "x": 2, "y": 0.5 }
+    },
+    {
+      "text": "A statue of a gnome rogue, a lamp of summoning in its hands.",
+      "ref": "2",
+      "pos": { "x": 1.5, "y": -12 }
+    },
+    { "text": "A crate containing a lily-shaped key.", "ref": "4", "pos": { "x": -5, "y": -6.5 } },
+    { "text": "A corpse of a halfling, a lily-shaped key close by.", "ref": "3", "pos": { "x": 8.5, "y": -10.5 } }
+  ],
+  "columns": [
+    { "x": 3, "y": 7 },
+    { "x": 6, "y": 7 },
+    { "x": 3, "y": 8 },
+    { "x": 6, "y": 8 },
+    { "x": 3, "y": 9 },
+    { "x": 6, "y": 9 },
+    { "x": 3, "y": 10 },
+    { "x": 6, "y": 10 },
+    { "x": 3, "y": 11 },
+    { "x": 6, "y": 11 },
+    { "x": 3, "y": 12 },
+    { "x": 6, "y": 12 }
+  ],
+  "water": []
+}

@@ -1,0 +1,59 @@
+{
+  "version": "1.2.7",
+  "seed": 1726638955,
+  "tags": "temple,compact,small",
+  "title": "Forlorn Chapel of the Fallen Knight",
+  "story": "Long after the Fallen Knight's death the chapel remained deserted. Recently an undead beholder has made its lair here.",
+  "rects": [
+    { "x": -2, "y": -4, "w": 5, "h": 4 },
+    { "x": -9, "y": -6, "w": 6, "h": 7 },
+    { "x": 4, "y": -6, "w": 6, "h": 7 },
+    { "x": -11, "y": 2, "w": 7, "h": 6, "ending": true },
+    { "x": -11, "y": -13, "w": 7, "h": 6 },
+    { "x": 5, "y": 2, "w": 7, "h": 6 },
+    { "x": 0, "y": 0, "w": 1, "h": 1 },
+    { "x": -3, "y": -3, "w": 1, "h": 1 },
+    { "x": 3, "y": -3, "w": 1, "h": 1 },
+    { "x": -8, "y": 1, "w": 1, "h": 1 },
+    { "x": -8, "y": -7, "w": 1, "h": 1 },
+    { "x": 8, "y": 1, "w": 1, "h": 1 }
+  ],
+  "doors": [
+    { "x": 0, "y": 0, "dir": { "x": 0, "y": -1 }, "type": 3 },
+    { "x": -3, "y": -3, "dir": { "x": -1, "y": 0 }, "type": 0 },
+    { "x": 3, "y": -3, "dir": { "x": 1, "y": 0 }, "type": 0 },
+    { "x": -8, "y": 1, "dir": { "x": 0, "y": 1 }, "type": 5 },
+    { "x": -8, "y": -7, "dir": { "x": 0, "y": -1 }, "type": 1 },
+    { "x": 8, "y": 1, "dir": { "x": 0, "y": 1 }, "type": 1 }
+  ],
+  "notes": [
+    { "text": "A huge door with two keyholes to the south.", "ref": "1", "pos": { "x": -6, "y": -2.5 } },
+    { "text": "Some gold and a spear in a chest.", "ref": "3", "pos": { "x": 7, "y": -2.5 } },
+    { "text": "A broken box with a moon-shaped key in it.", "ref": "2", "pos": { "x": -7.5, "y": -10 } },
+    { "text": "A moon-shaped key tucked under some debris.", "ref": "4", "pos": { "x": 8.5, "y": 5 } }
+  ],
+  "columns": [
+    { "x": -1, "y": -3 },
+    { "x": 2, "y": -3 },
+    { "x": -1, "y": -2 },
+    { "x": 2, "y": -2 },
+    { "x": -1, "y": -1 },
+    { "x": 2, "y": -1 }
+  ],
+  "water": [
+    { "x": -9, "y": -7 },
+    { "x": -10, "y": -6 },
+    { "x": -9, "y": -6 },
+    { "x": -8, "y": -2 },
+    { "x": -10, "y": -1 },
+    { "x": -9, "y": -1 },
+    { "x": -8, "y": -1 },
+    { "x": -10, "y": 0 },
+    { "x": -9, "y": 0 },
+    { "x": -8, "y": 0 },
+    { "x": -9, "y": 1 },
+    { "x": -8, "y": 1 },
+    { "x": -6, "y": 1 },
+    { "x": -6, "y": 2 }
+  ]
+}

@@ -38,17 +38,22 @@ test("every bundled legendary rumor places a single recoverable item", () => {
     expect(analysis.artifact).toContain("a legendary")
     const items = [...analysis.items, ...agents.flatMap((agent) => agent.inventory)]
     expect(items.filter((item) => item === analysis.artifact)).toEqual([analysis.artifact])
-    if (data.title === "Shattered Abbey of the Blood General") {
-      const boss = agents.filter(isEnemy).find((enemy) => enemy.class === "boss")
-      expect(boss.inventory).toContain("Raia, a legendary flask")
-    }
   }
+})
+
+const readAbbey = (): JsonDungeon =>
+  JSON.parse(readFileSync("tests/dungeons/shattered_abbey_of_the_blood_general.json", "utf8"))
+
+test("the Blood General carries Raia when the abbey does not contain it", () => {
+  const { agents } = createMenaceManifest(analyzeDungeon(parseDungeon(readAbbey())))
+  const boss = agents.filter(isEnemy).find((enemy) => enemy.class === "boss")
+  expect(boss.inventory).toContain("Raia, a legendary flask")
 })
 
 test.each(["the legendary flask Raia", "Raia, a legendary flask"])(
   "the boss doesn't duplicate %s placed in a room",
   (item) => {
-    const data = readMap("shattered_abbey_of_the_blood_general.json")
+    const data = readAbbey()
     data.notes = [{ text: `A chest holds ${item} and some gold.`, ref: "1", pos: { x: 2, y: 0 } }]
     const analysis = analyzeDungeon(parseDungeon(data))
     expect(analysis.items).toEqual(["Raia, a legendary flask", "some gold"])

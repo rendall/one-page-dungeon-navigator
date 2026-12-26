@@ -396,7 +396,7 @@ export const createMenaceManifest = (dungeonAnalysis: DungeonAnalysis, balance?:
     inventory,
   }
   const player: Player = { ...playerStats, maxHealth: playerStats.health }
-  if (balance) {
+  if (balance?.boost !== undefined) {
     equipBoss(agents, balance)
     player.balanced = true
   }

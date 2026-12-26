@@ -1,12 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { createMenaceManifest } from "../lib/agentKeeper"
-import { splitGear } from "../lib/balance"
+import { calculateAttackBonus, calculateDefenseBonus, splitGear } from "../lib/balance"
 import { Enemy, isEnemy, JsonDungeon, Player } from "../lib/dungeon"
 import { attackBy, game, GameState, handleAttack } from "../lib/gameLoop"
 import { analyzeDungeon, parseDungeon } from "../lib/parseDungeon"
 import { RandomNumberGenerator } from "../lib/utilties"
+import { evaluate } from "../scripts/balance/routes"
 import { planBalance, planLiveBalance } from "../scripts/balance/tune"
 import asylum from "../static/dungeons/abandoned_asylum_of_the_mad_master.json"
+import archive from "../static/dungeons/archive_of_embers.json"
+import bloodscar from "../static/dungeons/bloodscar_house.json"
 import house from "../static/dungeons/duskstar_house.json"
 
 function manifest(input: JsonDungeon) {
@@ -14,12 +17,20 @@ function manifest(input: JsonDungeon) {
   return createMenaceManifest(analyzeDungeon(dungeon), input.balance)
 }
 
-test("replanning starts with the original inventory and keeps a short, fair fight intact", () => {
-  expect(planBalance(house)).toEqual({ health: 5 })
-  const expected = { health: 2, reward: { room: 8, slots: [1, 4] } }
-  expect(planBalance(asylum)).toEqual(expected)
-  expect(planLiveBalance({ ...asylum, balance: undefined })).toEqual(expected)
-  expect(planBalance({ ...asylum, balance: { health: 1 } })).toEqual(expected)
+test("replanning always starts with the original inventory and makes one seeded choice", () => {
+  expect(planBalance(house)).toEqual({ boost: { item: "an eldritch katana", attack: 3 } })
+  expect(planBalance(asylum)).toEqual({ boost: null, reward: { room: 8, slots: [1, 2] } })
+  const expected = { boost: { item: "a magic katana", attack: 2 }, reward: { room: 9, slots: [0, 1, 2, 4] } }
+  expect(planBalance(archive)).toEqual(expected)
+  expect(planLiveBalance({ ...archive, balance: undefined })).toEqual(expected)
+  expect(planBalance({ ...archive, balance: house.balance })).toEqual(expected)
+})
+
+test("the evaluator includes the boost, post-fight drops and equipment caps", () => {
+  const { best, encounters } = evaluate(archive)
+  expect(encounters.find((room) => room.room === 9).loot).toContain("a magic sword")
+  expect(best.fights.at(-1)).toMatchObject({ attack: 5, defense: 6 })
+  expect(best.survival).toBeCloseTo(0.20999, 5)
 })
 
 test("all bundled plans preserve prizes, the loot supply, guard strength and seeded rolls", () => {
@@ -32,15 +43,23 @@ test("all bundled plans preserve prizes, the loot supply, guard strength and see
     expect(player.balanced).toBe(true)
     const boss = agents.filter(isEnemy).find((e) => e.class === "boss")
     const old = original.find((e) => e.class === "boss")
-    expect(boss.health).toBeGreaterThan(0)
-    expect(boss.health).toBeLessThanOrEqual(old.health)
+    expect(boss.health).toBe(5)
+    expect(boss.attack).toBe(old.attack)
+    expect(boss.boost ?? null).toEqual(input.balance.boost)
+    if (boss.boost) {
+      expect(boss.inventory).toContain(boss.boost.item)
+      expect([1, 2, 3]).toContain(boss.boost.attack)
+    }
     if (old.inventory.length === 7) expect(boss.inventory[0]).toBe(old.inventory[0])
     const drops = agents.flatMap((e) => e.drops ?? [])
     expect(drops).toHaveLength(input.balance.reward?.slots.length ?? 0)
-    expect(drops.length).toBeLessThanOrEqual(3)
+    expect(drops.length).toBeLessThanOrEqual(4)
     expect(boss.inventory.concat(drops).sort()).toEqual(old.inventory.slice().sort())
     for (const enemy of agents.filter(isEnemy)) {
-      if (enemy.class !== "boss") expect(enemy.inventory).toEqual(original[enemy.id].inventory)
+      if (enemy.class !== "boss") {
+        expect(enemy.inventory).toEqual(original[enemy.id].inventory)
+        expect(enemy.boost).toBeUndefined()
+      }
       if (enemy.drops) expect(enemy.room).not.toBe(boss.room)
     }
   }
@@ -68,15 +87,60 @@ test("the guard drops both moved items on the first corpse search only", () => {
   play("init")
   const loot = play("search").message
   expect(loot).toContain("a breastplate")
-  expect(loot).toContain("a hammer")
+  expect(loot).toContain("a magic scarf")
   expect(play("search").message).not.toContain("loot the corpse")
-  expect(play("info").message).toContain("Your attack is 4. Your defense is 4.")
+  expect(play("info").message).toContain("Your attack is 4. Your defense is 6.")
+})
+
+test("only looting the boss transfers the boost, once, even with a matching item at the cap", () => {
+  const { player, agents } = manifest(house)
+  const boss = agents.filter(isEnemy).find((e) => e.class === "boss")
+  const ordinary = { ...boss, boost: undefined }
+  expect(calculateAttackBonus(boss)).toBe(calculateAttackBonus(ordinary) + 3)
+  expect(calculateDefenseBonus(boss)).toBe(calculateDefenseBonus(ordinary))
+  player.inventory.push(boss.boost.item, boss.boost.item)
+  const play = game(parseDungeon(house), { initGameState: start(player, { ...boss, statuses: ["dead"] }) })
+  play("init")
+  expect(play("info").message).toContain("Your attack is 5.")
+  expect(play("search").message).toContain("an eldritch katana (+3 attack)")
+  expect(play("search").message).not.toContain("loot the corpse")
+  const info = play("info").message
+  expect(info).toContain("Your attack is 8. Your defense is 6.")
+  expect(info.match(/\(\+3 attack\)/g)).toHaveLength(1)
+  expect(play("quit")).toMatchObject({ magicalFinds: expect.arrayContaining(["an eldritch katana"]) })
+})
+
+test("a boosted legendary artifact still counts as recovered under its original name", () => {
+  const { player, agents } = manifest(bloodscar)
+  const boss = agents.filter(isEnemy).find((e) => e.class === "boss")
+  const play = game(parseDungeon(bloodscar), { initGameState: start(player, { ...boss, statuses: ["dead"] }) })
+  play("init")
+  expect(play("search").message).toContain("Shedrakaz, a legendary tarot deck (+3 attack)")
+  expect(play("quit")).toMatchObject({ artifact: "Shedrakaz, a legendary tarot deck" })
+})
+
+test("a smith preserves the boost and handing over the item gives it up", () => {
+  const { player, agents } = manifest(house)
+  player.inventory = ["a magic sword"]
+  player.boost = { item: "a magic sword", attack: 2 }
+  const state = start(player, { ...agents.filter(isEnemy)[0], room: 1 })
+  state.id = 0
+  const { x, y } = house.rects[0]
+  const notes = ["A smith, sleeping on the ground.", "A bard. Pleads to borrow a sharpened magic sword."].map(
+    (text, id) => ({ text, ref: String(id), pos: { x, y } })
+  )
+  const play = game(parseDungeon({ ...house, notes }), { initGameState: state })
+  play("init")
+  expect(play("use 0").message).toContain("a sharpened magic sword (+2 attack)")
+  expect(play("info").message).toContain("Your attack is 6.")
+  expect(play("use 1").message).toContain("You hand over a sharpened magic sword")
+  expect(play("info").message).toContain("Your attack is 1.")
 })
 
 test("equipment caps apply to players only and leave one-shot bonuses intact", () => {
   const { player, agents } = manifest(house)
   player.inventory = Array(8).fill("a magic sword")
-  const guard = { ...agents.filter(isEnemy)[0], health: 20, inventory: [], attack: 8 }
+  const guard = { ...agents.filter(isEnemy).find((e) => e.class !== "boss"), health: 20, inventory: [], attack: 8 }
   const state = start(player, guard)
   const play = game(parseDungeon(house), { initGameState: state })
   play("init")

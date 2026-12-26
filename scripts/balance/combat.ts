@@ -1,4 +1,5 @@
-import { Enemy, Mortal } from "../../lib/dungeon"
+import { itemBoost, maxArmorBonus, maxAttackBonus } from "../../lib/balance"
+import { Enemy, Mortal, Player } from "../../lib/dungeon"
 import { isArmor, isMagic, isWeapon } from "../../lib/utilties"
 
 export type Power = { attack: number; defense: number; armor: number }
@@ -21,7 +22,15 @@ export function bonuses(items: string[]) {
 
 export function power(mortal: Mortal): Power {
   const { attack, armor } = bonuses(mortal.inventory)
-  return { attack: mortal.attack + attack, defense: mortal.defense + armor, armor }
+  return { attack: mortal.attack + attack + itemBoost(mortal), defense: mortal.defense + armor, armor }
+}
+
+export function playerPower(player: Player, attack: number, armor: number): Power {
+  if (player.balanced) {
+    attack = Math.min(attack, maxAttackBonus)
+    armor = Math.min(armor, maxArmorBonus)
+  }
+  return { attack: player.attack + attack + itemBoost(player), defense: player.defense + armor, armor }
 }
 
 // Area where A * U > D * V for independent uniform U and V.
@@ -92,14 +101,23 @@ export function landHit(state: Health, max: number, losses: number[], chance: nu
   return hit
 }
 
-export function encounter(state: Health, max: number, player: Power, enemies: Enemy[], arrival = true) {
-  // Focus the highest living ID, like the default Attack command.
-  const targets = [...enemies].sort((a, b) => b.id - a.id)
-  const defenders = targets.map(power)
+// Compute equipment once per lineup. Every route attacks the highest living
+// ID first, like the default Attack command.
+export function lineup(enemies: Enemy[]) {
+  return [...enemies].sort((a, b) => b.id - a.id).map((enemy) => ({ ...power(enemy), health: enemy.health }))
+}
+
+export function encounter(
+  state: Health,
+  max: number,
+  player: Power,
+  defenders: ReturnType<typeof lineup>,
+  arrival = true
+) {
   let swings = 0
-  for (let i = 0; i < targets.length; i++) {
+  for (let i = 0; i < defenders.length; i++) {
     const { chance, damage } = strike(player, defenders[i])
-    const hits = Math.floor(targets[i].health / damage) + 1
+    const hits = Math.floor(defenders[i].health / damage) + 1
     const losses = volley(defenders.slice(i), player)
     swings += hits / chance
     for (let n = 0; n < hits; n++) {

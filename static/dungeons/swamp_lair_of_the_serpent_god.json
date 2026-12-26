@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1546015503,
-  "balance": { "health": 4, "reward": { "room": 26, "slots": [2] } },
+  "balance": { "boost": { "item": "a glowing halberd", "attack": 3 }, "reward": { "room": 26, "slots": [5] } },
   "tags": "wet,treasure,winding",
   "title": "Swamp Lair of the Serpent God",
   "story": "The lair of the Serpent God is situated on a remote shore. Recently a huge hydra has made its lair here.",

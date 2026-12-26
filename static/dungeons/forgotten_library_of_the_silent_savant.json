@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 626853196,
-  "balance": { "health": 1, "reward": { "room": 12, "slots": [0] } },
+  "balance": { "boost": { "item": "a censer", "attack": 1 }, "reward": { "room": 12, "slots": [0, 2, 3] } },
   "tags": "round,ordered,compact",
   "title": "Forgotten Library of the Silent Savant",
   "story": "The library of the Silent Savant is situated deep in the swamps, away from busy roads. Lately a fearsome invisible owl has made its home here.",

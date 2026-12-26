@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 172278011,
-  "balance": { "health": 5, "reward": { "room": 1, "slots": [3] } },
+  "balance": { "boost": null, "reward": { "room": 1, "slots": [3] } },
   "tags": "dry,deep,dwelling",
   "title": "Frozen Castle of the Ice Queen",
   "story": "The castle of the Ice Queen is situated deep in the wasteland, far from the nearest settlement. Lately a pack of soul-eating mammoths have made its lair here. Rumors say that Kos, a legendary censer, is still hidden here.",

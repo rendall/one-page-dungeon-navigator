@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 617352468,
-  "balance": { "health": 1, "reward": { "room": 1, "slots": [5] } },
+  "balance": { "boost": null, "reward": { "room": 1, "slots": [0, 2] } },
   "tags": "temple,dwelling,large",
   "title": "Stormstone Monastery",
   "story": "The monastery is situated high in the Thunderskull peaks. Lately a pack of manticores have made its lair here.",

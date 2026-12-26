@@ -217,6 +217,7 @@ export type ElementOf<T extends unknown[]> = T extends (infer E)[] ? E : never
 export type MortalStatus = "dead" | "poisoned" | "hallucinating" | "bigger" | "aged"
 
 export type Mortal = {
+  boost?: { item: string; attack: number }
   health: number
   attack: number
   defense: number

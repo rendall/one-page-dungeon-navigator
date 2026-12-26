@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 8422044,
-  "balance": { "health": 1 },
+  "balance": { "boost": { "item": "a magic flail", "attack": 2 }, "reward": { "room": 27, "slots": [0, 1] } },
   "tags": "dry,deep,multi-level",
   "title": "Frozen Castle of the Ice Dragon",
   "story": "The Ice Dragon is long dead, but people are still afraid to come close to the castle. Lately a pack of wyverns have made its home here. Rumors say that Panai, a legendary book, is still hidden here.",

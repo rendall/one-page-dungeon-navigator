@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1525384719,
-  "balance": { "health": 1, "reward": { "room": 13, "slots": [2] } },
+  "balance": { "boost": null, "reward": { "room": 5, "slots": [1, 4] } },
   "tags": "flooded,temple,round",
   "title": "Sunken Temple of the Jade God",
   "story": "Long after the Jade God's defeat the temple remained uninhabited. Recently a giant hydra has made its home here. It is said that a legendary doll Therr-Thava is hidden here.",

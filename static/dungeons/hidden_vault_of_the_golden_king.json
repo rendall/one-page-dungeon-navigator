@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1614131941,
-  "balance": { "health": 5, "reward": { "room": 12, "slots": [1] } },
+  "balance": { "boost": { "item": "a magic spear", "attack": 1 }, "reward": { "room": 15, "slots": [1] } },
   "tags": "secret,treasure,dwelling",
   "title": "Hidden Vault of the Golden King",
   "story": "After the demise of the Golden King the vault has changed hands many times. Lately a terryfying sphinx has made its lair here. Rumors say that the vault is rich with treasures of gold and jewels.",

@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 176123081,
-  "balance": { "health": 5, "reward": { "room": 24, "slots": [2] } },
+  "balance": { "boost": { "item": "a magic halberd", "attack": 2 }, "reward": { "room": 10, "slots": [1] } },
   "tags": "deep",
   "title": "Ironcrest Fort",
   "story": "The fort is situated high in the Proudthrone peaks. Recently an undead wyrm has made its lair here.",

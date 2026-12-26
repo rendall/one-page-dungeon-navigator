@@ -14,14 +14,14 @@ import { formatDungeonText } from "../../lib/dungeonText"
 import { interactionRewards } from "../../lib/interactions"
 import { analyzeDungeon, parseDungeon } from "../../lib/parseDungeon"
 import { doKeysMatchKeyholes } from "../../lib/utilties"
-import { bonuses, encounter, Health, initialHealth, power, Power, survival } from "./combat"
+import { bonuses, encounter, Health, initialHealth, lineup, playerPower, power, survival } from "./combat"
 
 const potion = "a potion of healing"
 const isKey = (item: string) => item.endsWith("key")
 const doses = (items: string[]) => items.filter((item) => item === potion).length
 
 function roomLoot(room: Room, player: Player, enemies: Enemy[]) {
-  const items = enemies.flatMap((e) => e.inventory)
+  const items = enemies.flatMap((e) => e.inventory.concat(e.drops ?? []))
   for (const note of room.notes ?? []) {
     if (isItemNote(note)) items.push(...note.items)
     // Only unconditionally available rewards. Avoid spending gold, trading
@@ -43,6 +43,7 @@ export function prepare(dungeon: Dungeon, player: Player, enemies: Enemy[]) {
     return {
       room,
       foes,
+      defenders: lineup(foes),
       loot,
       boss: foes.some((e) => e.class === "boss"),
       keys: loot.filter(isKey),
@@ -66,7 +67,7 @@ type Fight = {
 type Route = {
   visited: Set<number>
   keys: string[]
-  player: Power
+  gear: ReturnType<typeof bonuses>
   state: Health
   survival: number
   fights: Fight[]
@@ -77,17 +78,19 @@ function expectedPotions(state: Health, max: number) {
   return mass ? state.reduce((sum, p, i) => sum + p * Math.floor(i / (max + 1)), 0) / mass : 0
 }
 
-function enter(route: Route, { site, spend }: Entry, max: number) {
+function enter(route: Route, { site, spend }: Entry, player: Player) {
+  const max = player.maxHealth
   const { room, foes, keys, attack, armor, potions } = site
   if (spend) route.keys = []
   route.visited.add(room.id)
   if (foes.length) {
-    const { state, swings } = encounter(route.state, max, route.player, foes, room.id !== 0)
+    const hero = playerPower(player, route.gear.attack, route.gear.armor)
+    const { state, swings } = encounter(route.state, max, hero, site.defenders, room.id !== 0)
     const alive = Math.min(route.survival, survival(state))
     route.fights.push({
       room: room.id,
-      attack: route.player.attack,
-      defense: route.player.defense,
+      attack: hero.attack,
+      defense: hero.defense,
       potions: expectedPotions(route.state, max),
       swings,
       survival: alive,
@@ -98,9 +101,8 @@ function enter(route: Route, { site, spend }: Entry, max: number) {
   }
   // Loot in a guarded room can never improve the odds of clearing it.
   route.keys.push(...keys)
-  route.player.attack += attack
-  route.player.defense += armor
-  route.player.armor += armor
+  route.gear.attack += attack
+  route.gear.armor += armor
   if (potions)
     route.state = Array(potions * (max + 1))
       .fill(0)
@@ -148,13 +150,13 @@ export function plan(sites: Site[], player: Player, secrets = true, width = defa
   const start: Route = {
     visited: new Set(),
     keys: player.inventory.filter(isKey),
-    player: power(player),
+    gear: bonuses(player.inventory),
     state: initialHealth(max, player.health, doses(player.inventory)),
     survival: 1,
     fights: [],
   }
   const entrance = index.get(0)
-  enter(start, { site: entrance, spend: false }, max)
+  enter(start, { site: entrance, spend: false }, player)
   let direct: Route
   let best: Route
   let pruned = false
@@ -179,7 +181,7 @@ export function plan(sites: Site[], player: Player, secrets = true, width = defa
       let choices = frontier(index, route, secrets)
       let free = choices.find((e) => !e.site.foes.length && !e.spend)
       while (free) {
-        enter(route, free, max)
+        enter(route, free, player)
         choices = frontier(index, route, secrets)
         free = choices.find((e) => !e.site.foes.length && !e.spend)
       }
@@ -188,10 +190,10 @@ export function plan(sites: Site[], player: Player, secrets = true, width = defa
           ...route,
           visited: new Set(route.visited),
           keys: route.keys.slice(),
-          player: { ...route.player },
+          gear: { ...route.gear },
           fights: route.fights.slice(),
         }
-        enter(candidate, entry, max)
+        enter(candidate, entry, player)
         // Different fight orders can reach the same rooms with different
         // remaining health. Keep distinct trade-offs until the width limit.
         const key =
@@ -219,7 +221,7 @@ export function plan(sites: Site[], player: Player, secrets = true, width = defa
 
 export function evaluate(input: JsonDungeon, width = defaultWidth) {
   const dungeon = parseDungeon(input)
-  const { player, agents } = createMenaceManifest(analyzeDungeon(dungeon))
+  const { player, agents } = createMenaceManifest(analyzeDungeon(dungeon), input.balance)
   const sites = prepare(dungeon, player, agents.filter(isEnemy))
   const result = plan(sites, player, true, width)
   const ordinary = sites.some((s) => s.room.exits.some((e) => e.type === DoorType.secret))

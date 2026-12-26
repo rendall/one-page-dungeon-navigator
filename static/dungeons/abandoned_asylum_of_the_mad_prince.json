@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 355208308,
-  "balance": { "health": 1 },
+  "balance": { "boost": null, "reward": { "room": 9, "slots": [5] } },
   "tags": "square,compact,dangerous",
   "title": "Abandoned Asylum of the Mad Prince",
   "story": "After being destroyed by a devastating arcane disaster a millenium ago the asylum of the Mad Prince remained uninhabited. Lately an undead manticore has made its lair here.",

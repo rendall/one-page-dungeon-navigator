@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 2007233377,
-  "balance": { "health": 4, "reward": { "room": 38, "slots": [1] } },
+  "balance": { "boost": { "item": "a looking glass", "attack": 3 }, "reward": { "room": 30, "slots": [0, 5] } },
   "tags": "flooded,temple,round",
   "title": "Sunken Temple of the Moon God",
   "story": "The temple of the Moon God is situated at a bend of the river Balgath. Lately a pack of hydras have made its lair here.",

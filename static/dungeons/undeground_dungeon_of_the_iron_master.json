@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1919589918,
+  "balance": { "health": 4 },
   "tags": "crumbling,secret,dangerous",
   "title": "Undeground Dungeon of the Iron Master",
   "story": "Long after the Iron Master's death the dungeon remained deserted. These days it is infested by worms. The dungeon of the Iron Master is home to a rare specie of mushrooms.",

@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1824983604,
+  "balance": { "health": 1, "reward": { "room": 3, "slots": [1] } },
   "tags": "dwelling",
   "title": "Blackwind Mansion",
   "story": "The mansion is situated deep in the high mountains, far from civilization. These days it is overrun with spiders. Word is that untold treasures of gold and jewels and magical artifacts are stored here.",

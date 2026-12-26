@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 772330904,
+  "balance": { "health": 5 },
   "tags": "round,compact",
   "title": "Forbidden Observatory of the Moon Magus",
   "story": "The observatory of the Moon Magus is situated high in the Phelaia mountain peaks. Recently an undead basilisk has made its lair here. The observatory of the Moon Magus is home to a rare specie of flowers.",

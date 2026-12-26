@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 733035881,
+  "balance": { "health": 5 },
   "tags": "wet,treasure,winding",
   "title": "Swamp Lair of the Serpent Witch",
   "story": "The lair of the Serpent Witch is situated deep in the marshes, away from busy roads. Lately a party of hobgoblins rediscovered it. It is said that a legendary gem Zmorva is still hidden here.",

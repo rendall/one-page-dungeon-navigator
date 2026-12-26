@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1197727164,
+  "balance": { "health": 2 },
   "tags": "spacious,chaotic,dwelling",
   "title": "Upper Halls of the Golden Lady",
   "story": "The halls of the Golden Lady are situated high in the Ar-Suri mountain peaks. Currently they are badly infested by owls, which don't care about the history of the place. The halls of the Golden Lady are home to a valuable specie of plants.",

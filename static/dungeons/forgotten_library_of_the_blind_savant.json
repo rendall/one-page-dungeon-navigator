@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1790616402,
+  "balance": { "health": 5 },
   "tags": "round,ordered,compact",
   "title": "Forgotten Library of the Blind Savant",
   "story": "After being destroyed by a horrible fire many years ago the library of the Blind Savant remained abandoned. Now it is controlled by a party of goblins.",

@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1183317946,
+  "balance": { "health": 5, "reward": { "room": 25, "slots": [0, 2, 3] } },
   "tags": "flooded,tomb,cramped",
   "title": "Underwater Crypt of the Serpent Queen",
   "story": "The crypt of the Serpent Queen is situated at the center of a mist-shrouded lake. These days it is infested by worms. It is said that Tala, a legendary coin, is hidden here.",

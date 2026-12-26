@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1778191351,
+  "balance": { "health": 5 },
   "tags": "crumbling,multi-level",
   "title": "Mountain Stronghold of the Storm Titan",
   "story": "For a millenium the stronghold of the Storm Titan remained sealed. These days it is badly infested by eagles. It is said that a legendary carpet Azzara-Arkemus is hidden here.",

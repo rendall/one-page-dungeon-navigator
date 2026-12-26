@@ -89,7 +89,15 @@
       <div id="message-container">
         <div id="message-scroll"></div>
       </div>
-      <div id="map-container"></div>
+      <div id="map-container">
+        <div id="map-surface"></div>
+        <button id="recenter-map" type="button" aria-label="Recenter map" title="Recenter map" hidden>
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="13" fill="var(--dark)" stroke="currentColor" stroke-width="2" />
+            <circle cx="16" cy="16" r="4" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
       <div style="display: none">
         <!-- This is the holder for the avatar -->
         <svg

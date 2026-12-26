@@ -51,6 +51,12 @@ A boss named in the title always takes precedence. *Monastery of the Immortal Ma
 
 Burial sites favor undead or immortal bosses. Unrecognized dungeon types use the full boss vocabulary. The [matching rules](lib/bossThemes.ts) apply to bundled maps and newly generated dungeons.
 
+## Looking around the map
+
+Drag the map with a mouse or one finger to look back over explored rooms. You can drag as far as you like without spending a turn or uncovering hidden rooms. Tap the circle in the lower right to return to your character, or focus it with Tab and press Enter.
+
+The map follows you when you change rooms, including by teleportation. Searching, fighting, trying a locked door and rotating your screen all preserve your view.
+
 ## Room interactions
 
 Click or tap a room action, use Tab and Enter to choose one, or press `u` for the first available interaction. The Node game prints the corresponding `use <note ID>` commands. Search still collects loot. Items that people carry or offer for trade require a separate interaction.
@@ -107,4 +113,4 @@ Rewards from interacting with people and objects count too. A trade for treasure
 
 - `npm run test`
 - `npm run build && node --test tests/dungeon-links.test.cjs` checks the preview metadata and images for every bundled seed using Netlify’s local redirect handler, then tests navigation in Chromium.
-- `npm run build && node --test --test-concurrency=1 tests/*.test.cjs` checks action scrolling, combat, room interactions, dungeon selection and replay in Chromium at desktop and phone sizes. On macOS or Windows, set `CHROMIUM_PATH` as described above.
+- `npm run build && node --test --test-concurrency=1 tests/*.test.cjs` checks map dragging, action scrolling, combat, room interactions, dungeon selection and replay in Chromium at desktop and phone sizes. On macOS or Windows, set `CHROMIUM_PATH` as described above.

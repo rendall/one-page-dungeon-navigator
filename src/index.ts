@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { DungeonSource, dungeonUrl, findDungeon } from "./dungeonLinks"
 import { getNextInput } from "./turnInput"
+import { createMapView } from "./mapView"
 import { createActionLog } from "./actionLog"
 import DOMPurify from "dompurify"
 import { prepareExpedition } from "./expedition"
@@ -16,6 +17,7 @@ const INSTRUCTIONS = `
   <li>To move right, or east, press <span>d</span> or <span>right arrow</span></li>
   <li>To move down, or south, press <span>s</span> or <span>down arrow</span></li>
   <li>To move left, or west, press <span>a</span> or <span>left arrow</span></li>
+  <li>Drag the map to look around. Use the circle in the corner to recenter, or move to another room.</li>
   <li>To search for secrets, press <span>x</span></li>
   <li>To attack, press <span>v</span></li>
   <li>To interact, press <span>u</span> for the first action or use <span>Tab</span> and <span>Enter</span> to choose</li>
@@ -142,32 +144,6 @@ const moveAvatar = (d: string) => {
   const yOffset = -parseInt(avatar.getAttribute("height")) / 2
   avatar.setAttribute("x", `${cx + xOffset}`)
   avatar.setAttribute("y", `${cy + yOffset}`)
-  centerAvatar()
-}
-
-/** Set the top, left coordinates of the map svg to place the
- * avatar in the center of the map-container */
-const centerAvatar = () => {
-  const avatar = document.getElementById("avatar")
-  const mapContainer = document.querySelector("#map-container")
-  const svg = mapContainer.querySelector("svg")
-
-  const mapBound = mapContainer.getBoundingClientRect()
-  const avatarBound = avatar.getBoundingClientRect()
-  const svgBound = svg.getBoundingClientRect()
-
-  const targetX = mapBound.width / 2 // this is the midpoint of the map-container
-  const avatarX = avatarBound.width / 2 + avatarBound.left // this is the midpoint of the avatar which should move to targetX
-  const xOffset = targetX - avatarX
-  const svgLeft = `${svgBound.left + xOffset}px`
-
-  const targetY = mapBound.height / 2 + mapBound.top // this is the midpoint of the map-container
-  const avatarY = avatarBound.height / 2 + avatarBound.top // this is the midpoint of the avatar which should move to targetY
-  const yOffset = targetY - avatarY
-  const svgTop = `${svgBound.top + yOffset}px`
-
-  svg.style.left = svgLeft
-  svg.style.top = svgTop
 }
 
 /** A function used in an `array.reduce` that returns the input
@@ -307,7 +283,7 @@ const getAction = (key: string): Action => {
 
 const gameLoop = async ([mapSvgData, dungeonData]: DungeonFiles, signal: AbortSignal, onReady: () => void) => {
   // init ui
-  const svgContainer = document.querySelector("div#map-container") as HTMLDivElement
+  const svgContainer = document.querySelector<HTMLDivElement>("#map-surface")
   const svg = displayMap(mapSvgData, svgContainer)
   if (!svg) {
     throw new Error(`Svg data is corrupt in ${dungeonData.title}`)
@@ -320,9 +296,12 @@ const gameLoop = async ([mapSvgData, dungeonData]: DungeonFiles, signal: AbortSi
   const revealRoom = revealRoomFunc(paths, mask)
   const scroll = document.getElementById("message-scroll")
   const log = createActionLog(scroll, INSTRUCTIONS)
-  const showRoom = (result: GameOutput) => {
-    const path = revealRoom(result.room)
-    moveAvatar(path.getAttribute("d"))
+  const showRoom = (result: GameOutput, previous?: GameOutput) => {
+    if (result.room !== previous?.room) {
+      const path = revealRoom(result.room)
+      moveAvatar(path.getAttribute("d"))
+      map.center(!!previous)
+    }
     result.exits.forEach((exit) => {
       if (exit.door) revealRoom(exit.door.id)
     })
@@ -332,9 +311,7 @@ const gameLoop = async ([mapSvgData, dungeonData]: DungeonFiles, signal: AbortSi
   const dungeon: Dungeon = parseDungeon(dungeonData)
   const inputToGame = game(dungeon)
   const initResult = inputToGame("init")
-  log.render(initResult)
-  showRoom(initResult)
-  onReady()
+  const map = createMapView(svgContainer, svg, document.getElementById("recenter-map"))
 
   const innerGameLoop = async (oldResult: GameOutput): Promise<GameOutput> => {
     const input = await getNextInput(document, scroll.querySelectorAll<HTMLElement>(".control"), signal)
@@ -351,7 +328,7 @@ const gameLoop = async ([mapSvgData, dungeonData]: DungeonFiles, signal: AbortSi
     else if (unknown) warning = `Unknown command '${input}'`
     else if (result.error) warning = "Unknown input."
     log.render(result, { warning, help: input === "?" || unknown || result.error === "syntax" })
-    showRoom(result)
+    showRoom(result, oldResult)
 
     if (result.end) {
       return result
@@ -360,15 +337,15 @@ const gameLoop = async ([mapSvgData, dungeonData]: DungeonFiles, signal: AbortSi
     }
   }
 
-  const onResize = () => {
-    centerAvatar()
-    log.resize()
-  }
-  window.addEventListener("resize", onResize)
+  window.addEventListener("resize", log.resize)
   try {
+    log.render(initResult)
+    showRoom(initResult)
+    onReady()
     return (await innerGameLoop(initResult)) as GameResult
   } finally {
-    window.removeEventListener("resize", onResize)
+    map.dispose()
+    window.removeEventListener("resize", log.resize)
   }
 }
 
@@ -400,7 +377,7 @@ const startGame = async (source: DungeonSource, navigation: "push" | "replace" =
   menu.classList.add("hide")
   gameSection.classList.add("hide")
   select.selectedIndex = -1
-  document.getElementById("map-container").replaceChildren()
+  document.getElementById("map-surface").replaceChildren()
 
   try {
     const files = await loadFiles(source, controller)

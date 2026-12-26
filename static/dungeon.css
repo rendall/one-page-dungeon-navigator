@@ -257,9 +257,16 @@ section#game {
 #dungeon-svg {
   max-width: 100rem;
   position: absolute;
-  will-change: top, left;
-  transform: translateZ(0);
-  transition: left 0.5s ease, top 0.5s ease;
+  left: 50%;
+  top: 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #dungeon-svg.recentering {
+    transition: transform 0.3s ease-out;
+  }
 }
 
 #avatar {
@@ -270,7 +277,49 @@ section#game {
   background-color: rgb(13, 28, 51);
   flex-grow: 1;
   overflow: hidden;
+  overflow: clip;
   position: relative;
+}
+
+#map-surface {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#map-surface.dragging {
+  cursor: grabbing;
+}
+
+#recenter-map {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent-2);
+}
+
+#recenter-map svg {
+  display: block;
+  filter: drop-shadow(0 1px 2px var(--dark));
+}
+
+#recenter-map:hover,
+#recenter-map:focus-visible {
+  color: white;
+}
+
+#recenter-map:focus-visible {
+  outline: 2px solid white;
+  background: var(--dark);
 }
 
 #message-container {

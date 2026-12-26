@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dungeon Explorer · Balance report</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #172b3b;
+        --muted: #526879;
+        --line: #cfd9dd;
+        --paper: #fffefa;
+        --teal: #08665f;
+        --rust: #993f21;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font: 15px/1.48 system-ui, sans-serif;
+        background: #eff3f4;
+        font-variant-numeric: tabular-nums;
+      }
+      header {
+        background: #102438;
+        color: #f9f1dc;
+        padding: 28px 0;
+      }
+      .wrap {
+        width: min(1190px, 94%);
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font: normal clamp(27px, 4vw, 40px) / 1.14 Georgia, serif;
+      }
+      h2 {
+        font-size: clamp(24px, 3vw, 34px);
+        margin: 7px 0;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      label,
+      small,
+      .fine {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .kicker {
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font: bold 12px system-ui;
+        color: #edc586;
+        margin-bottom: 8px;
+      }
+      header p {
+        max-width: 760px;
+        margin-top: 8px;
+        color: #d4e4ee;
+      }
+      #totals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 30px;
+        margin-top: 18px;
+        color: #d4e4ee;
+      }
+      #totals b {
+        font-size: 21px;
+        color: #edc586;
+        margin-right: 5px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(280px, 32%) 1fr;
+        gap: 20px;
+        padding: 22px 0;
+      }
+      aside,
+      article,
+      .method {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      aside {
+        align-self: start;
+        position: sticky;
+        top: 10px;
+        overflow: hidden;
+      }
+      .controls {
+        padding: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        color: inherit;
+        background: var(--paper);
+        width: 100%;
+        border: 1px solid #a6b6bf;
+        border-radius: 4px;
+        padding: 9px;
+      }
+      input {
+        grid-column: span 2;
+      }
+      select {
+        font-size: 14px;
+        min-width: 0;
+      }
+      button,
+      summary,
+      select {
+        cursor: pointer;
+      }
+      #count {
+        grid-column: span 2;
+      }
+      #list {
+        max-height: calc(100vh - 186px);
+        overflow: auto;
+        border-top: 1px solid var(--line);
+      }
+      #list button {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 8px;
+        justify-content: space-between;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        font-size: 14px;
+        padding: 12px 14px;
+      }
+      #list button:hover,
+      button[aria-pressed="true"] {
+        background: #e2eeef;
+        box-shadow: inset 4px 0 var(--teal);
+      }
+      button strong {
+        white-space: nowrap;
+      }
+      #list small {
+        display: block;
+        margin-top: 3px;
+      }
+      article {
+        min-width: 0;
+        padding: clamp(14px, 2.4vw, 30px);
+      }
+      a {
+        color: var(--teal);
+        font-weight: 600;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin: 22px 0 15px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .metrics div {
+        padding: 14px;
+        background: #f3f5f2;
+      }
+      .metrics div:nth-child(2) {
+        background: #e2eeef;
+      }
+      .metrics strong {
+        font: normal clamp(20px, 3vw, 32px) Georgia, serif;
+        display: block;
+        margin-top: 6px;
+      }
+      .risk {
+        color: var(--rust);
+      }
+      .good {
+        color: var(--teal);
+      }
+      #route {
+        width: auto;
+        margin: 18px 0 12px;
+      }
+      .path {
+        border-left: 3px solid #c08039;
+        background: #faf3e6;
+        padding: 12px 16px;
+      }
+      section {
+        padding: 15px 0;
+        border-top: 1px solid var(--line);
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .row b {
+        white-space: nowrap;
+      }
+      meter {
+        width: 100%;
+        height: 13px;
+        display: block;
+        margin: 6px 0;
+        accent-color: var(--teal);
+      }
+      meter::-webkit-meter-bar {
+        background: #e3e7e5;
+        border: 0;
+      }
+      meter::-webkit-meter-optimum-value {
+        background: var(--teal);
+      }
+      details {
+        font-size: 14px;
+        margin-top: 7px;
+      }
+      summary {
+        font-weight: 600;
+        color: var(--teal);
+      }
+      details p,
+      section p {
+        margin: 6px 0;
+      }
+      .method {
+        padding: 14px 20px;
+        margin-bottom: 24px;
+      }
+      @media (max-width: 770px) {
+        main {
+          display: block;
+          padding: 12px 0;
+        }
+        aside {
+          position: static;
+          margin-bottom: 12px;
+        }
+        #list {
+          max-height: 185px;
+        }
+        .metrics div {
+          padding: 9px;
+        }
+        .metrics small {
+          display: block;
+          min-height: 38px;
+        }
+        header {
+          padding: 18px 0;
+        }
+        #totals {
+          gap: 4px 14px;
+        }
+        .row {
+          flex-wrap: wrap;
+          gap: 3px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="kicker">Dungeon Explorer · Design notes</div>
+        <h1>Surviving the dungeon</h1>
+        <p>
+          How often would a route succeed if combat rolls varied? A seed fixes the actual rolls, so the same choices can
+          reproduce a win even on a difficult map.
+        </p>
+        <div id="totals"></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <aside>
+        <div class="controls">
+          <input
+            type="search"
+            id="search"
+            placeholder="Find a dungeon, boss or seed"
+            aria-label="Find a dungeon, boss or seed"
+          />
+          <select id="size" aria-label="Room count">
+            <option value="all">All sizes</option>
+            <option value="short">Up to 15</option>
+            <option value="medium">16–30 rooms</option>
+            <option value="long">31+ rooms</option>
+          </select>
+          <select id="sort" aria-label="Order dungeons">
+            <option value="hard">Hardest first</option>
+            <option value="easy">Easiest first</option>
+            <option value="gain">Detour benefit</option>
+            <option value="name">Title</option>
+          </select>
+          <small id="count" aria-live="polite"></small>
+        </div>
+        <div id="list"></div>
+      </aside>
+      <article id="detail" aria-live="polite"></article>
+    </main>
+    <footer class="wrap">
+      <details class="method" open>
+        <summary>Reading the estimates</summary>
+        <p>
+          Survival means clearing the boss room alive. Direct uses the fewest fights found. It includes safe detours.
+          Prepared picks the highest survival found, even if it takes more fights. No secrets shows the best route found
+          with secret doors excluded. Counts include passages. Room numbers are internal map IDs.
+        </p>
+        <p>
+          The model searches cleared rooms, collects loot and uses the default attack order. It counts guaranteed item
+          spawns, equipment, passive magic and automatic healing potions. It skips fleeing, mid-fight searches, trades,
+          allies and temporary buffs. A different approach may work better.
+        </p>
+        <p>
+          Swings estimate the time to finish a fight if the player lives long enough. Potions are the average carried by
+          survivors entering that fight. Each bar shows the chance of surviving from the entrance through that room.
+          Percentages are estimates under independent combat rolls.
+        </p>
+        <p id="bounds"></p>
+      </details>
+    </footer>
+    <script id="data" type="application/json">
+      REPORT_DATA
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const { maps, width } = JSON.parse($("data").textContent)
+      const pct = (p) => (p == null ? "—" : p < 0.001 ? "<0.1%" : p > 0.999 ? ">99.9%" : (100 * p).toFixed(1) + "%")
+      const tone = (p) => (p < 0.1 ? "risk" : p > 0.9 ? "good" : "")
+      const score = (m) => m.best?.survival ?? -1
+      const gain = (m) => score(m) - (m.direct?.survival ?? 0)
+      const comparators = {
+        hard: (a, b) => score(a) - score(b),
+        easy: (a, b) => score(b) - score(a),
+        name: (a, b) => a.title.localeCompare(b.title),
+        gain: (a, b) => gain(b) - gain(a),
+      }
+      const size = (m) => (m.rooms <= 15 ? "short" : m.rooms <= 30 ? "medium" : "long")
+      function add(parent, tag, text, cls) {
+        const element = document.createElement(tag)
+        if (text != null) element.textContent = text
+        if (cls) element.className = cls
+        parent.append(element)
+        return element
+      }
+      function count(label, n) {
+        const cell = add($("totals"), "span")
+        add(cell, "b", n)
+        cell.append(label)
+      }
+      function overview(rows) {
+        $("totals").replaceChildren()
+        count(rows.length === 1 ? "map" : "maps", rows.length)
+        count("below 10%", rows.filter((m) => m.best && score(m) < 0.1).length)
+        count("above 90%", rows.filter((m) => score(m) > 0.9).length)
+        count("gain 25+ percentage points from detours", rows.filter((m) => gain(m) >= 0.25).length)
+      }
+      $("bounds").textContent =
+        "The search keeps up to " +
+        width +
+        " unfinished routes per step. " +
+        maps.filter((m) => m.pruned).length +
+        " maps reached the limit. A dash means no route was found under the stated constraints. Other routes may exist."
+      let selected = maps.find((m) => String(m.seed) === location.hash.slice(1))
+      function show(m) {
+        const panel = $("detail")
+        panel.replaceChildren()
+        if (!m) {
+          add(panel, "p", "No matches. Try another title or room count.")
+          return
+        }
+        add(panel, "div", m.rooms + " rooms · Seed " + m.seed, "fine")
+        add(panel, "h2", m.title)
+        const query = new URLSearchParams({ seed: m.seed })
+        if (m.tags) query.set("tags", m.tags)
+        for (const [label, url] of [
+          ["Play dungeon", "https://one-map.netlify.app/"],
+          ["Watabou map", "https://watabou.github.io/one-page-dungeon/"],
+        ]) {
+          const a = add(panel, "a", label)
+          a.href = url + "?" + query
+          a.target = "_blank"
+          a.rel = "noopener noreferrer"
+          panel.append("　")
+        }
+        const metrics = add(panel, "div", null, "metrics")
+        for (const [label, p] of [
+          ["Direct", m.direct?.survival],
+          ["Prepared", m.best?.survival],
+          ["No secrets", m.withoutSecrets],
+        ]) {
+          const cell = add(metrics, "div")
+          add(cell, "small", label)
+          add(cell, "strong", pct(p), tone(p))
+        }
+        if (m.pruned) add(panel, "p", "This search reached the route limit.", "fine")
+        if (!m.best) {
+          add(panel, "p", "No route to the boss found.")
+          return
+        }
+        const select = add(panel, "select")
+        select.id = "route"
+        select.setAttribute("aria-label", "Inspect route")
+        select.add(new Option("Prepared route", "best"))
+        select.add(new Option("Direct route", "direct"))
+        const view = add(panel, "div")
+        function render() {
+          const path = m[select.value]
+          view.replaceChildren()
+          const at = (id) => m.encounters.find((r) => r.room === id)
+          const final = path.fights.at(-1),
+            boss = at(final.room).enemies.find((e) => e.kind === "boss")
+          const damage = Math.max(1, final.attack - boss.armor)
+          const hits = Math.floor(boss.health / damage) + 1
+          const reach = path.fights.at(-2)?.survival ?? 1
+          const intro = add(view, "div", null, "path")
+          add(intro, "b", pct(reach) + " reach the boss room. " + pct(1 - final.risk) + " of those clear it.")
+          add(
+            intro,
+            "p",
+            "Against " +
+              boss.name +
+              ", each successful strike deals " +
+              damage +
+              " damage. You need " +
+              hits +
+              (hits === 1 ? " hit" : " hits") +
+              " to defeat this boss."
+          )
+          const trail = add(view, "details")
+          add(trail, "summary", "First visits and loot · " + path.rooms.length + " rooms")
+          for (const id of path.rooms) {
+            const room = at(id)
+            add(
+              trail,
+              "p",
+              "Room " +
+                id +
+                (room.enemies.length ? " · after combat" : "") +
+                " — " +
+                (room.loot.join(", ") || "no loot")
+            )
+          }
+          for (const f of path.fights) {
+            const room = at(f.room)
+            const counts = new Map()
+            for (const e of room.enemies) counts.set(e.name, (counts.get(e.name) || 0) + 1)
+            const names = Array.from(counts, ([name, n]) =>
+              n === 1 ? name : n + " × " + name.replace(/^an? /, "")
+            ).join(", ")
+            const section = add(view, "section")
+            add(section, "small", "ROOM " + f.room + (room.boss ? " · BOSS" : ""))
+            const row = add(section, "div", null, "row")
+            add(row, "h3", names)
+            add(row, "b", pct(f.survival) + " survive", tone(f.survival))
+            const meter = add(section, "meter")
+            meter.value = f.survival
+            meter.setAttribute("aria-label", "Cumulative survival")
+            add(
+              section,
+              "div",
+              "Your attack " +
+                f.attack +
+                " · Defense " +
+                f.defense +
+                " · " +
+                f.potions.toFixed(1) +
+                " potions on entry",
+              "fine"
+            )
+            add(
+              section,
+              "p",
+              f.swings.toFixed(1) + " expected swings · " + pct(f.risk) + " risk of defeat in this room"
+            )
+            const extra = add(section, "details")
+            add(extra, "summary", "Enemy equipment and rewards")
+            for (const foe of room.enemies) {
+              add(
+                extra,
+                "p",
+                foe.name +
+                  " · Attack " +
+                  foe.attack +
+                  " · Defense " +
+                  foe.defense +
+                  " · " +
+                  (foe.inventory.join(", ") || "empty inventory")
+              )
+            }
+            add(extra, "p", "After searching — " + (room.loot.join(", ") || "no loot"))
+          }
+        }
+        select.onchange = render
+        render()
+      }
+      function filter() {
+        const q = $("search").value.trim().toLowerCase().replace(/\s/g, "")
+        const rows = maps
+          .filter(
+            (m) =>
+              ($("size").value === "all" || $("size").value === size(m)) &&
+              [m.seed, m.title, m.boss].join(" ").toLowerCase().replace(/\s/g, "").includes(q)
+          )
+          .sort(comparators[$("sort").value])
+        overview(rows)
+        $("count").textContent = rows.length + (rows.length === 1 ? " result" : " results") + " · Prepared survival"
+        if (!rows.includes(selected)) selected = rows[0]
+        const list = $("list")
+        list.replaceChildren()
+        for (const m of rows) {
+          const btn = add(list, "button")
+          btn.setAttribute("aria-pressed", String(m === selected))
+          const label = add(btn, "span", m.title)
+          add(label, "small", m.rooms + " rooms")
+          add(btn, "strong", pct(m.best?.survival), tone(score(m)))
+          btn.onclick = () => {
+            list.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false")
+            btn.setAttribute("aria-pressed", "true")
+            selected = m
+            show(m)
+            if (matchMedia("(max-width:770px)").matches) $("detail").scrollIntoView()
+          }
+        }
+        list.scrollTop = 0
+        show(selected)
+      }
+      $("search").oninput = $("size").onchange = $("sort").onchange = filter
+      filter()
+    </script>
+  </body>
+</html>

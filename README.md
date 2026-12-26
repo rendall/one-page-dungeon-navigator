@@ -34,6 +34,23 @@ Webpack and Netlify both serve `GET /api/dungeon`. A cache miss requires network
 
 Run `npm test -- --runInBand` for offline tests and `npm run build` for the production bundle. Serving the static `dist` directory alone only supports bundled maps.
 
+### Evaluate difficulty offline
+
+Run `npm run evaluate` to write a searchable report to `reports/balance.html` and the underlying results to `reports/balance.json`. This optional development step runs locally. The production build and browser do not load the evaluator or its reports.
+
+To inspect one export or compare several, pass local JSON files. An optional `--width` before the filenames changes the number of unfinished routes kept per search step. It defaults to 256.
+
+```sh
+npm run evaluate -- static/dungeons/duskstar_house.json
+npm run evaluate -- --width 512
+```
+
+The evaluator uses the game's seeded encounter placement. It estimates survival through the boss room over independent rolls. A fixed seed and sequence of choices can reproduce a different outcome from the average. The model calculates hit probabilities and tracks remaining health and potions across enemy volleys. It never plays turns or changes game data.
+
+**Direct** minimizes the number of fights found. **Prepared** maximizes modeled survival among the routes examined. **No secrets** repeats the search without secret doors. All three collect accessible unguarded loot and search after each fight. A wider search may find better routes on maps marked as reaching the limit.
+
+The model follows the default attack order and counts guaranteed item spawns, passive equipment bonuses and automatic healing. It omits mid-fight searches, fleeing, voluntary trades, allies and temporary effects. Recheck `scripts/balance/combat.ts` against `lib/gameLoop.ts` when combat rules change.
+
 ## How bosses are chosen
 
 A boss named in the title always takes precedence. *Monastery of the Immortal Magus* keeps the Immortal Magus, and *Monastery of Karax* keeps Karax. If the title names only the place, the seed chooses a boss suited to that kind of dungeon. A word from the title can supply the adjective when it belongs to Watabou’s boss vocabulary. For example, *Shadowmist Monastery* gets the Shadow Priest.

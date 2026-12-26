@@ -10,7 +10,7 @@ const { formatDungeonText } = require("../lib/dungeonText.ts")
 const catalog = require("../scripts/bundled-dungeons.cjs")()
 const home = "http://localhost/"
 const tagged = catalog.find((entry) => entry.tags)
-const plain = catalog.find((entry) => !entry.tags)
+const other = catalog.find((entry) => entry.seed !== tagged.seed)
 const netlify = new RedirectsHandler({ projectDir: process.cwd(), publicDir: "dist", configPath: "netlify.toml" })
 
 async function pagePath(url) {
@@ -74,7 +74,7 @@ test("other seeds and variants keep the generic preview and API route", async ()
     "?seed=15",
     "?seed=15&tags=large",
     `?seed=${tagged.seed}&tags=wet`,
-    `?seed=${plain.seed}&tags=wet`,
+    `?seed=${other.seed}&tags=wet`,
   ]) {
     assert.equal(await pagePath(home + query), "/index.html")
   }
@@ -137,7 +137,7 @@ test("dungeon links and browser history", async (t) => {
     await page.reload()
     await checkDungeon(page, first)
     await page.keyboard.press("q")
-    const second = first === tagged ? plain : tagged
+    const second = first?.seed === tagged.seed ? other : tagged
     await page.selectOption("#dungeon-select", second.file)
     await page.click("#start-button")
     await checkDungeon(page, second)
@@ -176,15 +176,15 @@ test("dungeon links and browser history", async (t) => {
     assert.deepEqual(requests, [])
   })
 
-  await t.test("the corrected menu and preview still load the original Scarlet Bat files", async (t) => {
-    const scarlet = catalog.find((item) => item.seed === 860433508)
-    const { page, requests } = await visit(t, "?seed=" + scarlet.seed)
-    const title = "Underground Abbey of the Scarlet Bat"
-    await checkDungeon(page, { ...scarlet, title })
+  await t.test("the corrected menu and preview still load the original Dread Beast files", async (t) => {
+    const dread = catalog.find((item) => item.seed === 1839829297)
+    const { page, requests } = await visit(t, "?seed=" + dread.seed)
+    const title = "Underground Dungeon of the Dread Beast"
+    await checkDungeon(page, { ...dread, title })
     assert.equal(await page.title(), title + " · One Page Dungeon Explorer")
     assert.equal(await page.locator('meta[property="og:title"]').getAttribute("content"), title)
     assert.equal(
-      (await page.locator('option[value="undeground_abbey_of_the_scarlet_bat"]').textContent()).trim(),
+      (await page.locator('option[value="undeground_dungeon_of_the_dread_beast"]').textContent()).trim(),
       title
     )
     assert.deepEqual(requests, [])
@@ -267,13 +267,13 @@ test("dungeon links and browser history", async (t) => {
     await page.keyboard.press("q")
     await checkMapLink(page, variant)
     await page.click("#game-summary-close-button")
-    await page.selectOption("#dungeon-select", plain.file)
+    await page.selectOption("#dungeon-select", other.file)
     await page.click("#start-button")
-    await checkDungeon(page, plain)
+    await checkDungeon(page, other)
     await page.goBack()
     await page.locator("#expedition").waitFor()
     await page.goForward()
-    await checkDungeon(page, plain)
+    await checkDungeon(page, other)
     assert.equal(await page.locator("#expedition").isVisible(), false)
     assert.deepEqual(requests, Array(2).fill({ seed: String(tagged.seed), tags: "small,wet" }))
   })

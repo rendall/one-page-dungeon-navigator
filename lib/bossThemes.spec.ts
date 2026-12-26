@@ -6,7 +6,7 @@ import { game } from "./gameLoop"
 import { analyzeDungeon, parseDungeon } from "./parseDungeon"
 import { getRandomBossName, getRandomNumber, RandomNumberGenerator } from "./utilties"
 
-const monastery: JsonDungeon = JSON.parse(readFileSync("static/dungeons/shadowmist_monastery.json", "utf8"))
+const monastery: JsonDungeon = JSON.parse(readFileSync("tests/dungeons/shadowmist_monastery.json", "utf8"))
 
 function encounter(title: string, story = monastery.story) {
   const analysis = analyzeDungeon(parseDungeon({ ...monastery, title, story }))
@@ -66,7 +66,7 @@ test("the Shadowmist quest, boss, followers and trophy agree", () => {
 })
 
 test("followers inherit the entire adjective from a generated boss", () => {
-  const temple = JSON.parse(readFileSync("static/dungeons/forbidden_temple_of_the_dreams.json", "utf8"))
+  const temple = JSON.parse(readFileSync("tests/dungeons/forbidden_temple_of_the_dreams.json", "utf8"))
   const { agents } = createMenaceManifest(analyzeDungeon(parseDungeon(temple)))
   const enemies = agents.filter(isEnemy)
   expect(enemies.find((e) => e.class === "boss").name).toBe("the One-eyed God")

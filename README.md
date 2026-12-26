@@ -12,7 +12,7 @@ The Dungeon Explorer project converts One Page Dungeon static, graphic maps into
 
 Copy the address bar to share the current dungeon, including the random one you get on arrival. Starting a different dungeon adds it to browser history. Back, Forward and shared links start a fresh run at the entrance. **Try Again** keeps the same history entry.
 
-Open [Blackmist Prison](https://one-map.netlify.app/?seed=1602138880) to play a bundled map. A bare seed looks in the bundled list first and picks up that map’s generator tags. The game calls the backend for other seeds or explicitly different tags, such as [a small, wet dungeon](https://one-map.netlify.app/?seed=651767673&tags=small,wet). Seeds range from 1 to 2147483646. Press Escape or choose **Return to menu** to stop waiting for generation.
+Open [Duskstar House](https://one-map.netlify.app/?seed=1632393232) to play a bundled map. A bare seed looks in the bundled list first and picks up that map’s generator tags. The game calls the backend for other seeds or explicitly different tags, such as [a small, wet dungeon](https://one-map.netlify.app/?seed=651767673&tags=small,wet). Seeds range from 1 to 2147483646. Press Escape or choose **Return to menu** to stop waiting for generation.
 
 After victory, defeat or escape, **View full map on Watabou** opens One Page Dungeon in a new tab with the same seed and tags. Watabou regenerates the map, so future generator updates may change it.
 
@@ -20,7 +20,9 @@ Shared links for bundled dungeons include the dungeon title, the opening of its 
 
 ### Bundled maps
 
-The 99 bundled dungeons were exported from One Page Dungeon 1.2.7. Each JSON file in `static/dungeons` stores its numeric `seed` and optional comma-separated `tags`. Keep the matching SVG and Markdown notes beside it with the same filename stem. The build reads the JSON metadata to generate the selection menu, checks for duplicate seeds and requires a matching SVG. Only the selected dungeon’s JSON and SVG are fetched during play.
+The collection includes 76 dungeons, two for each of the 38 dungeon types in One Page Dungeon 1.2.7. Each was exported with its own seed and tags. When sharing a dungeon, keep the tags in the URL so the generator can reproduce it even if the bundled selection changes.
+
+Each JSON file in `static/dungeons` stores its numeric `seed` and optional comma-separated `tags`. Keep the matching SVG and Markdown notes beside it with the same filename stem. The build reads the JSON metadata to generate the selection menu, checks for duplicate seeds and requires a matching SVG. Only the selected dungeon’s JSON and SVG are fetched during play.
 
 After webpack finishes, `npm run build` generates a playable HTML page and a 1200 × 630 PNG for each bundled seed in `dist/previews`. Netlify uses `dist/_redirects` to serve the right page at the original seeded URL. Link previews work without JavaScript or a call to Watabou. The build uses Netlify’s `DEPLOY_PRIME_URL` or `URL` for absolute links, with `https://one-map.netlify.app` as the local default.
 

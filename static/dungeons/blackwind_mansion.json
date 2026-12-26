@@ -1,0 +1,50 @@
+{
+  "version": "1.2.7",
+  "seed": 1824983604,
+  "tags": "dwelling",
+  "title": "Blackwind Mansion",
+  "story": "The mansion is situated deep in the high mountains, far from civilization. These days it is overrun with spiders. Word is that untold treasures of gold and jewels and magical artifacts are stored here.",
+  "rects": [
+    { "x": -2, "y": -2, "w": 5, "h": 2 },
+    { "x": -7, "y": -3, "w": 4, "h": 5 },
+    { "x": 4, "y": -3, "w": 4, "h": 5 },
+    { "x": -5, "y": 3, "w": 3, "h": 2 },
+    { "x": -5, "y": -6, "w": 3, "h": 2 },
+    { "x": -1, "y": 3, "w": 7, "h": 1 },
+    { "x": -5, "y": 6, "w": 3, "h": 4, "ending": true },
+    { "x": -1, "y": -5, "w": 7, "h": 1 },
+    { "x": -5, "y": -11, "w": 3, "h": 4 },
+    { "x": 0, "y": 0, "w": 1, "h": 1 },
+    { "x": -3, "y": -1, "w": 1, "h": 1 },
+    { "x": 3, "y": -1, "w": 1, "h": 1 },
+    { "x": -4, "y": 2, "w": 1, "h": 1 },
+    { "x": -4, "y": -4, "w": 1, "h": 1 },
+    { "x": -2, "y": 3, "w": 1, "h": 1 },
+    { "x": -4, "y": 5, "w": 1, "h": 1 },
+    { "x": -2, "y": -5, "w": 1, "h": 1 },
+    { "x": -4, "y": -7, "w": 1, "h": 1 },
+    { "x": 5, "y": 2, "w": 1, "h": 1 },
+    { "x": 5, "y": -4, "w": 1, "h": 1 }
+  ],
+  "doors": [
+    { "x": 0, "y": 0, "dir": { "x": 0, "y": -1 }, "type": 3 },
+    { "x": -3, "y": -1, "dir": { "x": -1, "y": 0 }, "type": 2 },
+    { "x": 3, "y": -1, "dir": { "x": 1, "y": 0 }, "type": 2 },
+    { "x": -4, "y": 2, "dir": { "x": 0, "y": 1 }, "type": 5 },
+    { "x": -4, "y": -4, "dir": { "x": 0, "y": -1 }, "type": 1 },
+    { "x": -2, "y": 3, "dir": { "x": 1, "y": 0 }, "type": 1 },
+    { "x": -4, "y": 5, "dir": { "x": 0, "y": 1 }, "type": 9 },
+    { "x": -2, "y": -5, "dir": { "x": 1, "y": 0 }, "type": 1 },
+    { "x": -4, "y": -7, "dir": { "x": 0, "y": -1 }, "type": 1 },
+    { "x": 5, "y": 2, "dir": { "x": 0, "y": 1 }, "type": 4 },
+    { "x": 5, "y": -4, "dir": { "x": 0, "y": -1 }, "type": 1 }
+  ],
+  "notes": [
+    { "text": "A large gate with a keyhole on the southern wall.", "ref": "1", "pos": { "x": -5, "y": -0.5 } },
+    { "text": "A dying dwarf, a fish-shaped key among his belongings.", "ref": "4", "pos": { "x": 6, "y": -0.5 } },
+    { "text": "A smuggler. Desperately needs help.", "ref": "2", "pos": { "x": -3.5, "y": -5 } },
+    { "text": "A lamp of fear in the middle of a pentagram on the ground.", "ref": "3", "pos": { "x": -3.5, "y": -9 } }
+  ],
+  "columns": [],
+  "water": []
+}

@@ -36,9 +36,9 @@ Run `npm test -- --runInBand` for offline tests and `npm run build` for the prod
 
 ### Evaluate difficulty offline
 
-Run `npm run evaluate` to write a searchable report to `reports/balance.html` and the underlying results to `reports/balance.json`. This optional development step runs locally. The production build and browser do not load the evaluator or its reports.
+[Read the balance report for the bundled dungeons](reports/balance.md). Run `npm run evaluate` to refresh it and write a searchable report to `reports/balance.html` and the underlying results to `reports/balance.json`. This optional development step runs locally. The production build and browser do not load the evaluator or its reports.
 
-To inspect one export or compare several, pass local JSON files. An optional `--width` before the filenames changes the number of unfinished routes kept per search step. It defaults to 256.
+To inspect one export or compare several, pass local JSON files. An optional `--width` before the filenames changes the number of unfinished routes kept per search step. It defaults to 256. Selecting files or changing the width leaves the checked-in Markdown report untouched.
 
 ```sh
 npm run evaluate -- static/dungeons/duskstar_house.json

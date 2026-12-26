@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { markdownReport } from "./balance/markdown"
 import { defaultWidth, evaluate } from "./balance/routes"
 
 const args = process.argv.slice(2)
@@ -34,6 +35,11 @@ writeFileSync(
   "reports/balance.html",
   template.replace("REPORT_DATA", () => report.replace(/</g, "\\u003c"))
 )
+// Only the full default run should update the checked-in collection.
+if (!args.length && width === defaultWidth) {
+  writeFileSync("reports/balance.md", markdownReport(maps, width))
+  console.info("Updated reports/balance.md")
+}
 const solved = maps.filter((map) => map.best)
 console.info(
   `\n${solved.length}/${maps.length} maps have a route. ${

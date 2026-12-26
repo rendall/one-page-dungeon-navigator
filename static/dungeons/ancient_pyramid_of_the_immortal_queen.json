@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 696970859,
+  "balance": { "health": 3 },
   "tags": "tomb,square,ordered",
   "title": "Ancient Pyramid of the Immortal Queen",
   "story": "After being destroyed by a horrible arcane disaster a millenium ago the pyramid of the Immortal Queen remained deserted. These days it is badly infested by scorpions. It is rumored that Meheri, a legendary rod, is hidden here.",

@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1069859804,
+  "balance": { "health": 1, "reward": { "room": 30, "slots": [2, 4] } },
   "tags": "crumbling,winding,colonnades",
   "title": "Subterranean Maze of the Mad Master",
   "story": "The maze of the Mad Master is situated deep in the dark woods, in uncharted lands. Lately an undead albino worm has made its home here. It is rumored that Don-Akta, a legendary censer, is hidden here.",

@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 322829583,
+  "balance": { "health": 1 },
   "tags": "multi-level",
   "title": "Fort of the Scarlet General",
   "story": "After being destroyed in a horrible battle a millenium ago the fort of the Scarlet General remained abandoned. Now it is controlled by a gang of goblins. It is said that a legendary amulet Panax is hidden here.",

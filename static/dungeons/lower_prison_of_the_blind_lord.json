@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 399525457,
+  "balance": { "health": 2, "reward": { "room": 4, "slots": [5] } },
   "tags": "square,compact,dangerous",
   "title": "Lower Prison of the Blind Lord",
   "story": "The prison of the Blind Lord is situated on a forgotten shore. Now it is controlled by a party of bandits. Word is that a legendary bow Shannos is hidden here.",

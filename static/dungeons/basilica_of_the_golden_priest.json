@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1448293360,
+  "balance": { "health": 1, "reward": { "room": 0, "slots": [4] } },
   "tags": "square,ordered,compact",
   "title": "Basilica of the Golden Priest",
   "story": "The basilica of the Golden Priest is situated deep in the high mountains, far from civilization. Recently a huge fire-breathing lizard has made its home here. Rumors say that Tyron, a legendary tablet, is hidden here.",

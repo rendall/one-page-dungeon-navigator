@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 473421523,
+  "balance": { "health": 5 },
   "tags": "crumbling,deep,multi-level",
   "title": "Ruined Citadel of the Fallen General",
   "story": "After being destroyed in a devastating battle a long time ago the citadel of the Fallen General remained abandoned. Recently an undead chimera has made its lair here.",

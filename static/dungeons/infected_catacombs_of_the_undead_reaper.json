@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 73774690,
+  "balance": { "health": 3, "reward": { "room": 5, "slots": [1] } },
   "tags": "wet,tomb,dangerous",
   "title": "Infected Catacombs of the Undead Reaper",
   "story": "For centuries the catacombs of the Undead Reaper remained deserted. Lately an undead man-eating bat has made its home here. It is said that the catacombs are rich with magical artifacts and gold.",

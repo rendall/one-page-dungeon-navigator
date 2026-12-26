@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 512864085,
+  "balance": { "health": 3, "reward": { "room": 5, "slots": [3] } },
   "tags": "spacious,chaotic,dwelling",
   "title": "Hall of the Great Titan",
   "story": "The hall of the Great Titan is situated deep in the snowy plains, away from busy roads. Recently a pack of basilisks have made its lair here.",

@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 289305350,
+  "balance": { "health": 1, "reward": { "room": 2, "slots": [0] } },
   "tags": "square,compact,dwelling",
   "title": "Bloodscar House",
   "story": "The house is situated deep in the wasteland, away from busy roads. Lately a pack of blood-sucking crows have made its home here. It is said that Shedrakaz, a legendary tarot deck, is still hidden here.",

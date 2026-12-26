@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1535848116,
+  "balance": { "health": 1, "reward": { "room": 12, "slots": [0] } },
   "tags": "multi-level",
   "title": "Blackrock Hold",
   "story": "The hold is situated high in the Hellwind mountain peaks. Currently it is overrun with snakes.",

@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1008358264,
+  "balance": { "health": 2, "reward": { "room": 31, "slots": [1] } },
   "tags": "winding,large",
   "title": "Labyrinth of the Shadows",
   "story": "The labyrinth is situated on a forgotten coast. Lately a pack of invisible scorpions have made its lair here. It is rumored that a legendary doll Kos-Kann is hidden here.",

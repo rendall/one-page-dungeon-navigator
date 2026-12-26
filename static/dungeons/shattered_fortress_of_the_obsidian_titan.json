@@ -1,6 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 800881816,
+  "balance": { "health": 1, "reward": { "room": 25, "slots": [0] } },
   "tags": "crumbling,deep,multi-level",
   "title": "Shattered Fortress of the Obsidian Titan",
   "story": "After being destroyed by a great flood decades ago the fortress of the Obsidian Titan remained abandoned. Now it is controlled by a band of gnolls.",

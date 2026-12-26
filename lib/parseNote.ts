@@ -137,7 +137,7 @@ export const parseNote = (note: JsonNote & { id: number }): Note | [Note, Note] 
       const { visible, taken, discovery } = visibleLoot(items)
       const corpseStates = {
         pristine: `Here is ${deCapitalize(note.text.replace(match.groups.item, visible))}`,
-        empty: `Here is ${deCapitalize(match.groups.corpse)}`,
+        empty: `Here is ${aAn(deCapitalize(match.groups.corpse))}`,
         message: `You take ${taken}${discovery}`,
         items,
       }
@@ -183,7 +183,7 @@ export const parseNote = (note: JsonNote & { id: number }): Note | [Note, Note] 
       // Remove the locked description and turn it into a coffer. There is no current mechanism for opening locked safes.
       const lockedContainerStates = {
         message: `You open the coffer and find ${deCapitalize(match.groups.item)}`,
-        pristine: `There is closed coffer here`,
+        pristine: `There is a closed coffer here`,
         empty: `An empty, open coffer is here`,
         items,
       }

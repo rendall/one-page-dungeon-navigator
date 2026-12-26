@@ -5,6 +5,7 @@ import { extname, join as pathjoin } from "path"
 import { createInterface, Interface } from "readline"
 import { parseDungeon } from "../lib/parseDungeon"
 import { game, GameOutput } from "../lib/gameLoop"
+import { formatDungeonText } from "../lib/dungeonText"
 
 const jsonDirectory = "./static/dungeons"
 
@@ -85,11 +86,12 @@ const gameLoop = async (dungeon: Dungeon): Promise<void> => {
     turn: 0,
   }
 
+  const print = (text: string) => console.info(formatDungeonText(text))
   const welcome: GameOutput = inputToGame("init")
-  console.info(welcome.message)
-  console.info(welcome.description)
-  welcome.imperatives?.forEach(([label, command]) => console.info(`${label} (${command})`))
-  welcome.exits.forEach((exit) => console.info(exit.description))
+  print(welcome.message)
+  print(welcome.description)
+  welcome.imperatives?.forEach(([label, command]) => print(`${label} (${command})`))
+  welcome.exits.forEach((exit) => print(exit.description))
 
   while (!out.end) {
     const input = (await prompt("> ")) as string
@@ -103,13 +105,13 @@ const gameLoop = async (dungeon: Dungeon): Promise<void> => {
     }
 
     out = inputToGame(input)
-    console.info(out.message)
+    print(out.message)
     if (out.healthMessage) console.info(out.healthMessage)
     if (!out.end) {
-      console.info(out.description)
+      print(out.description)
       if (out.finish) console.info("End your expedition (quit)")
-      out.imperatives?.forEach(([label, command]) => console.info(`${label} (${command})`))
-      out.exits.forEach((exit) => console.info(exit.description))
+      out.imperatives?.forEach(([label, command]) => print(`${label} (${command})`))
+      out.exits.forEach((exit) => print(exit.description))
     }
   }
 

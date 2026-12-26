@@ -4,6 +4,7 @@ const { join } = require("node:path")
 const { DomUtils, parseDocument } = require("htmlparser2")
 const sharp = require("sharp")
 const bundledDungeons = require("./bundled-dungeons.cjs")
+const { formatDungeonText } = require("../lib/dungeonText.ts")
 
 const dist = join(__dirname, "../dist")
 const previews = join(dist, "previews")
@@ -90,7 +91,7 @@ async function buildPreviews() {
     const { story, rects } = JSON.parse(readFileSync(base + ".json", "utf8"))
     await entranceMap(readFileSync(base + ".svg", "utf8"), rects, avatar).toFile(join(previews, seed + ".png"))
 
-    const description = story
+    const description = formatDungeonText(story)
       .trim()
       .split(/(?<=[.!?])\s+/, 2)
       .join(" ")

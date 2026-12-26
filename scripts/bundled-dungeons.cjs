@@ -1,5 +1,6 @@
 const { existsSync, readFileSync, readdirSync } = require("node:fs")
 const { join } = require("node:path")
+const { formatDungeonText } = require("../lib/dungeonText.ts")
 
 // Only the menu metadata goes into the page. A player downloads one map at a time.
 module.exports = function bundledDungeons() {
@@ -15,7 +16,7 @@ module.exports = function bundledDungeons() {
       }
       if (!title || !existsSync(join(directory, file + ".svg"))) throw new Error(`Incomplete dungeon: ${file}`)
       seeds.add(seed)
-      return { file, title, seed, tags }
+      return { file, title: formatDungeonText(title), seed, tags }
     })
     .sort((a, b) => a.title.localeCompare(b.title, "en"))
 }

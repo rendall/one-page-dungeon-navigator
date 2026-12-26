@@ -40,14 +40,12 @@ import {
   groupAgents,
   hereIs,
   inventoryMessage,
-  isArmor,
-  isMagic,
-  isWeapon,
   period,
   replace,
   toList,
   toThe,
 } from "./utilties"
+import { calculateAttackBonus, calculateDefenseBonus, calculateMagicBonus } from "./balance"
 import { activate, meet } from "./interactions"
 import { visibleExits } from "./roomClues"
 import { MenaceManifest, createMenaceManifest } from "./agentKeeper"
@@ -302,7 +300,7 @@ const handleSearch =
       .filter((agent: Enemy) => !agent.statuses.includes("searched"))
       .find((agent) => agent)
     if (unsearchedDeadEnemy) {
-      const items = unsearchedDeadEnemy.inventory
+      const items = unsearchedDeadEnemy.inventory.concat(unsearchedDeadEnemy.drops ?? [])
       const message = items.length
         ? `You loot the corpse of ${toThe(unsearchedDeadEnemy.name)} and find ${toList(items)}!`
         : `You search the corpse of ${toThe(unsearchedDeadEnemy.name)} and find nothing.`
@@ -600,16 +598,6 @@ type AttackResult = {
   loss: number
   result: string
 }
-
-const calculateMagicBonus = (mortal: Mortal): number =>
-  mortal.inventory?.reduce<number>((bonus: number, item: string) => (isMagic(item) ? bonus + 1 : bonus), 0)
-const calculateAttackBonus = (mortal: Mortal) =>
-  mortal.inventory?.reduce(
-    (bonus, item) => (isWeapon(item) ? bonus + (item.includes("sharpened ") ? 2 : 1) : bonus),
-    calculateMagicBonus(mortal)
-  ) ?? 0
-const calculateDefenseBonus = (mortal: Mortal) =>
-  mortal.inventory?.reduce((bonus, item) => (isArmor(item) ? bonus + 1 : bonus), calculateMagicBonus(mortal)) ?? 0
 
 export const attackBy = (attacker: Mortal, defender: Mortal): AttackResult => {
   const attackBonus = calculateAttackBonus(attacker)
@@ -912,7 +900,7 @@ export const game = (dungeon: Dungeon, options?: GameOptions): GameInterface => 
   let gameState: GameState = options?.initGameState ?? {
     ...initState,
     ...initMessage,
-    ...(options?.noCombat ? minManifest : createMenaceManifest(dungeonAnalysis)),
+    ...(options?.noCombat ? minManifest : createMenaceManifest(dungeonAnalysis, dungeon.balance)),
   }
 
   const gameInterface = (action: Action | string) => {

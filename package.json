@@ -4,6 +4,7 @@
   "description": "Interpets dungeon json files",
   "main": "index.js",
   "scripts": {
+    "balance": "ts-node --preferTsExts scripts/balance-bundled.ts",
     "build": "webpack --mode=production --node-env=production && node scripts/build-previews.cjs",
     "build:dev": "webpack --mode=development",
     "build:node": "tsc -p ./scripts/tsconfig.build.json",

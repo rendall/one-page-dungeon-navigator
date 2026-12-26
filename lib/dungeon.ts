@@ -1,3 +1,4 @@
+import type { Balance } from "./balance"
 import type { Encounter } from "./encounters"
 import { hasProperty } from "./utilties"
 
@@ -86,6 +87,7 @@ export type Water = {
 /** Dungeon is a navigable object derived from One-Page Dungeon's
  * JSON object */
 export type JsonDungeon = {
+  balance?: Balance
   seed?: number
   tags?: string
   version: string
@@ -223,12 +225,14 @@ export type Mortal = {
 }
 
 export type Player = Mortal & {
+  balanced?: boolean
   maxHealth: number
   assistance?: string
   nextAttack?: { reason: string; bonus: number }
 }
 
 export type Agent = Mortal & {
+  drops?: string[]
   id: number
   name: string
   room: number

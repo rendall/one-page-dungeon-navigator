@@ -1,4 +1,5 @@
 import { CuriousNote, Dungeon, EncounterNote, Enemy, InteractiveNote, isEnemy, Player, Agent } from "./dungeon"
+import { calculateAttackBonus, maxAttackBonus } from "./balance"
 import { price } from "./encounters"
 import type { GameState } from "./gameLoop"
 import { discoveryClue, passable, treasureHint, warning, wayOut } from "./roomClues"
@@ -71,10 +72,14 @@ function smith(player: Player): Outcome {
   if (blade >= 0) {
     const weapon = inventory[blade]
     inventory[blade] = weapon.replace(/^(?:an? )?(?:rusty )?/, "a sharpened ")
+    const effect =
+      player.balanced && calculateAttackBonus(player) === maxAttackBonus
+        ? "Your equipment already grants its full attack bonus."
+        : "It grants one extra point of attack."
     return {
       player: { ...player, inventory },
       after,
-      message: `The smith hones ${toThe(weapon)} to a keen edge. It grants one extra point of attack.`,
+      message: `The smith hones ${toThe(weapon)} to a keen edge. ${effect}`,
     }
   }
   if (!inventory.some(isWeapon)) {

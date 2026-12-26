@@ -3,6 +3,7 @@
  * the player to have a decent fighting chance */
 
 import { Enemy, Room, Agent, Mortal, EnemyStatus, Player, DoorType } from "./dungeon"
+import { Balance, equipBoss } from "./balance"
 import { DungeonAnalysis } from "./parseDungeon"
 import {
   aAn,
@@ -369,7 +370,7 @@ const placeEnemies = (dungeonAnalysis: DungeonAnalysis, adversaryAnalysis: Adver
   }
 }
 
-export const createMenaceManifest = (dungeonAnalysis: DungeonAnalysis): MenaceManifest => {
+export const createMenaceManifest = (dungeonAnalysis: DungeonAnalysis, balance?: Balance): MenaceManifest => {
   const adversaryAnalysis = getAdversaryAnalysis(dungeonAnalysis)
   const agents = expandTally(adversaryAnalysis)
     .reduce(
@@ -394,7 +395,11 @@ export const createMenaceManifest = (dungeonAnalysis: DungeonAnalysis): MenaceMa
     statuses: [],
     inventory,
   }
-  const player = { ...playerStats, maxHealth: playerStats.health }
+  const player: Player = { ...playerStats, maxHealth: playerStats.health }
+  if (balance) {
+    equipBoss(agents, balance)
+    player.balanced = true
+  }
 
   return { player, agents }
 }

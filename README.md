@@ -80,6 +80,14 @@ Enemies with the same name share an attack button. **Attack a cultist (6 here)**
 
 The action panel shows your health after you take damage or heal. When you automatically quaff a potion of healing, it also tells you how many healing potions you have left.
 
+### Boss difficulty and loot
+
+Search defeated enemies. Up to three pieces of the boss’s equipment can turn up on an earlier body. These items help you after you find them and give the guard no combat bonus. A named trophy or quest artifact stays in its original location. Equipment can bring your attack to 5 and defense to 6. Allies and temporary effects can still modify your next strike.
+
+The dungeon fixes the boss’s starting health and loot before play. The planner considers a prepared route, the chance to hit, damage, healing potions and other enemies in the final room. It favors about 12 swings or fewer against the boss and 16 or fewer in the room, with a higher priority on keeping modeled survival between 15% and 70%. Actual play can differ, especially on other routes.
+
+Run `npm run balance` after changing the bundled maps, encounter generation or combat rules. It updates the small `balance` entry in each JSON file. Review and commit these entries with the changes. The normal build skips this calculation. The offline planner keeps up to 256 unfinished routes per step. On a new seed, the Netlify function runs the same scoring rules with a smaller search (32 routes, or 8 above 50 rooms) and caches the result with the export. If the search finds no route, the export retains the original encounter rules. The browser only applies the saved plan.
+
 ## Ending an expedition
 
 After you defeat the boss, **End your expedition** appears whenever the room is safe. You can take the victory immediately or keep exploring. Search the fallen boss for loot before you leave.

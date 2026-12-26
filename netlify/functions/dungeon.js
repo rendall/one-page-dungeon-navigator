@@ -1,4 +1,5 @@
 const { readFile, stat } = require("node:fs/promises")
+const { planLiveBalance } = require("../../scripts/balance/tune")
 const { chromium } = require("playwright-core")
 
 const generator = "https://watabou.github.io/one-page-dungeon/"
@@ -120,4 +121,9 @@ function createHandler(exportDungeon) {
 }
 
 exports.createHandler = createHandler
-exports.handler = createHandler(generate)
+exports.handler = createHandler(async (seed, tags) => {
+  const pair = await generate(seed, tags)
+  // Chromium is closed by now. Cache the plan with this exact export.
+  pair.dungeon.balance = planLiveBalance(pair.dungeon)
+  return pair
+})

@@ -19,6 +19,8 @@ const config = {
   devServer: {
     open: true,
     setupMiddlewares(middlewares, server) {
+      // Netlify uses esbuild for the function's TypeScript imports.
+      require("ts-node").register({ transpileOnly: true, preferTsExts: true })
       const { handler } = require("./netlify/functions/dungeon")
       server.app.all("/api/dungeon", async (req, res, next) => {
         try {

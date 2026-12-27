@@ -76,7 +76,9 @@ Click or tap a room action, use Tab and Enter to choose one, or press `u` for th
 
 On touch-first devices, the opening screen shows a short map tip. On desktop, it also explains the keyboard shortcuts. Press `?` on a connected keyboard to see the full guide at any time.
 
-When you enter a room, its description appears at the top of the action panel. New results fill the space above the controls. If a turn is too long to fit, scroll down for the remaining controls or up to review past turns.
+When you enter a room, its description appears at the top of the action panel. The first line describes the space, including its dimensions, columns and water. Objects and people you can interact with appear next. Living opponents get the last line. Empty groups take up no space.
+
+New results fill the space above the controls. If a turn is too long to fit, scroll down for the remaining controls or up to review past turns.
 
 On the latest turn, look for your action in italics and the result in bold. For example, *You attack the blood-sucking sphinx* and **hit**! **The blood-sucking sphinx is dead.** Earlier turns return to plain text.
 

@@ -4,7 +4,7 @@ const test = require("node:test")
 const { chromium } = require("playwright-core")
 
 // Keep combat fixtures stable when the public dungeon list is refreshed.
-async function enter(t, browser, file, exit, width = 412, height = 750) {
+async function enter(t, browser, file, exit, width = 412, height = 750, extraNotes = []) {
   const page = await browser.newPage({
     viewport: { width, height },
     hasTouch: true,
@@ -14,6 +14,7 @@ async function enter(t, browser, file, exit, width = 412, height = 750) {
   t.after(() => page.close())
   page.setDefaultTimeout(5000)
   const dungeon = JSON.parse(readFileSync(`tests/dungeons/${file}.json`, "utf8"))
+  dungeon.notes.push(...extraNotes)
   const svg = readFileSync(`tests/dungeons/${file}.svg`, "utf8")
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url())
@@ -74,6 +75,25 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
       }
     })
   }
+
+  await t.test("room details, features and enemies appear on separate lines above combat", async (t) => {
+    const page = await enter(t, browser, "hidden_abbey_of_the_black_prince", "2", 320, 568, [
+      { text: "A fresco depicting a scene of battle.", ref: "60", pos: { x: -7, y: 0 } },
+    ])
+    const room = page.locator(".room-log:last-child")
+    const lines = room.locator(".description > p")
+    assert.deepEqual(await lines.allInnerTexts(), [
+      "You are in a 5m x 3m room.",
+      "A fresco adorns the wall.",
+      "Six cultists are here.",
+    ])
+    const boxes = await lines.evaluateAll((lines) => lines.map((line) => line.getBoundingClientRect()))
+    assert.ok(boxes[0].bottom < boxes[1].top && boxes[1].bottom < boxes[2].top)
+    assert.ok(boxes[2].bottom < (await room.locator("summary").boundingBox()).y)
+    const entry = await layout(page)
+    assert.ok(entry.description >= 0 && entry.description <= 12)
+    assert.ok(entry.resultVisible)
+  })
 
   await t.test("moving starts a fresh room, and resizing respects manual scrollback", async (t) => {
     const page = await enter(t, browser, "abandoned_halls_of_the_white_king", "1")

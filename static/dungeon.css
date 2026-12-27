@@ -139,7 +139,9 @@ p.error {
   color: red;
 }
 
-p.description {
+.description {
+  display: grid;
+  gap: calc(var(--message-gap) / 2);
   font-weight: bold;
 }
 

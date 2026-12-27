@@ -59,6 +59,42 @@ function play(
 const smith = "A smith, sleeping on the ground."
 const lamp = "An ornate lamp, heals a person when lit."
 
+test("the room, visible features and living opponents each get a line", () => {
+  const input = play(
+    [],
+    [],
+    [
+      "A fresco depicting a scene of battle.",
+      "A rear entrance into the keep. A smuggler, shaking out of fear.",
+      "A large pile of rubble hides a staff and some gold.",
+    ],
+    [guard, { ...guard, id: 9 }]
+  )
+  expect(input("init").description).toBe("You are in a 3m x 3m square room.")
+  expect(input("east").description.split("\n")).toEqual([
+    "You are in a 3m x 3m square room. Here is a rear entrance into the keep.",
+    "A fresco adorns the wall. A smuggler, shaking out of fear.",
+    "Two orcs are here.",
+  ])
+})
+
+test("hidden secrets never leave a blank line, with or without opponents", () => {
+  const secret = "A large pile of rubble hides a staff and some gold."
+  const input = play([secret], [], [secret], [guard])
+  expect(input("init").description).toBe("You are in a 3m x 3m square room.")
+  expect(input("east").description).toBe("You are in a 3m x 3m square room.\nAn orc is here.")
+})
+
+test("searchable bodies stay with the room contents when enemies are still alive", () => {
+  const input = play([], [], [smith], [guard, { ...guard, id: 9, statuses: ["dead"] }])
+  input("init")
+  expect(input("east").description.split("\n")).toEqual([
+    "You are in a 3m x 3m square room.",
+    "A smith, sleeping on the ground. A corpse of an orc is here.",
+    "An orc is here.",
+  ])
+})
+
 test("the subtle druid's request reads as one sentence and still gives directions", () => {
   const text = "A subtle druid. Desperately needs help."
   const input = play([], [], [text])
@@ -88,7 +124,7 @@ test("a rear entrance, a request and sentences on a sign keep their own punctuat
     "A rear entrance into the keep. A noble. Has a quest for you.",
     "A sign on the wall: STOP. GO BACK.",
   ])
-  expect(input("init").description).toContain("Here is a rear entrance into the keep. A noble has a quest for you.")
+  expect(input("init").description).toContain("Here is a rear entrance into the keep.\nA noble has a quest for you.")
   expect(input("use 1").message).toContain("STOP. GO BACK.")
 })
 
@@ -304,7 +340,7 @@ test("read a sign and examine a mosaic independently of a rear entrance", () => 
 test("the archive's rear entrance is visible before the wedding mosaic is examined", () => {
   const input = play(["A rear entrance into the archive. A mosaic depicting a scene of wedding."])
   const start = input("init")
-  expect(start.description).toContain("Here is a rear entrance into the archive. A mosaic adorns one wall.")
+  expect(start.description).toContain("Here is a rear entrance into the archive.\nA mosaic adorns one wall.")
   expect(start.description).not.toContain("wedding")
   expect(start.imperatives).toEqual([["Examine the mosaic", "use 0"]])
   expect(input("search").description).not.toContain("wedding")

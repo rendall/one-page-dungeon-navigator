@@ -744,11 +744,6 @@ export const describeNote = (note: Note, examinedId?: number) => {
   }
 }
 
-const describeNotes = (notes: Note[], examinedId?: number): string =>
-  notes
-    .filter((note) => !note.statuses?.includes("gone"))
-    .reduce((description: string, note: Note) => `${description} ${describeNote(note, examinedId)}`.trim(), "")
-
 const describeAgent = (agent: Agent): string => {
   const agentDescription = agent.statuses.includes("dead")
     ? (agent as Enemy).statuses.includes("searched")
@@ -761,6 +756,26 @@ const describeAgent = (agent: Agent): string => {
 export const describeAgents = (agents: Enemy[]): string => {
   if (agents.length === 0) return ""
   return groupAgents(agents.map((agent) => describeAgent(agent)))
+}
+
+function describeRoom(room: Room, enemies: Enemy[], examinedId?: number): string {
+  const setting = room.rotunda ? room.description.replace(".", `, ${room.area}.`) : `${room.area} ${room.description}`
+
+  const layout = [period(`You are in a ${setting}`)]
+  const features: string[] = []
+  for (const note of room.notes ?? []) {
+    if (note.statuses?.includes("gone")) continue
+    const text = describeNote(note, examinedId)
+    if (!text) continue
+    const line = note.type === NoteType.door || note.type === NoteType.none ? layout : features
+    line.push(fmt(text, period, capitalize))
+  }
+
+  // Keep searchable bodies with the room's contents so living opponents stand out.
+  const bodies = enemies.filter((enemy) => enemy.statuses.includes("dead"))
+  const opponents = enemies.filter((enemy) => !enemy.statuses.includes("dead"))
+  if (bodies.length) features.push(describeAgents(bodies))
+  return [layout.join(" "), features.join(" "), describeAgents(opponents)].filter(Boolean).join("\n")
 }
 
 const getExitDescription = (exit: Exit, i: number, all: Exit[]) => {
@@ -820,19 +835,7 @@ const describeRoomFunc =
       }))
 
     const enemies = gameState.agents.filter(isEnemy).filter((agent) => agent.room === gameState.id)
-    const notes = currentRoom.notes ?? []
-    const setting = currentRoom.rotunda
-      ? currentRoom.description.replace(".", `, ${currentRoom.area}.`)
-      : `${currentRoom.area} ${currentRoom.description}`
-
-    const descriptions = [
-      `You are in a ${setting}`,
-      describeNotes(notes, gameState.examinedId),
-      describeAgents(enemies),
-    ]
-
-    const description = descriptions.map((d) => fmt(d, period, capitalize)).join(" ")
-
+    const description = describeRoom(currentRoom, enemies, gameState.examinedId)
     const room: RoomState = { ...currentRoom, exits, description }
 
     return updateRoomState(room)(gameState)

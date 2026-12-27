@@ -123,7 +123,10 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
       room = document.createElement("div")
       room.className = "room-log"
       scroll.append(room)
-      latest.append(textElement("p", result.description.trim(), "description"))
+      const description = document.createElement("div")
+      description.className = "description"
+      for (const line of result.description.split("\n")) description.append(textElement("p", line))
+      latest.append(description)
     } else if (message) latest.append(message)
 
     if (notice.warning) latest.append(textElement("p", notice.warning, "error"))

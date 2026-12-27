@@ -73,7 +73,7 @@ describe("gameLoop good game()", () => {
       end: false,
       error: undefined,
       turn: 1,
-      description: expect.stringContaining("You are in a 1x1 minimal room."),
+      description: "You are in a 1x1 minimal room.",
       agents: [],
       action: "init",
       exits: [],
@@ -165,7 +165,7 @@ describe("gameLoop good game()", () => {
       end: false,
       error: undefined,
       turn: 1,
-      description: expect.stringContaining("You are in a 1x1 minimal room. There is a bottomless well here."),
+      description: expect.stringContaining("You are in a 1x1 minimal room.\nThere is a bottomless well here."),
       agents: [],
       action: "init",
       exits: [],
@@ -218,7 +218,7 @@ describe("gameLoop good game()", () => {
       end: false,
       error: undefined,
       turn: 1,
-      description: expect.stringContaining("You are in a 1x1 minimal room. There is a puddle of water here."),
+      description: expect.stringContaining("You are in a 1x1 minimal room.\nThere is a puddle of water here."),
       agents: [],
       action: "init",
       exits: [],
@@ -229,7 +229,7 @@ describe("gameLoop good game()", () => {
     expect(useOutput).toMatchObject({
       action: "use",
       message: curiousNote.message,
-      description: expect.stringContaining("You are in a 1x1 minimal room."),
+      description: "You are in a 1x1 minimal room.",
     })
   })
 
@@ -262,14 +262,14 @@ describe("gameLoop good game()", () => {
     const input = game(useDungeon, { noCombat: true })
     const initOutput = input("init")
     expect(initOutput).toMatchObject({
-      description: expect.stringContaining("You are in a 1x1 minimal room. There is a creepy doll here."),
+      description: expect.stringContaining("You are in a 1x1 minimal room.\nThere is a creepy doll here."),
     })
 
     const useOutput = input("use")
     expect(useOutput).toMatchObject({
       action: "use",
       message: expect.stringContaining(`${curiousNote.message} You now have a book of protection and a creepy doll`),
-      description: expect.stringContaining("You are in a 1x1 minimal room."),
+      description: "You are in a 1x1 minimal room.",
     })
   })
 
@@ -324,7 +324,7 @@ describe("gameLoop good game()", () => {
 
     const eastOutput = input("east")
     expect(eastOutput).toMatchObject({
-      description: expect.stringContaining("You are in a round room, 3m across. There is a pool of dark water here."),
+      description: expect.stringContaining("You are in a round room, 3m across.\nThere is a pool of dark water here."),
     })
 
     const useOutput = input("use")

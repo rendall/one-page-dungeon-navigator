@@ -31,6 +31,13 @@ export function actionText(action: Action | "health", message: string, inventory
       mark(strike[1], "action")
       mark(strike[2])
       mark(strike[3])
+    } else {
+      const blow = text.match(/You (?:land a )?(graze|hit|wound|solid blow|heavy blow) (?:on )?([^.!?]+)\./)
+      if (blow) {
+        cursor = blow.index
+        mark(blow[1])
+        mark(blow[2], "action")
+      }
     }
   } else if (action === "search") {
     // Split the original list before display corrections move commas inside item names.

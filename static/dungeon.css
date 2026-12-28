@@ -245,6 +245,16 @@ li.finish-expedition {
   white-space: nowrap;
 }
 
+.control .enemy-condition,
+.room-log:last-child > .turn:last-of-type .enemy-condition {
+  font-size: 0.91em;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #854022;
+}
+
+li.control:active .enemy-condition,
+li.control:hover .enemy-condition,
 li.control:active .enemy-count,
 li.control:hover .enemy-count {
   color: inherit;

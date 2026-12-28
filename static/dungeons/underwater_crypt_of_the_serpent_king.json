@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1905438900,
-  "balance": { "boost": null, "reward": { "room": 18, "slots": [2] } },
+  "balance": { "boost": null, "reward": { "room": 13, "slots": [0, 1, 2] } },
   "tags": "flooded,tomb,cramped",
   "title": "Underwater Crypt of the Serpent King",
   "story": "The crypt of the Serpent King is situated at a bend of the winding Shahra. These days it is infested by turtles. It is said that Annax, a legendary scroll, is hidden here.",

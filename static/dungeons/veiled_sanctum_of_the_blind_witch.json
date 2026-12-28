@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1321276727,
-  "balance": { "boost": { "item": "a magic mace", "attack": 1 }, "reward": { "room": 27, "slots": [0, 1, 2] } },
+  "balance": { "boost": null, "reward": { "room": 15, "slots": [0, 2, 3] } },
   "tags": "temple",
   "title": "Veiled Sanctum of the Blind Witch",
   "story": "The sanctum of the Blind Witch is situated at a bend of the deep Deathspear. These days it is overrun with crows. It is said that Akamorthos, a legendary looking glass, is hidden here.",

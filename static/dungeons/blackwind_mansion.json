@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1824983604,
-  "balance": { "boost": { "item": "The Dice of the Black Lady", "attack": 2 }, "reward": { "room": 3, "slots": [3] } },
+  "balance": { "boost": null, "reward": { "room": 3, "slots": [0, 1, 2] } },
   "tags": "dwelling",
   "title": "Blackwind Mansion",
   "story": "The mansion is situated deep in the high mountains, far from civilization. These days it is overrun with spiders. Word is that untold treasures of gold and jewels and magical artifacts are stored here.",

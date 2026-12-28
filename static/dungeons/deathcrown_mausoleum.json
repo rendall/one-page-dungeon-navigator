@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 738888258,
-  "balance": { "boost": null, "reward": { "room": 2, "slots": [1, 2] } },
+  "balance": { "boost": null, "reward": { "room": 2, "slots": [1, 2, 4, 5] } },
   "tags": "tomb,cramped,multi-level",
   "title": "Deathcrown Mausoleum",
   "story": "For several centuries the mausoleum was considered lost. Recently it was squatted by a gang of bandits. Word is that the mausoleum is rich with treasures of ancient books and gold and jewels.",

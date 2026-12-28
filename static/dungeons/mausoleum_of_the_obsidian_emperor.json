@@ -2,8 +2,8 @@
   "version": "1.2.7",
   "seed": 1015231846,
   "balance": {
-    "boost": { "item": "The Pin of the Obsidian Emperor", "attack": 1 },
-    "reward": { "room": 2, "slots": [1] }
+    "boost": { "item": "The Pin of the Obsidian Emperor", "attack": 2 },
+    "reward": { "room": 17, "slots": [0, 1] }
   },
   "tags": "tomb,cramped,dwelling",
   "title": "Mausoleum of the Obsidian Emperor",

@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1197727164,
-  "balance": { "boost": { "item": "an eldritch staff", "attack": 3 }, "reward": { "room": 21, "slots": [0] } },
+  "balance": { "boost": { "item": "an eldritch staff", "attack": 1 }, "reward": { "room": 1, "slots": [0] } },
   "tags": "spacious,chaotic,dwelling",
   "title": "Upper Halls of the Golden Lady",
   "story": "The halls of the Golden Lady are situated high in the Ar-Suri mountain peaks. Currently they are badly infested by owls, which don't care about the history of the place. The halls of the Golden Lady are home to a valuable specie of plants.",

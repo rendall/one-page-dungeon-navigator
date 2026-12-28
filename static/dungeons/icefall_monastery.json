@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 547725084,
-  "balance": { "boost": { "item": "a magic glaive", "attack": 1 }, "reward": { "room": 3, "slots": [1, 2] } },
+  "balance": { "boost": { "item": "a magic glaive", "attack": 3 }, "reward": { "room": 10, "slots": [0, 1, 2] } },
   "tags": "temple,deep,dwelling",
   "title": "Icefall Monastery",
   "story": "The monastery is situated on a distant island. Lately a pack of hydras have made its home here. It is said that the monastery is rich with treasures of ancient books.",

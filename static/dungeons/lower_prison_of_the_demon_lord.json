@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1682860450,
-  "balance": { "boost": { "item": "a magic mantle", "attack": 3 }, "reward": { "room": 14, "slots": [0, 4] } },
+  "balance": { "boost": { "item": "a looking glass", "attack": 3 }, "reward": { "room": 14, "slots": [0, 3] } },
   "tags": "square,compact,dangerous",
   "title": "Lower Prison of the Demon Lord",
   "story": "The prison of the Demon Lord is situated on a remote island. Recently a band of ogres rediscovered it, making it their center of operation. The prison of the Demon Lord is a place of growth of a rare specie of fungi.",

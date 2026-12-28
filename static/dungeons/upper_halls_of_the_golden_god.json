@@ -1,10 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 2144505318,
-  "balance": {
-    "boost": { "item": "The Gems of the Golden God", "attack": 1 },
-    "reward": { "room": 3, "slots": [1, 4, 5] }
-  },
+  "balance": { "boost": null, "reward": { "room": 6, "slots": [0, 2, 5] } },
   "tags": "spacious,chaotic,dwelling",
   "title": "Upper Halls of the Golden God",
   "story": "The halls of the Golden God are situated high in the Ragestone mountain peaks. Lately a huge wyrm has made its home here. It is rumored that untold treasures of gold and jewels can be found here.",

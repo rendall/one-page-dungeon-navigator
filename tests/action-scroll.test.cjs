@@ -1,3 +1,4 @@
+const { compileDungeon, dungeonEndpoint } = require("./compiled-fixture.cjs")
 const assert = require("node:assert/strict")
 const { readFileSync } = require("node:fs")
 const test = require("node:test")
@@ -19,7 +20,7 @@ async function enter(t, browser, file, exit, width = 412, height = 750, extraNot
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url())
     if (url.origin !== "http://localhost") return route.abort()
-    if (url.pathname === "/api/dungeon") return route.fulfill({ json: { dungeon, svg } })
+    if (url.pathname === dungeonEndpoint) return route.fulfill({ json: compileDungeon(dungeon, svg) })
     return route.fulfill({ path: "dist" + url.pathname })
   })
   await page.goto(`http://localhost/index.html?seed=${dungeon.seed}&tags=fixture`)

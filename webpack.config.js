@@ -5,7 +5,10 @@ const { CleanWebpackPlugin } = require("clean-webpack-plugin")
 const MiniCssExtractPlugin = require("mini-css-extract-plugin")
 const WorkboxWebpackPlugin = require("workbox-webpack-plugin")
 const path = require("path")
+require("ts-node").register({ transpileOnly: true, preferTsExts: true })
 const bundledDungeons = require("./scripts/bundled-dungeons.cjs")
+const compileBundled = require("./scripts/compile-bundled.cjs")
+const { dungeonEndpoint } = require("./lib/compiledDungeon")
 
 const isProduction = process.env.NODE_ENV == "production"
 
@@ -15,14 +18,17 @@ const config = {
   entry: "./src/index.ts",
   output: {
     path: path.resolve(__dirname, "dist"),
+    chunkFilename: "[name].[contenthash:8].js",
   },
+  // Keep the sanitizer and its sole dependency in one on-demand chunk.
+  optimization: { splitChunks: false },
   devServer: {
     open: true,
     setupMiddlewares(middlewares, server) {
-      // Netlify uses esbuild for the function's TypeScript imports.
-      require("ts-node").register({ transpileOnly: true, preferTsExts: true })
-      const { handler } = require("./netlify/functions/dungeon")
-      server.app.all("/api/dungeon", async (req, res, next) => {
+      const legacy = require("./netlify/functions/dungeon")
+      const compiled = require("./netlify/functions/dungeon-v1")
+      server.app.all(["/api/dungeon", dungeonEndpoint], async (req, res, next) => {
+        const { handler } = req.path === dungeonEndpoint ? compiled : legacy
         try {
           const result = await handler({ httpMethod: req.method, queryStringParameters: req.query })
           res.status(result.statusCode).set(result.headers).send(result.body)
@@ -47,8 +53,9 @@ const config = {
       }),
     }),
     new CopyWebpackPlugin({
-      patterns: [{ from: "static" }],
+      patterns: [{ from: "static", globOptions: { ignore: ["**/dungeons/**"] } }],
     }),
+    compileBundled,
     new MiniCssExtractPlugin(),
     new CleanWebpackPlugin(),
   ],
@@ -57,6 +64,8 @@ const config = {
       {
         test: /\.(ts|tsx)$/i,
         loader: "ts-loader",
+        // Let webpack discard compiler-only exports and split dynamic imports.
+        options: { compilerOptions: { module: "ESNext", moduleResolution: "node" } },
         exclude: ["/node_modules/", "/RAW/"],
       },
       {
@@ -81,7 +90,7 @@ module.exports = () => {
   if (isProduction) {
     config.mode = "production"
 
-    config.plugins.push(new WorkboxWebpackPlugin.GenerateSW())
+    config.plugins.push(new WorkboxWebpackPlugin.GenerateSW({ exclude: [/^sanitize-map\./, /^dungeons\//, /\.map$/] }))
   } else {
     config.mode = "development"
   }

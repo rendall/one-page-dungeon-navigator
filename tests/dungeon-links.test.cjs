@@ -1,3 +1,4 @@
+const { compileDungeon, dungeonEndpoint, dungeonDirectory } = require("./compiled-fixture.cjs")
 const assert = require("node:assert/strict")
 const { hash } = require("node:crypto")
 const { readFileSync } = require("node:fs")
@@ -65,7 +66,7 @@ test("shared links serve each bundled dungeon's story and entrance image before 
     images.add(hash("sha256", png))
   }
   assert.equal(images.size, catalog.length)
-  assert.doesNotMatch(readFileSync("dist/service-worker.js", "utf8"), /previews\//)
+  assert.doesNotMatch(readFileSync("dist/service-worker.js", "utf8"), /previews\/|sanitize-map|dungeons\//)
 })
 
 test("other seeds and variants keep the generic preview and API route", async () => {
@@ -81,6 +82,8 @@ test("other seeds and variants keep the generic preview and API route", async ()
   assert.equal(metadata("/index.html")["og:title"], "Dungeon Explorer")
   const api = await netlify.match(new Request(home + "api/dungeon?seed=15"))
   assert.equal(api.target.pathname, "/.netlify/functions/dungeon")
+  const compiled = await netlify.match(new Request(new URL(dungeonEndpoint + "?seed=15", home)))
+  assert.equal(compiled.target.pathname, "/.netlify/functions/dungeon-v1")
 })
 
 async function checkDungeon(page, { title, seed, tags }) {
@@ -113,11 +116,13 @@ test("dungeon links and browser history", async (t) => {
     page.setDefaultTimeout(5000)
     const requests = []
     const errors = []
+    const sanitizers = []
     page.on("pageerror", (e) => errors.push(e.message))
     await page.route("**/*", async (route) => {
       const url = new URL(route.request().url())
       if (url.origin !== "http://localhost") return route.abort()
-      if (url.pathname === "/api/dungeon") {
+      if (url.pathname.includes("sanitize-map.")) sanitizers.push(url.pathname)
+      if (url.pathname === dungeonEndpoint) {
         requests.push(Object.fromEntries(url.searchParams))
         return backend ? backend(route, requests.length) : route.abort()
       }
@@ -125,11 +130,11 @@ test("dungeon links and browser history", async (t) => {
     })
     await page.goto(home + query)
     t.after(() => assert.deepEqual(errors, []))
-    return { page, requests }
+    return { page, requests, sanitizers }
   }
 
   await t.test("random landing, selection, replay, Back and Forward use the local library", async (t) => {
-    const { page, requests } = await visit(t, "?ref=friend#map")
+    const { page, requests, sanitizers } = await visit(t, "?ref=friend#map")
     await page.locator("#avatar").waitFor()
     const first = catalog.find((item) => String(item.seed) === new URL(page.url()).searchParams.get("seed"))
     await checkDungeon(page, first)
@@ -164,6 +169,7 @@ test("dungeon links and browser history", async (t) => {
     await page.goBack()
     await checkDungeon(page, second)
     assert.deepEqual(requests, [])
+    assert.deepEqual(sanitizers, [])
   })
 
   await t.test("a bare bundled seed restores the correct tags and opens its Watabou map", async (t) => {
@@ -201,7 +207,7 @@ test("dungeon links and browser history", async (t) => {
       "A tattoed dwarf, weak of starvation.",
       "A floor mirror, spawns a mysterious, covered with glyphs shield when looked in.",
     ].map((text, i) => ({ text, ref: String(i + 1), pos: { x: 0, y: -1 } }))
-    const { page } = await visit(t, "?seed=15", (route) => route.fulfill({ json: { dungeon, svg } }))
+    const { page } = await visit(t, "?seed=15", (route) => route.fulfill({ json: compileDungeon(dungeon, svg) }))
     await page.locator("#avatar").waitFor()
     assert.equal(await page.title(), "Underground Abbey · One Page Dungeon Explorer")
     assert.match(await page.innerText(".story"), /a millennium/)
@@ -224,15 +230,28 @@ test("dungeon links and browser history", async (t) => {
     ])
   })
 
+  await t.test("a stale format fails before loading the sanitizer and leaves the menu usable", async (t) => {
+    const { page, sanitizers } = await visit(t, "?seed=15", (route) =>
+      route.fulfill({ json: { dungeon: { format: 0 }, svg: "<svg/>" } })
+    )
+    await page.locator("#load-error").waitFor()
+    assert.equal(await page.locator("#avatar").count(), 0)
+    await page.selectOption("#dungeon-select", tagged.file)
+    await page.click("#start-button")
+    await checkDungeon(page, tagged)
+    assert.deepEqual(sanitizers, [])
+  })
+
   await t.test("generated maps keep local clips and render like bundled maps", async (t) => {
-    const base = "dist/dungeons/" + tagged.file
+    const base = "dist/" + dungeonDirectory + "/" + tagged.file
     const dungeon = JSON.parse(readFileSync(base + ".json", "utf8"))
     const svg = readFileSync(base + ".svg", "utf8").replace(
       "<g>",
-      '<g id="unexpected-id" clip-path="url(/other.svg#instance15)" style="display: none">'
+      '<g id="unexpected-id" onclick="void 0" clip-path="url(/other.svg#instance15)" style="display: none">'
     )
-    const { page } = await visit(t, "?seed=15", (route) => route.fulfill({ json: { dungeon, svg } }))
+    const { page, sanitizers } = await visit(t, "?seed=15", (route) => route.fulfill({ json: { dungeon, svg } }))
     await page.locator("#avatar").waitFor()
+    assert.equal(sanitizers.length, 1)
     const map = page.locator("#dungeon-svg")
     const red = map.locator('path[fill="#FF0000"]')
     assert.ok((await red.count()) > 0)
@@ -243,7 +262,10 @@ test("dungeon links and browser history", async (t) => {
       const id = await clip.getAttribute("id")
       assert.equal(await map.locator(`g[clip-path="url(#${id})"]`).count(), 1)
     }
-    assert.equal(await map.locator('[id="unexpected-id"], [clip-path*="other.svg"], g[style*="display"]').count(), 0)
+    assert.equal(
+      await map.locator('[id="unexpected-id"], [onclick], [clip-path*="other.svg"], g[style*="display"]').count(),
+      0
+    )
     assert.equal(await map.locator('g[style="mix-blend-mode: multiply"]').count(), 1)
 
     const generated = await page.locator("#map-container").screenshot()
@@ -255,7 +277,7 @@ test("dungeon links and browser history", async (t) => {
 
   await t.test("a tagged variant uses the backend and Forward cancels a pending history load", async (t) => {
     const variant = { seed: tagged.seed, tags: "small,wet", title: "Test dungeon" }
-    const base = "dist/dungeons/" + tagged.file
+    const base = "dist/" + dungeonDirectory + "/" + tagged.file
     const dungeon = { ...JSON.parse(readFileSync(base + ".json", "utf8")), ...variant }
     const svg = readFileSync(base + ".svg", "utf8")
     const { page, requests } = await visit(t, `?seed=${variant.seed}&tags=small,wet`, (route, count) => {
@@ -279,7 +301,8 @@ test("dungeon links and browser history", async (t) => {
   })
 
   await t.test("an unknown seed goes to the backend and can be canceled", async (t) => {
-    const { page, requests } = await visit(t, "?seed=15", () => {})
+    const { page, requests, sanitizers } = await visit(t, "?seed=15", () => {})
+    assert.deepEqual(sanitizers, [])
     await page.click("#expedition-back")
     await page.locator("#menu").waitFor()
     assert.equal(page.url(), home)

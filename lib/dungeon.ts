@@ -105,7 +105,7 @@ export type Direction = {
   y: 1 | 0 | -1
 }
 
-export type Dungeon = JsonDungeon & {
+export type Dungeon = Omit<JsonDungeon, "rects" | "doors"> & {
   rects: (Rect & { id: number })[]
   rooms: (Room & { id: number })[]
   doors: (Door & { id: number })[]

@@ -42,6 +42,7 @@ import {
   inventoryMessage,
   inventorySummary,
   period,
+  RandomNumberGenerator,
   replace,
   toList,
   toThe,
@@ -51,6 +52,7 @@ import { activate, meet } from "./interactions"
 import { visibleExits } from "./roomClues"
 import { MenaceManifest, createMenaceManifest } from "./agentKeeper"
 import { analyzeDungeon } from "./parseDungeon"
+import type { CompiledDungeon, PlayableDungeon } from "./compiledDungeon"
 import { expeditionProgress, finalGameResult } from "./gameResult"
 export type { GameResult } from "./gameResult"
 
@@ -96,24 +98,6 @@ const roomStatuses = ["visited", "searched"] as const
 type RoomStatus = (typeof roomStatuses)[number]
 
 export type RoomState = Partial<Room> & { id: number; statuses: RoomStatus[]; notes?: Note[] }
-
-const initState: GameState = {
-  id: 0,
-  message: "",
-  turn: 0,
-  end: false,
-  rooms: [],
-  doors: [],
-  player: {
-    health: 3,
-    attack: 3,
-    defense: 3,
-    maxHealth: 3,
-    statuses: [],
-    inventory: [],
-  },
-  agents: [],
-}
 
 /** GameStateModifiers are functions that take an old game state,
  * modify it, and return the new game state. GameStateModifier is
@@ -271,7 +255,7 @@ const availableInteractions = (notes: Note[] = []): InteractiveNote[] =>
   notes.filter(isInteractive).filter((note) => !note.statuses?.includes("used"))
 
 const handleUse =
-  (dungeon: Dungeon, noCombat: boolean): GameStateModifier =>
+  (dungeon: PlayableDungeon, noCombat: boolean): GameStateModifier =>
   (state: GameState) => {
     const room = getCurrentRoom(dungeon, state)
     const available = availableInteractions(room.notes)
@@ -308,7 +292,7 @@ const handleUse =
   }
 
 const handleSearch =
-  (dungeon: Dungeon): GameStateModifier =>
+  (dungeon: PlayableDungeon): GameStateModifier =>
   (gameState: GameState) => {
     const currentRoom = getCurrentRoom(dungeon, gameState)
 
@@ -448,7 +432,7 @@ export const handleAttack = (gameState: GameState) => {
   return compose(addMessage(result))({ ...gameState, agents })
 }
 
-const getCurrentRoom = (dungeon: Dungeon, gameState: GameState) => {
+const getCurrentRoom = (dungeon: PlayableDungeon, gameState: GameState) => {
   const dungeonCurrentRoom = dungeon.rooms.find((room) => room.id === gameState.id)
   if (!dungeonCurrentRoom) throw new Error(`Bad data: room ${gameState.id} not found`)
 
@@ -467,7 +451,7 @@ const getCurrentRoom = (dungeon: Dungeon, gameState: GameState) => {
 
 /** handleExit handles status changes when the character exits a room */
 const handleExit =
-  (dungeon: Dungeon): GameStateModifier =>
+  (dungeon: PlayableDungeon): GameStateModifier =>
   (gameState: GameState): GameState => {
     const currentRoom = getCurrentRoom(dungeon, gameState)
     const isByDirection = exitDirections.includes(gameState.action as ExitDirection)
@@ -480,14 +464,14 @@ const handleExit =
       : false
     if (!exit) return { ...gameState, message: "You cannot go that way" }
     if (exit.to === "outside") return { ...gameState, message: "You leave the dungeon", end: true }
-    const dungeonDoor = (dungeon.doors as (Door & { id: number })[]).find((door) => door.id === exit.door.id)
+    const dungeonDoor = dungeon.doors.find((door) => door.id === exit.door.id)
     const door: DoorState = {
       ...dungeonDoor,
       ...gameState.doors.find((door) => door.id === exit.door.id),
     }
 
     const goOutFunc =
-      (dungeon: Dungeon) =>
+      (dungeon: PlayableDungeon) =>
       (exit: Exit): GameStateModifier =>
       (gameState: GameState) => {
         // prevent an esoteric edge case by ensuring the room exists
@@ -569,7 +553,7 @@ const handleExit =
 const passIfEnd = (gameState: GameState, f: GameStateModifier) => (gameState.end ? gameState : f(gameState))
 
 const handleActionFunc =
-  (dungeon: Dungeon, noCombat: boolean): GameStateModifier =>
+  (dungeon: PlayableDungeon, noCombat: boolean): GameStateModifier =>
   (gameState: GameState): GameState => {
     if (gameState === undefined) throw Error("gameState is undefined in handleAction")
     const action = gameState.action.split(" ")[0]
@@ -810,7 +794,7 @@ const getExitDescription = (exit: Exit, i: number, all: Exit[]) => {
   return `To the ${exit.towards} ${isA(exit)} ${exit.description}${exitNumber(areExitsSame, i)}`
 }
 const describeRoomFunc =
-  (dungeon: Dungeon): GameStateModifier =>
+  (dungeon: PlayableDungeon): GameStateModifier =>
   (gameState: GameState): GameState => {
     if (gameState === undefined) throw Error("gameState is undefined!")
 
@@ -852,7 +836,7 @@ const describeRoomFunc =
  * @returns (gameState) => gameState
  */
 export const inputFunc =
-  (dungeon: Dungeon, noCombat = false): GameStateModifier =>
+  (dungeon: PlayableDungeon, noCombat = false): GameStateModifier =>
   (oldGameState: GameState): GameState =>
     compose(
       resetState,
@@ -892,23 +876,8 @@ type GameOptions = {
   initGameState?: GameState
   noCombat?: boolean
 }
-/** `game` is a higher-order function that accepts a Dungeon and returns a GameInterface.
- * A GameInterface is a function that accepts user input and returns the result.
- * The result is structured in a way suitable for use in presentation, called GameOutput.
- * There should be no undiscovered secrets in GameOutput.
- *
- * @param dungeon:Dungeon
- * @returns gameInterface: (input:string) => GameOutput
- */
+// The CLI and raw-map tests can still start from an uncompiled dungeon.
 export const game = (dungeon: Dungeon, options?: GameOptions): GameInterface => {
-  // init game interface
-  const interpretInput: GameStateModifier = inputFunc(dungeon, options?.noCombat)
-
-  const initMessage: Partial<GameOutput> = {
-    message: dungeon.title + "\n" + dungeon.story,
-    action: "init",
-  }
-
   const minManifest: MenaceManifest = {
     player: {
       health: 0,
@@ -923,12 +892,32 @@ export const game = (dungeon: Dungeon, options?: GameOptions): GameInterface => 
   if (!dungeon.rooms || dungeon.rooms.length === 0) throw "Bad data: no rooms found"
 
   const dungeonAnalysis = analyzeDungeon(dungeon)
-  let gameState: GameState = options?.initGameState ?? {
-    ...initState,
-    ...initMessage,
-    ...(options?.noCombat ? minManifest : createMenaceManifest(dungeonAnalysis, dungeon.balance)),
-  }
+  const state =
+    options?.initGameState ??
+    freshState(dungeon, options?.noCombat ? minManifest : createMenaceManifest(dungeonAnalysis, dungeon.balance))
+  return begin(dungeon, state, dungeonAnalysis.artifact, options?.noCombat)
+}
 
+export function playCompiled(dungeon: CompiledDungeon): GameInterface {
+  RandomNumberGenerator.setSeed(dungeon.combatSeed)
+  return begin(dungeon, freshState(dungeon, dungeon.manifest), dungeon.artifact)
+}
+
+function freshState(dungeon: PlayableDungeon, manifest: MenaceManifest): GameState {
+  return {
+    id: 0,
+    turn: 0,
+    end: false,
+    rooms: [],
+    doors: [],
+    message: dungeon.title + "\n" + dungeon.story,
+    action: "init",
+    ...manifest,
+  }
+}
+
+function begin(dungeon: PlayableDungeon, gameState: GameState, artifact?: string, noCombat = false): GameInterface {
+  const interpretInput = inputFunc(dungeon, noCombat)
   const gameInterface = (action: Action | string) => {
     if (!isAction(action)) {
       throw new Error(`Unknown action ${action}`)
@@ -937,7 +926,7 @@ export const game = (dungeon: Dungeon, options?: GameOptions): GameInterface => 
     if (gameState.turn > 0) {
       gameState = interpretInput({ ...gameState, action })
       const output = toOutput(gameState)
-      const progress = expeditionProgress(dungeon, gameState, dungeonAnalysis.artifact)
+      const progress = expeditionProgress(dungeon, gameState, artifact)
       if (output.end) return finalGameResult(output, gameState, dungeon.title, progress)
       if (progress.canFinish) output.finish = progress.completion ? "complete" : "victory"
       return output

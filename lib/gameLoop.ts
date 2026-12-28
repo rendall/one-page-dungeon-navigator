@@ -49,6 +49,7 @@ import {
 } from "./utilties"
 import { calculateAttackBonus, calculateDefenseBonus, calculateMagicBonus } from "./balance"
 import { activate, meet } from "./interactions"
+import { describeHit } from "./opponent"
 import { visibleExits } from "./roomClues"
 import { MenaceManifest, createMenaceManifest } from "./agentKeeper"
 import { analyzeDungeon } from "./parseDungeon"
@@ -415,6 +416,7 @@ export const handleAttack = (gameState: GameState) => {
 
   if (loss < 0) throw new Error(`Bad attack result with loss of ${loss}`)
 
+  if (!loss) return addMessage(result)(gameState)
   const health = enemy.health - loss
 
   if (health < 0) {
@@ -428,8 +430,11 @@ export const handleAttack = (gameState: GameState) => {
     )({ ...gameState, agents })
   }
 
-  const agents = replace({ ...enemy, health }, gameState.agents)
-  return compose(addMessage(result))({ ...gameState, agents })
+  // Remember the original health on first injury, including for opponents
+  // from older cached maps or created by interactions during play.
+  const hurt = { ...enemy, health, maxHealth: enemy.maxHealth ?? enemy.health }
+  const agents = replace(hurt, gameState.agents)
+  return addMessage(describeHit(enemy, hurt))({ ...gameState, agents })
 }
 
 const getCurrentRoom = (dungeon: PlayableDungeon, gameState: GameState) => {

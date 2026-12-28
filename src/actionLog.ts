@@ -1,6 +1,8 @@
+import type { Enemy } from "../lib/dungeon"
+import { enemyCondition } from "../lib/opponent"
 import type { GameOutput } from "../lib/gameLoop"
 import { formatDungeonText } from "../lib/dungeonText"
-import { toThe } from "../lib/utilties"
+import { capitalize, toThe } from "../lib/utilties"
 import { attackSummary, groupEnemies } from "./combat"
 import { actionText } from "./actionText"
 
@@ -29,10 +31,21 @@ function feedback(tag: string, className: string, { text, parts }: ReturnType<ty
 
 type EnemyGroups = ReturnType<typeof groupEnemies>
 
+function showCondition(element: HTMLElement, enemy: Enemy, groupTarget: boolean) {
+  const condition = enemyCondition(enemy)
+  if (!condition) return
+  const label = groupTarget ? "Target " + condition : capitalize(condition)
+  element.append(" · ", textElement("span", label, "enemy-condition"))
+}
+
 function showAttacks(turn: HTMLElement, groups: EnemyGroups) {
-  for (const { members } of groups) {
+  for (const { members, target } of groups) {
     const attackers = members.filter((enemy) => enemy.message)
-    const messages = attackers.map((enemy) => textElement("p", enemy.message, "agent-message"))
+    const messages = attackers.map((enemy) => {
+      const message = textElement("p", enemy.message, "agent-message")
+      if (attackers.length > 1) showCondition(message, enemy, enemy === target)
+      return message
+    })
     if (attackers.length > 1) {
       const details = document.createElement("details")
       details.append(textElement("summary", attackSummary(attackers)), ...messages)
@@ -77,6 +90,7 @@ function createControls(result: GameOutput, groups: EnemyGroups) {
     const name = members.length > 1 ? target.name : toThe(target.name)
     const control = addTarget(`Attack ${name}`, `attack ${target.id}`)
     if (members.length > 1) control.append(textElement("span", ` (${members.length} here)`, "enemy-count"))
+    showCondition(control, target, members.length > 1)
   }
   return list
 }

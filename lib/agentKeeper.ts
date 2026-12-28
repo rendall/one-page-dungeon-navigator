@@ -3,6 +3,7 @@
  * the player to have a decent fighting chance */
 
 import { Enemy, Room, Agent, Mortal, EnemyStatus, Player, DoorType } from "./dungeon"
+import { compileReactions } from "./creatureTraits"
 import { Balance, equipBoss } from "./balance"
 import { DungeonAnalysis } from "./parseDungeon"
 import {
@@ -401,6 +402,10 @@ export const createMenaceManifest = (dungeonAnalysis: DungeonAnalysis, balance?:
     player.balanced = true
   }
 
+  const storyMonster = agents.find((a) => a.class === "monster" && a.name === dungeonAnalysis.monsterName)
+  for (const enemy of agents) {
+    if (enemy.class !== "peon") enemy.reactions = compileReactions(enemy, enemy === storyMonster)
+  }
   return { player, agents }
 }
 

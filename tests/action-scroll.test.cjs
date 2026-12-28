@@ -5,7 +5,7 @@ const test = require("node:test")
 const { chromium } = require("playwright-core")
 
 // Keep combat fixtures stable when the public dungeon list is refreshed.
-async function enter(t, browser, file, exit, width = 412, height = 750, extraNotes = []) {
+async function enter(t, browser, file, exit, width = 412, height = 750, { extraNotes = [], prepare } = {}) {
   const page = await browser.newPage({
     viewport: { width, height },
     hasTouch: true,
@@ -17,10 +17,12 @@ async function enter(t, browser, file, exit, width = 412, height = 750, extraNot
   const dungeon = JSON.parse(readFileSync(`tests/dungeons/${file}.json`, "utf8"))
   dungeon.notes.push(...extraNotes)
   const svg = readFileSync(`tests/dungeons/${file}.svg`, "utf8")
+  const pair = compileDungeon(dungeon, svg)
+  prepare?.(pair.dungeon.manifest)
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url())
     if (url.origin !== "http://localhost") return route.abort()
-    if (url.pathname === dungeonEndpoint) return route.fulfill({ json: compileDungeon(dungeon, svg) })
+    if (url.pathname === dungeonEndpoint) return route.fulfill({ json: pair })
     return route.fulfill({ path: "dist" + url.pathname })
   })
   await page.goto(`http://localhost/index.html?seed=${dungeon.seed}&tags=fixture`)
@@ -74,13 +76,50 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
         assert.ok(Math.abs(round.y - entry.y) <= 1)
         assert.match(await page.locator(".turn .message").last().innerText(), /You attack/)
       }
+      // The next strike wounds the eagle. Its long name can wrap on a phone.
+      await page.touchscreen.tap(entry.x, entry.y)
+      const attack = page.locator('[data-command^="attack "]')
+      await attack.locator(".enemy-condition").waitFor()
+      assert.equal(await attack.innerText(), "Attack the terrifying, spectral eagle · Wounded")
+      assert.equal(await page.locator(".turn .message .outcome").last().innerText(), "hit")
+      const hit = await layout(page)
+      assert.ok(hit.resultVisible)
+      assert.ok(hit.gap >= 0 && hit.gap <= 12)
+      await page.touchscreen.tap(entry.x, entry.y)
+      await page.locator('.control[data-turn="7"]').first().waitFor()
+      assert.match(await page.locator(".turn .message").last().innerText(), /miss/)
+      assert.equal(await attack.locator(".enemy-condition").innerText(), "Wounded")
     })
   }
 
+  await t.test("only the wounded cultist is marked until the group switches targets", async (t) => {
+    const page = await enter(t, browser, "hidden_abbey_of_the_black_prince", "2", 320, 568, {
+      // Make each strike deal one point so even the weakest cultist survives a hit.
+      prepare({ player, agents }) {
+        player.inventory = []
+        for (const foe of agents) {
+          foe.attack = foe.defense = 0
+          foe.inventory = []
+        }
+      },
+    })
+    const attack = page.locator('[data-command^="attack "]')
+    const target = await attack.getAttribute("data-command")
+    await attack.tap()
+    assert.equal(await attack.innerText(), "Attack a cultist (6 here) · Target near defeat")
+    const details = page.locator("details").last()
+    await details.locator("summary").tap()
+    assert.deepEqual(await details.locator(".enemy-condition").allInnerTexts(), ["Target near defeat"])
+    await page.keyboard.press("v")
+    await page.locator('.control[data-turn="4"]').first().waitFor()
+    assert.notEqual(await attack.getAttribute("data-command"), target)
+    assert.equal(await attack.innerText(), "Attack a cultist (5 here)")
+  })
+
   await t.test("room details, features and enemies appear on separate lines above combat", async (t) => {
-    const page = await enter(t, browser, "hidden_abbey_of_the_black_prince", "2", 320, 568, [
-      { text: "A fresco depicting a scene of battle.", ref: "60", pos: { x: -7, y: 0 } },
-    ])
+    const page = await enter(t, browser, "hidden_abbey_of_the_black_prince", "2", 320, 568, {
+      extraNotes: [{ text: "A fresco depicting a scene of battle.", ref: "60", pos: { x: -7, y: 0 } }],
+    })
     const room = page.locator(".room-log:last-child")
     const lines = room.locator(".description > p")
     assert.deepEqual(await lines.allInnerTexts(), [

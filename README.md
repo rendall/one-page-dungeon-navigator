@@ -84,6 +84,8 @@ On the latest turn, look for your action in italics and the result in bold. For 
 
 Enemies with the same name share an attack button. **Attack a cultist (6 here)** strikes one cultist per tap and keeps targeting that cultist until it falls. Tap the group's attack summary to read the individual hits and misses without taking a turn.
 
+Watch the attack button for **Wounded**, **Badly wounded** or **Near defeat**. These cues follow the opponent you’re fighting, even if you leave and come back. A heavy blow can still leave a dangerous foe on its feet.
+
 The action panel shows your health after you take damage or heal. When you automatically quaff a potion of healing, it also tells you how many healing potions you have left.
 
 ### Boss difficulty and loot

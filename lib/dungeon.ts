@@ -252,7 +252,11 @@ export type EnemyStatus =
   | "giant"
   | "searched"
 
+export type EnemyCondition = "wounded" | "badly wounded" | "near defeat"
+
 export type Enemy = Agent & {
+  maxHealth?: number
+  reactions?: Partial<Record<EnemyCondition, string>>
   class: "boss" | "monster" | "elite" | "peon"
   statuses: EnemyStatus[]
   isEnemy: true

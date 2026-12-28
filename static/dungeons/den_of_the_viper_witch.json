@@ -1,10 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 416482340,
-  "balance": {
-    "boost": { "item": "The Tiara of the Viper Witch", "attack": 1 },
-    "reward": { "room": 8, "slots": [3, 5] }
-  },
+  "balance": { "boost": null, "reward": { "room": 8, "slots": [0, 3, 4] } },
   "tags": "multi-level",
   "title": "Den of the Viper Witch",
   "story": "After being destroyed in a terrible battle years ago the den of the Viper Witch remained uninhabited. Currently it is overrun with snakes.",

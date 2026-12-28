@@ -1,7 +1,10 @@
 {
   "version": "1.2.7",
   "seed": 147148767,
-  "balance": { "boost": { "item": "The Brooch of the Spider Queen", "attack": 1 } },
+  "balance": {
+    "boost": { "item": "The Brooch of the Spider Queen", "attack": 3 },
+    "reward": { "room": 13, "slots": [4] }
+  },
   "tags": "dwelling,multi-level",
   "title": "Den of the Spider Queen",
   "story": "After the death of the Spider Queen the den has changed hands many times. Lately an undead mutant spider has made its lair here.",

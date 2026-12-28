@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1082310276,
-  "balance": { "boost": { "item": "a tarot deck", "attack": 1 }, "reward": { "room": 24, "slots": [0, 2] } },
+  "balance": { "boost": { "item": "an eldritch scarf", "attack": 3 }, "reward": { "room": 22, "slots": [0, 2, 4] } },
   "tags": "dry,temple",
   "title": "Desert Shrine of the Fire Priest",
   "story": "The shrine of the Fire Priest is situated deep in the sun-drenched desert of purple sand, in uncharted lands. Recently a band of kobolds rediscovered it, making it their headquarters.",

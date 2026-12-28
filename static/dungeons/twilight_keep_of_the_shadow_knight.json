@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1323056453,
-  "balance": { "boost": { "item": "a magic knife", "attack": 2 }, "reward": { "room": 18, "slots": [1, 4] } },
+  "balance": { "boost": null, "reward": { "room": 18, "slots": [0, 2] } },
   "tags": "multi-level",
   "title": "Twilight Keep of the Shadow Knight",
   "story": "The Shadow Knight is long gone, but people are still afraid to come close to the keep. Lately an undead blood-sucking owl has made its home here. The keep of the Shadow Knight is home to a rare specie of flowers.",

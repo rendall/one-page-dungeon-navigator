@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1312551429,
-  "balance": { "boost": { "item": "a magic breastplate", "attack": 2 } },
+  "balance": { "boost": { "item": "a scroll", "attack": 3 }, "reward": { "room": 12, "slots": [0] } },
   "tags": "tomb,multi-level",
   "title": "Sepulcher of the Lich Reaper",
   "story": "After being destroyed in a horrible battle a long time ago the sepulcher of the Lich Reaper remained abandoned. Now it is controlled by a gang of cultists.",

@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1790616402,
-  "balance": { "boost": { "item": "a scroll", "attack": 3 } },
+  "balance": { "boost": { "item": "a scroll", "attack": 2 }, "reward": { "room": 2, "slots": [1, 3] } },
   "tags": "round,ordered,compact",
   "title": "Forgotten Library of the Blind Savant",
   "story": "After being destroyed by a horrible fire many years ago the library of the Blind Savant remained abandoned. Now it is controlled by a party of goblins.",

@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 501650036,
-  "balance": { "boost": { "item": "an eldritch katana", "attack": 1 }, "reward": { "room": 5, "slots": [0, 4] } },
+  "balance": { "boost": null, "reward": { "room": 6, "slots": [2, 4, 5] } },
   "tags": "dwelling",
   "title": "Haunted Manor of the Cursed Witch",
   "story": "The manor of the Cursed Witch is situated at the center of a dark lake. Lately an undead blood-sucking bat has made its home here.",

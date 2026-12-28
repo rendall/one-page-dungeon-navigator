@@ -46,6 +46,11 @@ export function strike(attacker: Power, defender: Power) {
   }
 }
 
+// Zero health is still alive. Count landed hits, excluding misses.
+export function hitsToDefeat(health: number, damage: number) {
+  return Math.floor(health / damage) + 1
+}
+
 // Index = health + potions * (maxHealth + 1). Zero health is alive. Each
 // positive loss moves down, even when automatic healing consumes a potion.
 // Missing probability mass represents death on this or an earlier encounter.
@@ -117,7 +122,7 @@ export function encounter(
   let swings = 0
   for (let i = 0; i < defenders.length; i++) {
     const { chance, damage } = strike(player, defenders[i])
-    const hits = Math.floor(defenders[i].health / damage) + 1
+    const hits = hitsToDefeat(defenders[i].health, damage)
     const losses = volley(defenders.slice(i), player)
     swings += hits / chance
     for (let n = 0; n < hits; n++) {

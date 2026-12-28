@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1103266345,
-  "balance": { "boost": null, "reward": { "room": 9, "slots": [1, 2] } },
+  "balance": { "boost": null, "reward": { "room": 2, "slots": [1, 2] } },
   "tags": "spacious,chaotic,dwelling",
   "title": "Hall of the One-eyed Titan",
   "story": "After being destroyed in a great battle decades ago the hall of the One-eyed Titan remained uninhabited. Recently a giant chimera has made its home here.",

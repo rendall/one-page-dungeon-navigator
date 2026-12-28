@@ -1,7 +1,10 @@
 {
   "version": "1.2.7",
   "seed": 1573224432,
-  "balance": { "boost": { "item": "an eldritch breastplate", "attack": 3 } },
+  "balance": {
+    "boost": { "item": "an eldritch breastplate", "attack": 2 },
+    "reward": { "room": 16, "slots": [0, 1, 4] }
+  },
   "tags": "dwelling",
   "title": "Ebonwing Mansion",
   "story": "The mansion is situated deep in the dark woodland, far from civilization. Currently it is infested by sparrows. It is said that countless treasures of gold and jewels can be found here.",

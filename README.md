@@ -1,9 +1,22 @@
-# Dungeon Explorer
+<p align="center">
+  <a href="https://one-map.netlify.app/">
+    <img src="docs/images/dungeon-passage.png" width="1092" alt="Play Dungeon Explorer — a helmet and a skull mark two rooms along a dungeon passage">
+  </a>
+</p>
 
-*One page. Countless ways to die.*
+<h1 align="center">Dungeon Explorer</h1>
 
-[**Begin your adventure →**](https://one-map.netlify.app/)
+<p align="center"><em>One page. Countless ways to die.</em></p>
 
-Dungeon Explorer is a runtime for [Watabou’s One Page Dungeon](https://watabou.github.io/one-page-dungeon/). It interprets each map’s layout and annotations to create a hack-and-slash adventure you can play in your browser.
+<p align="center">
+  <a href="https://one-map.netlify.app/"><strong>Begin your adventure →</strong></a>
+</p>
 
-[Credits](https://one-map.netlify.app/credits.html) · [Documentation](docs/)
+<p align="center">
+  Dungeon Explorer is a runtime for <a href="https://watabou.github.io/one-page-dungeon/">Watabou’s One Page Dungeon</a>.
+  It interprets each map’s layout and annotations to create a hack-and-slash adventure you can play in your browser.
+</p>
+
+<p align="center">
+  <a href="https://one-map.netlify.app/credits.html">Credits</a> · <a href="docs/">Documentation</a>
+</p>

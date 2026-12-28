@@ -90,7 +90,7 @@ export function compileReactions(enemy: Enemy, fromStory: boolean): Enemy["react
   }
 
   const reactions: Enemy["reactions"] = {
-    "badly wounded": physical && traits.fireBreathing ? "A sputter of flame escapes." : serious,
+    "badly wounded": physical && traits.fireBreathing ? "Smoke curls from its mouth." : serious,
     "near defeat": last,
   }
   if (enemy.class === "boss" || fromStory) {

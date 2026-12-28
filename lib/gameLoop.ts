@@ -610,15 +610,12 @@ type AttackResult = {
   result: string
 }
 
-export const attackBy = (attacker: Mortal, defender: Mortal): AttackResult => {
+export const attackBy = (attacker: Mortal, defender: Mortal, inGroup = false): AttackResult => {
   const attackBonus = calculateAttackBonus(attacker)
   const defenseBonus = calculateDefenseBonus(defender)
 
   const attackPower = Math.max(0, attacker.attack + attackBonus)
   const defensePower = defender.defense + defenseBonus
-
-  const defenderName = isPlayer(defender) ? "you" : toThe((defender as Agent).name)
-  const attackerName = isPlayer(attacker) ? "You" : capitalize(toThe((attacker as Agent).name))
 
   const attack = getRandomNumber() * attackPower
   const defense = getRandomNumber() * defensePower
@@ -627,16 +624,24 @@ export const attackBy = (attacker: Mortal, defender: Mortal): AttackResult => {
   const damage = attackPower - defenseBonus < 1 ? 1 : attackPower - defenseBonus
   const loss = isSuccess ? damage : 0
 
-  if (isPlayer(attacker)) {
+  if (!isAgent(attacker)) {
     if (!isAgent(defender)) throw new Error("Defender is unknown agent")
     const successResult = `You attack ${toThe(defender.name)} and hit!`
     const failResult = `You attack ${toThe(defender.name)} and miss!`
     return { loss, result: isSuccess ? successResult : failResult }
-  } else {
-    const successResult = `${toThe(attackerName)} attacks ${defenderName} and hits!`
-    const failResult = `${toThe(attackerName)} attacks ${defenderName} and misses!`
-    return { loss, result: isSuccess ? successResult : failResult }
   }
+
+  // The roll picks the outcome. Narration never consumes another roll.
+  const who = capitalize(toThe(attacker.name))
+  if (isEnemy(attacker) && isPlayer(defender)) {
+    const pair = attacker.attacks?.[attacker.attackIndex ?? 0]
+    if (pair) {
+      const line = pair[isSuccess ? 0 : 1]
+      return { loss, result: inGroup ? `${who} — ${line}` : line }
+    }
+  }
+  const target = isAgent(defender) ? toThe(defender.name) : "you"
+  return { loss, result: isSuccess ? `${who} hits ${target}.` : `${who} misses.` }
 }
 
 const healingPotion = "a potion of healing"
@@ -665,8 +670,13 @@ export const enemiesAttack: GameStateModifier = (gameState: GameState) => {
 
   const attacksResults = enemiesHere
     .map((enemy) => (gameState.isFleeing ? { ...enemy, attack: enemy.attack * 1.5 } : enemy))
-    .map((enemy) => ({ enemy, ...attackBy(enemy, player) }))
-  const enemies = attacksResults.map(({ enemy, result, loss }) => ({ ...enemy, message: result, attackHit: loss > 0 }))
+    .map((enemy) => ({ enemy, ...attackBy(enemy, player, enemiesHere.length > 1) }))
+  const enemies = attacksResults.map(({ enemy, result, loss }) => {
+    const next = { ...enemy, message: result, attackHit: loss > 0 }
+    // Count this opponent's attacks, so retreating and returning continues the sequence.
+    if (enemy.attacks?.length) next.attackIndex = ((enemy.attackIndex ?? 0) + 1) % enemy.attacks.length
+    return next
+  })
   const health = attacksResults.reduce((health, { loss }) => health - loss, player.health)
 
   const updatedAgents = enemies.reduce((all, attacker) => replace(attacker, all), agents)

@@ -512,7 +512,7 @@ describe("gameLoop good game()", () => {
           expect.objectContaining({
             id: 0,
             isEnemy: true,
-            message: expect.stringContaining("The enemy attacks you and"),
+            message: "The enemy misses.",
           }),
         ]),
       })

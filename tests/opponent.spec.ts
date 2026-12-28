@@ -112,6 +112,8 @@ test("Duskstar House gives its story monster an extra reaction without advancing
   const hydra = agents.filter(isEnemy).find((e) => e.class === "monster")
   expect(hydra.name).toBe("an undead hydra")
   expect(hydra.reactions.wounded).toMatch(/heads/)
+  expect(hydra.attacks).toHaveLength(3)
+  expect(hydra.attacks[0][0]).toMatch(/heads/)
   const rng = RandomNumberGenerator.getInstance()
   const state = rng.state
   expect(compileReactions(hydra, false).wounded).toBeUndefined()
@@ -140,7 +142,7 @@ test("the hydra stays hurt after a retreat and starts fresh on replay", () => {
 test("modifiers respect perception, anatomy and the identity of the creature", () => {
   const flame = foe("a fire-breathing undead hydra", "monster")
   expect(creatureTraits(flame)).toMatchObject({ body: "hydra", fireBreathing: true, undead: true })
-  expect(flame.reactions["badly wounded"]).toMatch(/flame/)
+  expect(flame.reactions["badly wounded"]).toMatch(/smoke/i)
   expect(flame.reactions["near defeat"]).toMatch(/heads/)
   expect(foe("the Spider Queen").reactions["near defeat"]).toMatch(/She/)
   expect(foe("a giant spider").reactions["near defeat"]).toMatch(/legs/)

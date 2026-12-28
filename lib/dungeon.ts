@@ -254,7 +254,11 @@ export type EnemyStatus =
 
 export type EnemyCondition = "wounded" | "badly wounded" | "near defeat"
 
+export type EnemyAttack = [hit: string, miss: string]
+
 export type Enemy = Agent & {
+  attacks?: EnemyAttack[]
+  attackIndex?: number
   maxHealth?: number
   reactions?: Partial<Record<EnemyCondition, string>>
   class: "boss" | "monster" | "elite" | "peon"

@@ -1,0 +1,38 @@
+# Bosses and balance
+
+## How bosses are chosen
+
+A boss named in the title always takes precedence. *Monastery of the Immortal Magus* keeps the Immortal Magus, and *Monastery of Karax* keeps Karax. If the title names only the place, the seed chooses a boss suited to that kind of dungeon. A word from the title can supply the adjective when it belongs to Watabou’s boss vocabulary. For example, *Shadowmist Monastery* gets the Shadow Priest.
+
+| Dungeon type | Possible bosses when unnamed |
+| --- | --- |
+| Abbey, basilica, chapel, monastery | Priest, oracle, messiah |
+| Temple, shrine, sanctum | Priest, oracle, god |
+| Library, archive, observatory, asylum | Savant, magus, witch |
+| Castle, palace | King, queen, prince, emperor |
+| House, manor, mansion, hall, halls, chambers | Lord, lady, baron |
+| Fort, fortress, citadel, stronghold, keep, hold, prison | General, knight, lord |
+| Dungeon | Master, baron, knight |
+| Vault | Dragon, knight, magus |
+| Lair, den, maze, labyrinth | Beast, dragon, titan |
+| Catacombs, crypt, tomb, mausoleum, sepulcher, pyramid | Reaper, priest, king, knight |
+
+Burial sites favor undead or immortal bosses. Unrecognized dungeon types use the full boss vocabulary. The [matching rules](../lib/bossThemes.ts) apply to bundled maps and newly generated dungeons.
+
+## Boss difficulty and loot
+
+Every boss starts with 5 health. Search defeated enemies for up to four pieces of equipment moved from the boss to an earlier body. The guard gets no combat bonus from this loot. A named trophy or quest artifact stays in its original location.
+
+When the boss needs extra attack, the dungeon seed picks one of the magical items, glowing items or named prizes the boss still carries. The boss gets 1–3 extra attack from that item. Search the fallen boss to claim it along with its bonus. Look for a label such as **an eldritch katana (+3 attack)** in the loot and your inventory. Ordinary gear can bring you to 5 attack and 6 defense. The special bonus stacks on top of that limit while you carry the item. Allies and temporary effects can still modify your next strike.
+
+## Survival estimates
+
+The [route planner](../scripts/balance/routes.ts) assumes you defeat the enemies in each room you enter before collecting the loot and moving on. It treats cleared rooms as safe to revisit. It does not model fleeing.
+
+The planner sets the loot and bonus before play. It aims for **80% average survival** through the final room on well-prepared routes, with a preferred range of 60–95% per dungeon. It aims two percentage points lower on the initial route because moving loot can open up safer routes. These estimates include misses, damage, healing potions and other enemies in the final room. Actual play can differ, especially on other routes.
+
+When survival odds are similar, the planner favors bosses that take at least three successful hits. If the chance of reaching the final room is at least 80%, it also favors a chance of clearing that room below 95% once there. It still discourages long fights beyond 12 swings against the boss or 16 in the room. These preferences guide equipment choices. A powerful attack can still end a fight early.
+
+## Updating the balance plans
+
+Run `npm run balance` after changing the bundled maps, encounter generation or combat rules. It updates the small `balance` entry in each JSON file. Review and commit these entries with the changes. The normal build skips this calculation. The offline planner keeps up to 256 unfinished routes per step. On a new seed, the Netlify function runs the same scoring rules with a smaller search (32 routes, or 8 above 50 rooms) and caches the result with the export. If the search finds no route, the export retains the original encounter rules. The compiler applies the plan before the browser receives the dungeon.

@@ -179,14 +179,14 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     assert.deepEqual(await styles(latest), [
       ["You attack the cultist", "italic", "400"],
       ["miss", "normal", "700"],
-      ["1/10", "normal", "700"],
+      ["4/10", "normal", "700"],
     ])
     await page.keyboard.press("v")
     await page.locator('.control[data-turn="4"]').first().waitFor()
     assert.deepEqual(await styles(turns.nth(1)), [
       ["You attack the cultist", "normal", "400"],
       ["miss", "normal", "400"],
-      ["1/10", "normal", "400"],
+      ["4/10", "normal", "400"],
     ])
     assert.deepEqual(await latest.locator(".message .outcome").allTextContents(), ["hit", "The cultist is dead."])
     assert.equal(await latest.locator("details .outcome, details .action").count(), 0)
@@ -208,7 +208,7 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     assert.equal(await summaries.first().innerText(), "3 enemies attack as you flee. 1 hits, 2 miss.")
     const summary = summaries.nth(1)
     assert.equal(await attack.innerText(), "Attack a cultist (6 here)")
-    assert.equal(await summary.innerText(), "6 cultists attack. 5 hit, 1 misses.")
+    assert.equal(await summary.innerText(), "6 cultists attack. 4 hit, 2 miss.")
     const health = page.locator(".room-log:last-child .turn:last-of-type .health-message")
     assert.equal(await health.isVisible(), true)
     assert.match(await health.innerText(), /^Health [\d.]+\/10\.$/)
@@ -222,11 +222,13 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     assert.equal(await attack.getAttribute("data-command"), target)
     await attack.tap()
     assert.equal(await attack.innerText(), "Attack a cultist (5 here)")
+    assert.equal(await health.innerText(), "Health 0/10.")
+    assert.notEqual(await attack.getAttribute("data-command"), target)
+    await attack.tap()
     assert.equal(await health.innerText(), "You quaff a potion of healing. Health 10/10. 1 healing potion left.")
     assert.ok((await layout(page)).resultVisible)
-    assert.notEqual(await attack.getAttribute("data-command"), target)
     assert.equal(await summaries.filter({ hasText: "as you flee" }).count(), 1)
-    assert.equal(await summaries.filter({ hasText: "cultists attack" }).count(), 3)
+    assert.equal(await summaries.filter({ hasText: "cultists attack" }).count(), 4)
     await page.locator("#message-scroll").evaluate((el) => {
       el.scrollTop = 0
     })

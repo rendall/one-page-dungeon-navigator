@@ -64,7 +64,6 @@ export type GameState = {
   error?: string
   message: string
   rooms?: RoomState[]
-  isFleeing?: boolean
   examinedId?: number
   healthChanged?: boolean
   potionsUsed?: number
@@ -112,7 +111,6 @@ const clearProps: (keyof GameState)[] = [
   "error",
   "message",
   "end",
-  "isFleeing",
   "examinedId",
   "healthChanged",
   "potionsUsed",
@@ -485,7 +483,7 @@ const handleExit =
 
         if (doesRoomExist)
           return compose(
-            fleeingEnemiesCheck,
+            enemiesAttack, // Each living enemy gets one normal attack before you leave.
             addMessage(`You go ${exit.towards}`),
             addStatusToRoom("visited"),
             moveTo(exit.to)
@@ -664,14 +662,11 @@ export const enemiesAttack: GameStateModifier = (gameState: GameState) => {
   const enemiesHere = agents
     .filter(isEnemy)
     .filter((agent) => agent.room === gameState.id)
-    .filter((agent) => agent.isEnemy)
     .filter((enemy) => !enemy.statuses.includes("dead"))
 
   if (enemiesHere.length === 0) return gameState
 
-  const attacksResults = enemiesHere
-    .map((enemy) => (gameState.isFleeing ? { ...enemy, attack: enemy.attack * 1.5 } : enemy))
-    .map((enemy) => ({ enemy, ...attackBy(enemy, player, enemiesHere.length > 1) }))
+  const attacksResults = enemiesHere.map((enemy) => ({ enemy, ...attackBy(enemy, player, enemiesHere.length > 1) }))
   const enemies = attacksResults.map(({ enemy, result, loss }) => {
     const next = { ...enemy, message: result, attackHit: loss > 0 }
     // Count this opponent's attacks, so retreating and returning continues the sequence.
@@ -700,18 +695,6 @@ export const enemiesAttack: GameStateModifier = (gameState: GameState) => {
     }
     return compose(addMessage("You succumb to the attack and die."))({ ...newGameState, end: true })
   } else return newGameState
-}
-
-const fleeingEnemiesCheck: GameStateModifier = (gameState: GameState) => {
-  const { agents } = gameState
-  const enemiesHere = agents
-    .filter(isEnemy)
-    .filter((agent) => agent.room === gameState.id)
-    .filter((agent) => agent.isEnemy)
-    .filter((enemy) => !enemy.statuses.includes("dead"))
-
-  if (enemiesHere.length === 0) return gameState
-  return enemiesAttack({ ...gameState, isFleeing: true })
 }
 
 const advanceTurn: GameStateModifier = (gameState: GameState) => ({ ...gameState, turn: gameState.turn + 1 })
@@ -870,11 +853,12 @@ const toOutput = (gameState: GameState): GameOutput => {
   ])
   // Only this turn's attacks have a hit flag. Keep attacks from the room
   // we left separate from the occupants and targets of the new room.
-  const retreatAttacks = gameState.isFleeing
-    ? gameState.agents.filter(
-        (agent): agent is Enemy => agent.room !== gameState.id && isEnemy(agent) && agent.attackHit !== undefined
-      )
-    : []
+  const agents: Agent[] = []
+  const retreatAttacks: Enemy[] = []
+  for (const agent of gameState.agents) {
+    if (agent.room === gameState.id) agents.push(agent)
+    else if (isEnemy(agent) && agent.attackHit !== undefined) retreatAttacks.push(agent)
+  }
   const output = {
     message: gameState.message,
     ...(retreatAttacks.length && { retreatAttacks }),
@@ -888,7 +872,7 @@ const toOutput = (gameState: GameState): GameOutput => {
     action: gameState.action,
     exits: room.exits,
     statuses: room.statuses,
-    agents: gameState.agents.filter((agent) => agent.room === gameState.id),
+    agents,
     ...(imperatives && imperatives.length > 0 && { imperatives }),
   }
   return output

@@ -575,13 +575,28 @@ describe("gameLoop good game()", () => {
       expect(input("attack").healthMessage).toBe("Health 5/10.")
     })
 
+    test("repeated retreats give each enemy one normal attack without strengthening either room", () => {
+      // No defense or gear, so both orcs land their normal attacks on every crossing.
+      const input = potionRun([], 1, 2)
+      for (const [direction, from, to, health] of [
+        ["east", 1, 2, 7],
+        ["west", 2, 1, 4],
+        ["east", 1, 2, 1],
+      ] as const) {
+        const entered = input(direction)
+        expect(entered.retreatAttacks).toMatchObject([{ id: from, attack: from, attackHit: true }])
+        expect(entered.agents).toMatchObject([{ id: to, attack: to, attackHit: true }])
+        expect(entered.healthMessage).toBe(`Health ${health}/10.`)
+      }
+    })
+
     test("a potion used while fleeing reports health after the next room's attack", () => {
       const input = potionRun(["a potion of healing", "a potion of healing"], 12, 2)
       const entered = input("east")
       expect(entered.room).toBe(1)
       expect(entered.retreatAttacks).toMatchObject([{ id: 1, attackHit: true, message: "The orc hits you." }])
       expect(entered.agents).toMatchObject([{ id: 2, attackHit: true, message: "The orc hits you." }])
-      expect(entered.healthMessage).toBe("You quaff a potion of healing. Health 7/10. 1 healing potion left.")
+      expect(entered.healthMessage).toBe("You quaff a potion of healing. Health 8/10. 1 healing potion left.")
       expect(input("attack").retreatAttacks).toBeUndefined()
     })
 

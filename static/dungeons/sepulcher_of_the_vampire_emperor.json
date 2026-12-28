@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 904443837,
-  "balance": { "boost": { "item": "a wand", "attack": 1 }, "reward": { "room": 16, "slots": [0, 2] } },
+  "balance": { "boost": { "item": "a wand", "attack": 2 }, "reward": { "room": 1, "slots": [0, 2] } },
   "tags": "tomb,dwelling",
   "title": "Sepulcher of the Vampire Emperor",
   "story": "Since the demise of the Vampire Emperor the sepulcher has changed hands many times. Lately a pack of blood-sucking spiders have made its home here.",

@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1082759455,
-  "balance": { "boost": null, "reward": { "room": 13, "slots": [0, 1, 4] } },
+  "balance": { "boost": { "item": "an eldritch rapier", "attack": 1 }, "reward": { "room": 1, "slots": [0, 1, 4] } },
   "tags": "round,compact",
   "title": "Forbidden Observatory of the Void Magus",
   "story": "For years the observatory of the Void Magus remained deserted. These days it is badly infested by owls. The observatory of the Void Magus is a place of growth of a highly valued specie of blooms.",

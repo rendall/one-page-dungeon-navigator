@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1548363392,
-  "balance": { "boost": { "item": "a glowing helm", "attack": 3 }, "reward": { "room": 4, "slots": [0] } },
+  "balance": { "boost": { "item": "a glowing helm", "attack": 3 } },
   "tags": "treasure,colonnades,deep",
   "title": "Palace of the Jade King",
   "story": "For a long time the palace of the Jade King remained sealed. Recently a fearsome manticore has made its lair here. Rumors say that the palace is rich with treasures of gold and jewels and magical artifacts.",

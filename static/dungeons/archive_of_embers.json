@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1901363378,
-  "balance": { "boost": null, "reward": { "room": 8, "slots": [0, 1, 2, 4] } },
+  "balance": { "boost": { "item": "a magic katana", "attack": 1 }, "reward": { "room": 8, "slots": [0, 1, 2, 4] } },
   "tags": "round,ordered,compact",
   "title": "Archive of Embers",
   "story": "The archive is situated high in the Blackcrown mountain peaks. These days it is overrun with beasts. It is rumored that Kairon, a legendary quill, is still hidden here.",

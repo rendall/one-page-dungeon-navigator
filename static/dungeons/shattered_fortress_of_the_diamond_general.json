@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 237750109,
-  "balance": { "boost": null, "reward": { "room": 1, "slots": [0, 3, 4] } },
+  "balance": { "boost": { "item": "a magic cloak", "attack": 1 }, "reward": { "room": 1, "slots": [0, 2, 3] } },
   "tags": "crumbling",
   "title": "Shattered Fortress of the Diamond General",
   "story": "After being destroyed by a horrible earthquake centuries ago the fortress of the Diamond General remained abandoned. Recently an undead hydra has made its home here.",

@@ -3,7 +3,7 @@
   "seed": 73774690,
   "balance": {
     "boost": { "item": "The Pin of the Undead Reaper", "attack": 3 },
-    "reward": { "room": 5, "slots": [2, 4] }
+    "reward": { "room": 8, "slots": [2, 4] }
   },
   "tags": "wet,tomb,dangerous",
   "title": "Infected Catacombs of the Undead Reaper",

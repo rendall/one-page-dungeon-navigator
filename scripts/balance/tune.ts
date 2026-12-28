@@ -3,7 +3,18 @@ import { Balance, bossGearCount, splitGear } from "../../lib/balance"
 import { DoorType, Enemy, isEnemy, JsonDungeon, Player } from "../../lib/dungeon"
 import { analyzeDungeon, parseDungeon } from "../../lib/parseDungeon"
 import { getRandomElementOf, isMagic } from "../../lib/utilties"
-import { bonuses, encounter, hitsToDefeat, initialHealth, lineup, playerPower, power, strike, survival } from "./combat"
+import {
+  bonuses,
+  encounter,
+  hitsToDefeat,
+  initialHealth,
+  lineup,
+  playerAccuracy,
+  playerPower,
+  power,
+  strike,
+  survival,
+} from "./combat"
 import { defaultWidth, plan, prepare } from "./routes"
 
 type Site = ReturnType<typeof prepare>[number]
@@ -90,10 +101,10 @@ function tune(route: Site[], player: Player, boss: Enemy): Balance {
     for (const target of targets) {
       const { state, hero } = approach(target, reward)
       const reach = survival(state)
-      const { damage, chance } = strike(hero, stats)
+      const { chance, damage } = strike(hero, stats)
       // Boosting the boss's attack changes neither its armor nor its health.
       const hits = hitsToDefeat(boss.health, damage)
-      const swings = hits / chance
+      const swings = hits * playerAccuracy(chance).swings
       for (let attack = 0; attack < variants.length; attack++) {
         const fight = encounter(state, max, hero, variants[attack], final.room.id !== 0)
         const gearCost = 0.002 * (slots.length + attack)

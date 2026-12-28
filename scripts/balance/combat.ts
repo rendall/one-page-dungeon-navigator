@@ -1,4 +1,4 @@
-import { itemBoost, maxArmorBonus, maxAttackBonus } from "../../lib/balance"
+import { accuracyBonus, itemBoost, maxArmorBonus, maxAttackBonus, maxMissStreak } from "../../lib/balance"
 import { Enemy, Mortal, Player } from "../../lib/dungeon"
 import { isArmor, isMagic, isWeapon } from "../../lib/utilties"
 
@@ -37,6 +37,23 @@ export function playerPower(player: Player, attack: number, armor: number): Powe
 export function hitChance(attack: number, defense: number) {
   if (attack <= 0) return 0
   return attack < defense ? attack / (2 * defense) : 1 - defense / (2 * attack)
+}
+
+// Derive A/D from the unmodified hit chance. With a bonus b, integrate
+// min(1, A/D * x + b) over the player's uniform roll x. Once some rolls
+// always hit, the remaining misses form a triangle.
+export function playerAccuracy(chance: number) {
+  const ratio = chance <= 0.5 ? 2 * chance : 0.5 / (1 - chance)
+  const chances = Array.from({ length: maxMissStreak + 1 }, (_, misses) => {
+    const bonus = accuracyBonus(misses)
+    if (!bonus || !chance || chance === 1) return chance
+    return ratio <= 1 - bonus ? chance + bonus : 1 - (1 - bonus) ** 2 / (2 * ratio)
+  })
+  // At the cap the wait is geometric. Each earlier swing costs one turn
+  // plus the remaining wait only if the player misses.
+  let swings = 1 / chances[chances.length - 1]
+  for (let i = chances.length - 2; i >= 0; i--) swings = 1 + (1 - chances[i]) * swings
+  return { chances, swings }
 }
 
 export function strike(attacker: Power, defender: Power) {
@@ -82,6 +99,38 @@ function wounded(index: number, damage: number, width: number) {
   return index - Math.min(damage, (index % width) + 1)
 }
 
+// Track the health distribution for each miss count until the first hit.
+// The next hit starts over at base accuracy, even against the same target.
+function landPlayerHit(state: Health, max: number, losses: number[], chances: number[], enemiesFirst: boolean): Health {
+  const pending = state.slice()
+  const hit = state.map(() => 0)
+  for (let n = 0; n < chances.length - 1; n++) {
+    if (enemiesFirst || n > 0) {
+      // Resolve one volley in place. Damage moves mass only to lower
+      // indices, which have already taken their turn in this pass.
+      for (let i = 0; i < pending.length; i++) {
+        const mass = pending[i]
+        if (!mass) continue
+        pending[i] = mass * losses[0]
+        for (let damage = 1; damage < losses.length; damage++) {
+          const next = wounded(i, damage, max + 1)
+          if (next < 0) break
+          pending[next] += mass * losses[damage]
+        }
+      }
+    }
+    for (let i = 0; i < pending.length; i++) {
+      hit[i] += pending[i] * chances[n]
+      pending[i] *= 1 - chances[n]
+    }
+  }
+
+  // Once accuracy stops increasing, all further attempts have fixed odds.
+  const tail = landHit(pending, max, losses, chances[maxMissStreak])
+  for (let i = 0; i < hit.length; i++) hit[i] += tail[i]
+  return hit
+}
+
 // After each enemy volley the player attempts one hit. A miss restarts
 // the same problem with fewer resources, except when everyone missed.
 // Sum that self-loop geometrically and propagate downward in one pass.
@@ -122,11 +171,12 @@ export function encounter(
   let swings = 0
   for (let i = 0; i < defenders.length; i++) {
     const { chance, damage } = strike(player, defenders[i])
+    const accuracy = playerAccuracy(chance)
     const hits = hitsToDefeat(defenders[i].health, damage)
     const losses = volley(defenders.slice(i), player)
-    swings += hits / chance
+    swings += hits * accuracy.swings
     for (let n = 0; n < hits; n++) {
-      state = landHit(state, max, losses, chance, arrival)
+      state = landPlayerHit(state, max, losses, accuracy.chances, arrival)
       // Killed enemies never retaliate. Remaining foes attack before
       // the next player swing, including the first swing at a new target.
       arrival = true

@@ -1,4 +1,5 @@
-import { CuriousNote, Dungeon, EncounterNote, Enemy, InteractiveNote, isEnemy, Player, Agent } from "./dungeon"
+import type { PlayableDungeon } from "./compiledDungeon"
+import { CuriousNote, EncounterNote, Enemy, InteractiveNote, isEnemy, Player, Agent } from "./dungeon"
 import { equipmentAttack, maxAttackBonus } from "./balance"
 import { price } from "./encounters"
 import type { GameState } from "./gameLoop"
@@ -97,7 +98,7 @@ function smith(player: Player): Outcome {
   }
 }
 
-export function meet(note: EncounterNote, dungeon: Dungeon, state: GameState, noCombat: boolean): Outcome {
+export function meet(note: EncounterNote, dungeon: PlayableDungeon, state: GameState, noCombat: boolean): Outcome {
   const { kind, subject, detail } = note
   const who = capitalize(subject)
   const { player } = state
@@ -223,19 +224,12 @@ export function meet(note: EncounterNote, dungeon: Dungeon, state: GameState, no
       return { message: `${who} draws a rough map in the dust. “${treasureHint(dungeon, state)}”`, after }
     case "read":
       return { message: `You read the ${subject}. “${detail}”`, after: note.text }
-    case "examine": {
-      const { symbol } = note
-      const repeated =
-        symbol && dungeon.notes.some((n) => n.text !== note.text && n.text.toLowerCase().split(/\W+/).includes(symbol))
-      return {
-        message: repeated ? `The ${symbol} appears elsewhere in ${dungeon.title}.` : detail,
-        after: note.after,
-      }
-    }
+    case "examine":
+      return { message: detail, after: note.after }
   }
 }
 
-function alarm(state: GameState, dungeon: Dungeon, message: string): Outcome {
+function alarm(state: GameState, dungeon: PlayableDungeon, message: string): Outcome {
   // A guard shouldn't come through a hidden wall or a gate the player can't open.
   const room = dungeon.rooms.find((room) => room.id === state.id)
   const openDoors = room.exits.filter((exit) => passable(exit, state)).map((exit) => exit.door?.id)
@@ -250,7 +244,7 @@ function alarm(state: GameState, dungeon: Dungeon, message: string): Outcome {
   return { message: `${message} ${capitalize(enemy.name)} rushes in!`, agents }
 }
 
-export function activate(note: CuriousNote, dungeon: Dungeon, state: GameState, noCombat: boolean): Outcome {
+export function activate(note: CuriousNote, dungeon: PlayableDungeon, state: GameState, noCombat: boolean): Outcome {
   const { action, message, object, trigger } = note
   const { player } = state
   if (turnsHostile(action)) {

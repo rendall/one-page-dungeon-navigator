@@ -121,9 +121,13 @@ function createHandler(exportDungeon) {
 }
 
 exports.createHandler = createHandler
-exports.handler = createHandler(async (seed, tags) => {
+async function generatePlanned(seed, tags) {
   const pair = await generate(seed, tags)
   // Chromium is closed by now. Cache the plan with this exact export.
   pair.dungeon.balance = planLiveBalance(pair.dungeon)
   return pair
-})
+}
+
+// Keep the original API available to older pages during the cache transition.
+exports.generatePlanned = generatePlanned
+exports.handler = createHandler(generatePlanned)

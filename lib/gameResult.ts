@@ -1,4 +1,5 @@
-import { DoorType, Dungeon, isInteractive, isEnemy, isItemNote, NoteType } from "./dungeon"
+import type { PlayableDungeon } from "./compiledDungeon"
+import { DoorType, isInteractive, isEnemy, isItemNote, NoteType } from "./dungeon"
 import type { GameOutput, GameState } from "./gameLoop"
 import { interactionRewards } from "./interactions"
 import { isMagic, isTreasure } from "./utilties"
@@ -28,7 +29,7 @@ function isValuable(item: string) {
 
 // Only reveal totals when every objective is complete. Check the original
 // dungeon too, since an undiscovered door has no entry in the player's state.
-function completion(dungeon: Dungeon, state: GameState) {
+function completion(dungeon: PlayableDungeon, state: GameState) {
   const visited = new Map(state.rooms?.map((room) => [room.id, room]))
   let secrets = 0
   for (const room of dungeon.rooms) {
@@ -55,7 +56,7 @@ function completion(dungeon: Dungeon, state: GameState) {
   return { rooms: dungeon.rooms.length, secrets }
 }
 
-export function expeditionProgress(dungeon: Dungeon, state: GameState, artifact?: string) {
+export function expeditionProgress(dungeon: PlayableDungeon, state: GameState, artifact?: string) {
   const enemies = state.agents.filter(isEnemy)
   const living = enemies.filter((enemy) => !enemy.statuses.includes("dead"))
   const boss = enemies.find((enemy) => enemy.class === "boss" && enemy.statuses.includes("dead"))

@@ -1,4 +1,5 @@
-import { DoorType, Dungeon, Exit, Room, isItemNote, isEnemy } from "./dungeon"
+import type { PlayableDungeon } from "./compiledDungeon"
+import { DoorType, Exit, Room, isItemNote, isEnemy } from "./dungeon"
 import type { GameState } from "./gameLoop"
 import { aAn, isMagic, isTreasure, sortExitsClockwise } from "./utilties"
 
@@ -21,7 +22,7 @@ export function passable(exit: Exit, state: GameState): boolean {
   return true
 }
 
-function route(dungeon: Dungeon, state: GameState, target: (room: Room) => boolean, visitedOnly = false) {
+function route(dungeon: PlayableDungeon, state: GameState, target: (room: Room) => boolean, visitedOnly = false) {
   const rooms = new Map(dungeon.rooms.map((room) => [room.id, room]))
   const seen = new Set([state.id])
   const visited = new Set(state.rooms?.map((room) => room.id))
@@ -41,11 +42,11 @@ function route(dungeon: Dungeon, state: GameState, target: (room: Room) => boole
   }
 }
 
-export function wayOut(dungeon: Dungeon, state: GameState) {
+export function wayOut(dungeon: PlayableDungeon, state: GameState) {
   return route(dungeon, state, (room) => room.id === 0, true)?.steps
 }
 
-export function treasureHint(dungeon: Dungeon, state: GameState): string {
+export function treasureHint(dungeon: PlayableDungeon, state: GameState): string {
   const steps = route(dungeon, state, (room) => {
     const notes = state.rooms.find((r) => r.id === room.id)?.notes ?? room.notes
     return notes?.some(
@@ -60,7 +61,7 @@ export function treasureHint(dungeon: Dungeon, state: GameState): string {
   return `For treasure, go ${steps.join(", then ")} and search there.`
 }
 
-function dangerHint(dungeon: Dungeon, state: GameState) {
+function dangerHint(dungeon: PlayableDungeon, state: GameState) {
   const threats = state.agents.filter(isEnemy).filter((a) => !a.statuses.includes("dead"))
   const steps = route(dungeon, state, (room) => threats.some((a) => a.room === room.id))?.steps
   if (!steps) return
@@ -68,13 +69,13 @@ function dangerHint(dungeon: Dungeon, state: GameState) {
   return `Watch your back if you head ${steps[0]}. There's danger that way.`
 }
 
-export function warning(dungeon: Dungeon, state: GameState): string {
+export function warning(dungeon: PlayableDungeon, state: GameState): string {
   return dangerHint(dungeon, state) ?? "The corridors are quiet for now."
 }
 
 // The player already knows the introduction. Let stories and messages point
 // to something they can still discover along a passable route.
-export function discoveryClue(dungeon: Dungeon, state: GameState): string {
+export function discoveryClue(dungeon: PlayableDungeon, state: GameState): string {
   const visited = new Set(state.rooms.map((room) => room.id))
   const next = route(dungeon, state, (room) => room.id !== state.id && !visited.has(room.id))
   if (next) {

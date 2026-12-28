@@ -30,7 +30,7 @@ After webpack finishes, `npm run build` generates a playable HTML page and a 120
 
 Use Node.js 24 and run `npm ci`, then `npm run serve -- --port 3000 --no-open`. On macOS or Windows, set `CHROMIUM_PATH` to the full path of a local Chrome or Chromium executable before starting the server.
 
-Webpack and Netlify both serve `GET /api/dungeon`. A cache miss requires network access to Watabou's generator. The function downloads SVG and JSON from the same browser session. Successful responses request five minutes of browser caching and 90 days of durable Netlify CDN caching per seed and tag combination. Errors are not cached. Canceling stops the browser request, but generation may finish on the server.
+Webpack and Netlify both serve generated maps at `GET /api/v1/dungeon`. A cache miss requires network access to Watabou’s generator. See [Compiling a dungeon](docs/dungeon-compiler.md) for the shared build and generation steps, cache policy and playable format.
 
 Run `npm test -- --runInBand` for offline tests and `npm run build` for the production bundle. Serving the static `dist` directory alone only supports bundled maps.
 
@@ -96,7 +96,7 @@ The planner sets the loot and bonus before play. It aims for **80% average survi
 
 When survival odds are similar, the planner favors bosses that take at least three successful hits. If the chance of reaching the final room is at least 80%, it also favors a chance of clearing that room below 95% once there. It still discourages long fights beyond 12 swings against the boss or 16 in the room. These preferences guide equipment choices. A powerful attack can still end a fight early.
 
-Run `npm run balance` after changing the bundled maps, encounter generation or combat rules. It updates the small `balance` entry in each JSON file. Review and commit these entries with the changes. The normal build skips this calculation. The offline planner keeps up to 256 unfinished routes per step. On a new seed, the Netlify function runs the same scoring rules with a smaller search (32 routes, or 8 above 50 rooms) and caches the result with the export. If the search finds no route, the export retains the original encounter rules. The browser only applies the saved plan.
+Run `npm run balance` after changing the bundled maps, encounter generation or combat rules. It updates the small `balance` entry in each JSON file. Review and commit these entries with the changes. The normal build skips this calculation. The offline planner keeps up to 256 unfinished routes per step. On a new seed, the Netlify function runs the same scoring rules with a smaller search (32 routes, or 8 above 50 rooms) and caches the result with the export. If the search finds no route, the export retains the original encounter rules. The compiler applies the plan before the browser receives the dungeon.
 
 ## Ending an expedition
 

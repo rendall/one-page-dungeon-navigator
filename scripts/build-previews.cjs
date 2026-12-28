@@ -87,7 +87,7 @@ async function buildPreviews() {
   const home = meta["og:url"].content
 
   for (const { seed, file, tags, title } of catalog) {
-    const base = join(dist, "dungeons", file)
+    const base = join(__dirname, "../static/dungeons", file)
     const { story, rects } = JSON.parse(readFileSync(base + ".json", "utf8"))
     await entranceMap(readFileSync(base + ".svg", "utf8"), rects, avatar).toFile(join(previews, seed + ".png"))
 

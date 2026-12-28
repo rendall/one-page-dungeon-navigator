@@ -2,8 +2,8 @@
   "version": "1.2.7",
   "seed": 1919589918,
   "balance": {
-    "boost": { "item": "The Tiara of the Iron Master", "attack": 2 },
-    "reward": { "room": 20, "slots": [2] }
+    "boost": { "item": "The Tiara of the Iron Master", "attack": 1 },
+    "reward": { "room": 18, "slots": [2, 4] }
   },
   "tags": "crumbling,secret,dangerous",
   "title": "Undeground Dungeon of the Iron Master",

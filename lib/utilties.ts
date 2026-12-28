@@ -431,7 +431,7 @@ export class RandomNumberGenerator {
   private static readonly c: number = 1013904223
   private static readonly m: number = 2 ** 32
 
-  private constructor(seed: number) {
+  constructor(seed: number) {
     this.seed = seed
   }
 
@@ -448,6 +448,11 @@ export class RandomNumberGenerator {
   }
 
   public static hasInstance = (): boolean => !!RandomNumberGenerator.instance
+
+  // Resume combat after the compiler has consumed the setup rolls.
+  public get state(): number {
+    return this.seed
+  }
 
   public getNext(): number {
     this.seed = (RandomNumberGenerator.a * this.seed + RandomNumberGenerator.c) % RandomNumberGenerator.m

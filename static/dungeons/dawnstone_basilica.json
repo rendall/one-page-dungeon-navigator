@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1199569388,
-  "balance": { "boost": { "item": "a coin", "attack": 1 }, "reward": { "room": 11, "slots": [0, 5] } },
+  "balance": { "boost": { "item": "a glowing shield", "attack": 2 }, "reward": { "room": 10, "slots": [0, 2] } },
   "tags": "square,colonnades,ordered",
   "title": "Dawnstone Basilica",
   "story": "After being destroyed by a horrible fire years ago the basilica remained abandoned. Recently a pack of sphinxes have made its home here.",

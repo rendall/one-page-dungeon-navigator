@@ -3,7 +3,7 @@ import { Balance, bossGearCount, splitGear } from "../../lib/balance"
 import { DoorType, Enemy, isEnemy, JsonDungeon, Player } from "../../lib/dungeon"
 import { analyzeDungeon, parseDungeon } from "../../lib/parseDungeon"
 import { getRandomElementOf, isMagic } from "../../lib/utilties"
-import { bonuses, encounter, initialHealth, lineup, playerPower, power, strike, survival } from "./combat"
+import { bonuses, encounter, hitsToDefeat, initialHealth, lineup, playerPower, power, strike, survival } from "./combat"
 import { defaultWidth, plan, prepare } from "./routes"
 
 type Site = ReturnType<typeof prepare>[number]
@@ -23,17 +23,25 @@ function choices(boss: Enemy) {
   return Array.from(byBonus.values()).sort((a, b) => a.length - b.length)
 }
 
-// Prefer the 15–70% band. Aim a little below 30% on the original route,
-// since moving loot can open up a better route. Pacing targets are soft.
-function cost(win: number, reach: number, items: number, boost: number, bossSwings: number, roomSwings: number) {
+const targetSurvival = 0.8
+// The planner scores one route. Moving loot opens better routes worth about
+// two percentage points on average when we reevaluate the collection.
+const routeTarget = targetSurvival - 0.02
+
+export function encounterCost(win: number, reach: number, hits: number, bossSwings: number, roomSwings: number) {
+  // Only ask for more danger when the approach itself meets the victory
+  // target. Given arrival, the chance of clearing the final room is win / reach.
+  const easyFinal = reach >= targetSurvival && win / reach > 0.95
+  // Costs are in probability units. A short boss fight counts as eight
+  // percentage points of error, a near-certain final room as four.
   return (
-    Math.abs(win - 0.22) +
-    (win < 0.15 ? 3 : win > 0.7 ? 1 : 0) +
-    0.01 * (items + boost) +
-    0.1 * Math.abs(reach - 0.62) +
-    0.012 * Math.max(0, bossSwings - 12) +
-    0.006 * Math.max(0, roomSwings - 16) +
-    0.001 * roomSwings
+    Math.abs(win - routeTarget) +
+    (win < 0.6 ? 1 : win > 0.95 ? 0.1 : 0) +
+    (hits < 3 ? 0.08 : 0) +
+    (easyFinal ? 0.04 : 0) +
+    0.008 * Math.max(0, bossSwings - 12) +
+    0.004 * Math.max(0, roomSwings - 16) +
+    0.0005 * roomSwings
   )
 }
 
@@ -83,11 +91,13 @@ function tune(route: Site[], player: Player, boss: Enemy): Balance {
       const { state, hero } = approach(target, reward)
       const reach = survival(state)
       const { damage, chance } = strike(hero, stats)
-      // The boost changes only the boss's attacks. Defeat requires health below zero.
-      const swings = (Math.floor(boss.health / damage) + 1) / chance
+      // Boosting the boss's attack changes neither its armor nor its health.
+      const hits = hitsToDefeat(boss.health, damage)
+      const swings = hits / chance
       for (let attack = 0; attack < variants.length; attack++) {
         const fight = encounter(state, max, hero, variants[attack], final.room.id !== 0)
-        const score = cost(survival(fight.state), reach, slots.length, attack, swings, fight.swings)
+        const gearCost = 0.002 * (slots.length + attack)
+        const score = encounterCost(survival(fight.state), reach, hits, swings, fight.swings) + gearCost
         if (score < lowest) {
           lowest = score
           best = { items, attack }

@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1389322162,
-  "balance": { "boost": null, "reward": { "room": 8, "slots": [1, 2] } },
+  "balance": { "boost": { "item": "a magic glaive", "attack": 1 }, "reward": { "room": 13, "slots": [2, 5] } },
   "tags": "square,compact,dangerous",
   "title": "Abandoned Asylum of the Mad Master",
   "story": "The asylum of the Mad Master is situated at the center of a mist-shrouded lake. Currently it is overrun with rats.",

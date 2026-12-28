@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1563316319,
-  "balance": { "boost": { "item": "Ak, a legendary cape", "attack": 2 }, "reward": { "room": 16, "slots": [0, 1, 4] } },
+  "balance": { "boost": null, "reward": { "room": 2, "slots": [0, 1, 2] } },
   "tags": "temple,colonnades,multi-level",
   "title": "Veiled Sanctum of the Moon Oracle",
   "story": "The sanctum of the Moon Oracle is situated at the center of a fog-shrouded lake. Now it is controlled by a party of bandits. Word is that Ak, a legendary cape, is still hidden here.",

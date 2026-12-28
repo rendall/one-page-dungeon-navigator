@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 512864085,
-  "balance": { "boost": null, "reward": { "room": 1, "slots": [1, 3] } },
+  "balance": { "boost": { "item": "a magic spear", "attack": 1 }, "reward": { "room": 5, "slots": [0, 3] } },
   "tags": "spacious,chaotic,dwelling",
   "title": "Hall of the Great Titan",
   "story": "The hall of the Great Titan is situated deep in the snowy plains, away from busy roads. Recently a pack of basilisks have made its lair here.",

@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1632393232,
-  "balance": { "boost": { "item": "an eldritch katana", "attack": 3 } },
+  "balance": { "boost": { "item": "a glowing javelin", "attack": 2 }, "reward": { "room": 1, "slots": [3] } },
   "tags": "secret,square,compact",
   "title": "Duskstar House",
   "story": "After being destroyed by a devastating fire a long time ago the house remained abandoned. Lately an undead hydra has made its home here.",

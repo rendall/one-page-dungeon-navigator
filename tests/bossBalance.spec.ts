@@ -5,8 +5,9 @@ import { Enemy, isEnemy, JsonDungeon, Player } from "../lib/dungeon"
 import { attackBy, game, GameState, handleAttack } from "../lib/gameLoop"
 import { analyzeDungeon, parseDungeon } from "../lib/parseDungeon"
 import { RandomNumberGenerator } from "../lib/utilties"
+import { hitsToDefeat } from "../scripts/balance/combat"
 import { evaluate } from "../scripts/balance/routes"
-import { planBalance, planLiveBalance } from "../scripts/balance/tune"
+import { encounterCost, planBalance, planLiveBalance } from "../scripts/balance/tune"
 import asylum from "../static/dungeons/abandoned_asylum_of_the_mad_master.json"
 import archive from "../static/dungeons/archive_of_embers.json"
 import bloodscar from "../static/dungeons/bloodscar_house.json"
@@ -17,20 +18,42 @@ function manifest(input: JsonDungeon) {
   return createMenaceManifest(analyzeDungeon(dungeon), input.balance)
 }
 
+test("a boss at zero health still needs one more hit", () => {
+  expect(hitsToDefeat(5, 5)).toBe(2)
+  expect(hitsToDefeat(5, 2)).toBe(3)
+  expect(hitsToDefeat(5, 6)).toBe(1)
+})
+
+test("favor three landed hits over two for similar odds, but protect overall survival first", () => {
+  const twoHits = encounterCost(0.8, 1, 2, 5, 8)
+  expect(encounterCost(0.8, 1, 3, 8, 11)).toBeLessThan(twoHits)
+  expect(encounterCost(0.62, 1, 3, 8, 11)).toBeGreaterThan(twoHits)
+  expect(encounterCost(0.98, 1, 3, 8, 11)).toBeGreaterThan(twoHits)
+})
+
+test("discourage near-certain final rooms only after a manageable approach", () => {
+  // Both routes win 80% overall. Only the first gives over 95% odds after arrival.
+  expect(encounterCost(0.8, 0.81, 3, 8, 8)).toBeGreaterThan(encounterCost(0.8, 0.9, 3, 8, 8))
+  expect(encounterCost(0.7, 0.71, 3, 8, 8)).toBe(encounterCost(0.7, 0.9, 3, 8, 8))
+  expect(Number.isFinite(encounterCost(0, 0, 3, 8, 8))).toBe(true)
+})
+
 test("replanning always starts with the original inventory and makes one seeded choice", () => {
-  expect(planBalance(house)).toEqual({ boost: { item: "an eldritch katana", attack: 3 } })
-  expect(planBalance(asylum)).toEqual({ boost: null, reward: { room: 8, slots: [1, 2] } })
-  const expected = { boost: { item: "a magic katana", attack: 2 }, reward: { room: 9, slots: [0, 1, 2, 4] } }
-  expect(planBalance(archive)).toEqual(expected)
-  expect(planLiveBalance({ ...archive, balance: undefined })).toEqual(expected)
-  expect(planBalance({ ...archive, balance: house.balance })).toEqual(expected)
+  const expected = { boost: { item: "a glowing javelin", attack: 2 }, reward: { room: 1, slots: [3] } }
+  expect(house.balance).toEqual(expected)
+  expect(planBalance(house)).toEqual(expected)
+  expect(planLiveBalance({ ...house, balance: undefined })).toEqual(expected)
+  expect(planBalance({ ...house, balance: archive.balance })).toEqual(expected)
+  expect(planBalance(asylum)).toEqual(asylum.balance)
+  expect(planBalance(archive)).toEqual(archive.balance)
 })
 
 test("the evaluator includes the boost, post-fight drops and equipment caps", () => {
-  const { best, encounters } = evaluate(archive)
-  expect(encounters.find((room) => room.room === 9).loot).toContain("a magic sword")
+  const { best, encounters } = evaluate(house)
+  expect(encounters.find((room) => room.room === 1).loot).toContain("an eldritch katana")
   expect(best.fights.at(-1)).toMatchObject({ attack: 5, defense: 6 })
-  expect(best.survival).toBeCloseTo(0.20999, 5)
+  expect(best.survival).toBeCloseTo(0.781175, 5)
+  expect(best.fights.at(-1).risk).toBeGreaterThan(0.05)
 })
 
 test("all bundled plans preserve prizes, the loot supply, guard strength and seeded rolls", () => {
@@ -80,7 +103,7 @@ function start(player: Player, enemy: Enemy): GameState {
 }
 
 test("the guard drops both moved items on the first corpse search only", () => {
-  const { player, agents } = manifest(asylum)
+  const { player, agents } = manifest({ ...asylum, balance: { boost: null, reward: { room: 8, slots: [1, 2] } } })
   const guard = agents.filter(isEnemy).find((e) => e.drops)
   const state = start(player, { ...guard, statuses: ["dead"] })
   const play = game(parseDungeon(asylum), { initGameState: state })
@@ -93,7 +116,7 @@ test("the guard drops both moved items on the first corpse search only", () => {
 })
 
 test("only looting the boss transfers the boost, once, even with a matching item at the cap", () => {
-  const { player, agents } = manifest(house)
+  const { player, agents } = manifest({ ...house, balance: { boost: { item: "an eldritch katana", attack: 3 } } })
   const boss = agents.filter(isEnemy).find((e) => e.class === "boss")
   const ordinary = { ...boss, boost: undefined }
   expect(calculateAttackBonus(boss)).toBe(calculateAttackBonus(ordinary) + 3)
@@ -111,7 +134,8 @@ test("only looting the boss transfers the boost, once, even with a matching item
 })
 
 test("a boosted legendary artifact still counts as recovered under its original name", () => {
-  const { player, agents } = manifest(bloodscar)
+  const boost = { item: "Shedrakaz, a legendary tarot deck", attack: 3 }
+  const { player, agents } = manifest({ ...bloodscar, balance: { ...bloodscar.balance, boost } })
   const boss = agents.filter(isEnemy).find((e) => e.class === "boss")
   const play = game(parseDungeon(bloodscar), { initGameState: start(player, { ...boss, statuses: ["dead"] }) })
   play("init")

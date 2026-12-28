@@ -20,7 +20,7 @@ const potion = "a potion of healing"
 const isKey = (item: string) => item.endsWith("key")
 const doses = (items: string[]) => items.filter((item) => item === potion).length
 
-function roomLoot(room: Room, player: Player, enemies: Enemy[]) {
+export function roomLoot(room: Room, player: Player, enemies: Enemy[]) {
   const items = enemies.flatMap((e) => e.inventory.concat(e.drops ?? []))
   for (const note of room.notes ?? []) {
     if (isItemNote(note)) items.push(...note.items)

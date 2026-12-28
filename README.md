@@ -30,7 +30,7 @@ After webpack finishes, `npm run build` generates a playable HTML page and a 120
 
 Use Node.js 24 and run `npm ci`, then `npm run serve -- --port 3000 --no-open`. On macOS or Windows, set `CHROMIUM_PATH` to the full path of a local Chrome or Chromium executable before starting the server.
 
-Webpack and Netlify both serve `GET /api/dungeon`. A cache miss requires network access to Watabou's generator. The function downloads SVG and JSON from the same browser session. Successful responses request five minutes of browser caching and 90 days of durable Netlify CDN caching per seed and tag combination. Errors are not cached. Canceling stops the browser request, but generation may finish on the server.
+Webpack and Netlify both serve generated maps at `GET /api/v1/dungeon`. A cache miss requires network access to Watabou’s generator. See [Compiling a dungeon](docs/dungeon-compiler.md) for the shared build and generation steps, cache policy and playable format.
 
 Run `npm test -- --runInBand` for offline tests and `npm run build` for the production bundle. Serving the static `dist` directory alone only supports bundled maps.
 
@@ -92,9 +92,11 @@ Every boss starts with 5 health. Search defeated enemies for up to four pieces o
 
 When the boss needs extra attack, the dungeon seed picks one of the magical items, glowing items or named prizes the boss still carries. The boss gets 1–3 extra attack from that item. Search the fallen boss to claim it along with its bonus. Look for a label such as **an eldritch katana (+3 attack)** in the loot and your inventory. Ordinary gear can bring you to 5 attack and 6 defense. The special bonus stacks on top of that limit while you carry the item. Allies and temporary effects can still modify your next strike.
 
-The planner sets the loot and bonus before play. It considers a prepared route, the chance to hit, damage, healing potions and other enemies in the final room. It favors about 12 swings or fewer against the boss and 16 or fewer in the room, with a higher priority on keeping modeled survival between 15% and 70%. Actual play can differ, especially on other routes.
+The planner sets the loot and bonus before play. It aims for **80% average survival** through the final room on well-prepared routes, with a preferred range of 60–95% per dungeon. It aims two percentage points lower on the initial route because moving loot can open up safer routes. These estimates include misses, damage, healing potions and other enemies in the final room. Actual play can differ, especially on other routes.
 
-Run `npm run balance` after changing the bundled maps, encounter generation or combat rules. It updates the small `balance` entry in each JSON file. Review and commit these entries with the changes. The normal build skips this calculation. The offline planner keeps up to 256 unfinished routes per step. On a new seed, the Netlify function runs the same scoring rules with a smaller search (32 routes, or 8 above 50 rooms) and caches the result with the export. If the search finds no route, the export retains the original encounter rules. The browser only applies the saved plan.
+When survival odds are similar, the planner favors bosses that take at least three successful hits. If the chance of reaching the final room is at least 80%, it also favors a chance of clearing that room below 95% once there. It still discourages long fights beyond 12 swings against the boss or 16 in the room. These preferences guide equipment choices. A powerful attack can still end a fight early.
+
+Run `npm run balance` after changing the bundled maps, encounter generation or combat rules. It updates the small `balance` entry in each JSON file. Review and commit these entries with the changes. The normal build skips this calculation. The offline planner keeps up to 256 unfinished routes per step. On a new seed, the Netlify function runs the same scoring rules with a smaller search (32 routes, or 8 above 50 rooms) and caches the result with the export. If the search finds no route, the export retains the original encounter rules. The compiler applies the plan before the browser receives the dungeon.
 
 ## Ending an expedition
 

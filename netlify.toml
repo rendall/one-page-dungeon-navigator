@@ -13,3 +13,8 @@
   from = "/api/dungeon"
   to = "/.netlify/functions/dungeon"
   status = 200
+
+[[redirects]]
+  from = "/api/v1/dungeon"
+  to = "/.netlify/functions/dungeon-v1"
+  status = 200

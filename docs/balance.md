@@ -19,6 +19,12 @@ A boss named in the title always takes precedence. *Monastery of the Immortal Ma
 
 Burial sites favor undead or immortal bosses. Unrecognized dungeon types use the full boss vocabulary. The [matching rules](../lib/bossThemes.ts) apply to bundled maps and newly generated dungeons.
 
+## Accuracy after repeated misses
+
+After you miss the same opponent three times in a row, your fourth swing gets an accuracy bonus. Each further miss increases it by one step, up to four steps. A hit, switching targets or taking another action resets the streak. Enemies get no bonus, and a hit still deals the same damage.
+
+Each step adds 10% of the opponent’s defense power to your attack roll. Against the armored basilisk in *Veiled Sanctum of the Moon Oracle*, starting equipment gives you a 20% chance to hit. After three misses that rises to 30%, then 40%, 50% and finally 60%. Against foes you can already hit easily, each step makes a smaller difference.
+
 ## Boss difficulty and loot
 
 Every boss starts with 5 health. Search defeated enemies for up to four pieces of equipment moved from the boss to an earlier body. The guard gets no combat bonus from this loot. A named trophy or quest artifact stays in its original location.
@@ -29,7 +35,7 @@ When the boss needs extra attack, the dungeon seed picks one of the magical item
 
 The [route planner](../scripts/balance/routes.ts) assumes you defeat the enemies in each room you enter before collecting the loot and moving on. It treats cleared rooms as safe to revisit. It does not model fleeing.
 
-The planner sets the loot and bonus before play. It aims for **80% average survival** through the final room on well-prepared routes, with a preferred range of 60–95% per dungeon. It aims two percentage points lower on the initial route because moving loot can open up safer routes. These estimates include misses, damage, healing potions and other enemies in the final room. Actual play can differ, especially on other routes.
+The planner sets the loot and boss bonus before play. It aims for **80% average survival** through the final room on well-prepared routes, with a preferred range of 60–95% per dungeon. It aims two percentage points lower on the initial route because moving loot can open up safer routes. The [combat evaluator](../scripts/balance/combat.ts) tracks the chance of surviving each counterattack as accuracy rises, then starts again at base accuracy after a hit. It includes healing potions and other enemies in the final room. Actual play can differ, especially on other routes.
 
 When survival odds are similar, the planner favors bosses that take at least three successful hits. If the chance of reaching the final room is at least 80%, it also favors a chance of clearing that room below 95% once there. It still discourages long fights beyond 12 swings against the boss or 16 in the room. These preferences guide equipment choices. A powerful attack can still end a fight early.
 

@@ -3,7 +3,7 @@
   "seed": 975581052,
   "balance": {
     "boost": { "item": "The Box of the Immortal King", "attack": 2 },
-    "reward": { "room": 2, "slots": [0, 2] }
+    "reward": { "room": 20, "slots": [0, 2] }
   },
   "tags": "tomb,colonnades,deep",
   "title": "Eternal Tomb of the Immortal King",

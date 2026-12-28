@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1187490250,
-  "balance": { "boost": { "item": "a cape", "attack": 1 }, "reward": { "room": 11, "slots": [0, 1, 2, 3] } },
+  "balance": { "boost": null, "reward": { "room": 12, "slots": [0, 2, 4] } },
   "tags": "secret,treasure",
   "title": "Hidden Vault of the Diamond Dragon",
   "story": "The vault of the Diamond Dragon is situated high in the Ia mountains. Lately a band of kobolds rediscovered it. Word is that the vault is rich with treasures of magical artifacts and gold.",

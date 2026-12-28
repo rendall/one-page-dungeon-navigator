@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 805340500,
-  "balance": { "boost": null, "reward": { "room": 2, "slots": [1, 3, 4] } },
+  "balance": { "boost": null, "reward": { "room": 2, "slots": [1, 2, 5] } },
   "tags": "dwelling,multi-level",
   "title": "Twilight Keep of the Shadow King",
   "story": "Long after the Shadow King's defeat the keep remained uninhabited. Recently an undead wyvern has made its lair here. It is said that Rai-Argala, a legendary scroll, is still hidden here.",

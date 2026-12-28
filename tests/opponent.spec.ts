@@ -1,13 +1,14 @@
 import { createMenaceManifest } from "../lib/agentKeeper"
 import { compileReactions, creatureTraits } from "../lib/creatureTraits"
 import { Enemy, isEnemy } from "../lib/dungeon"
-import { game, GameState, handleAttack, resetState } from "../lib/gameLoop"
+import { attackBy, game, GameState, handleAttack, resetState } from "../lib/gameLoop"
 import { enemyCondition } from "../lib/opponent"
 import { analyzeDungeon, parseDungeon } from "../lib/parseDungeon"
 import { RandomNumberGenerator } from "../lib/utilties"
 import { actionText } from "../src/actionText"
 import { groupEnemies } from "../src/combat"
 import house from "../static/dungeons/duskstar_house.json"
+import sanctum from "../static/dungeons/veiled_sanctum_of_the_moon_oracle.json"
 
 function foe(name = "the Blind Queen", kind: Enemy["class"] = "boss", health = 5): Enemy {
   const enemy: Enemy = {
@@ -47,6 +48,55 @@ function strike(state: GameState, attack = 1): GameState {
 function target(state: Pick<GameState, "agents">) {
   return groupEnemies(state.agents)[0].target
 }
+
+test("three misses help only the next attacks on that individual, until a hit or another action", () => {
+  const guard = { ...foe("a guard", "peon"), attack: 0, defense: 2 }
+  const state = fight(guard, { ...guard, id: 1 })
+  const play = game(parseDungeon(house), { initGameState: { ...state, turn: 0 } })
+  play("init")
+  // With these rolls 0.15 loses to 0.30, but 0.15 + 0.10 * 2 wins.
+  const rolls = jest.spyOn(RandomNumberGenerator.getInstance(), "getNext").mockReturnValue(0.15)
+  try {
+    const miss = (action: string) => expect(play(action).message).toContain("miss!")
+    for (let i = 0; i < 3; i++) miss("attack 0")
+    for (let i = 0; i < 3; i++) miss("attack 1")
+    play("search")
+    for (let i = 0; i < 3; i++) miss("attack 1")
+    // The default attack picks the same guard as the explicit target.
+    expect(target(play("attack")).health).toBe(guard.health - 1)
+    miss("attack 1")
+  } finally {
+    rolls.mockRestore()
+  }
+})
+
+test("accuracy caps at four steps without buffing enemies, changing damage or rolling again", () => {
+  const { player } = fight()
+  const guard = { ...foe(), defense: 5 }
+  const rolls = jest.spyOn(RandomNumberGenerator.getInstance(), "getNext").mockReturnValue(0.5)
+  try {
+    // At the cap, 0.5 + 2 still only ties 2.5. Ties miss.
+    expect(attackBy(player, guard, false, 20).loss).toBe(0)
+    rolls.mockReturnValue(0.49)
+    expect(attackBy(player, guard, false, 5).loss).toBe(0)
+    expect(attackBy(player, guard, false, 6).loss).toBe(1)
+    expect(attackBy(guard, { ...player, defense: 5 }, false, 6).loss).toBe(0)
+    expect(rolls).toHaveBeenCalledTimes(8)
+  } finally {
+    rolls.mockRestore()
+  }
+})
+
+test("the armored basilisk in the Moon Oracle's sanctum falls on swing twelve", () => {
+  const play = game(parseDungeon(sanctum))
+  for (const command of ["init", "north", "west", "west", "attack", "attack", "search", "north"]) play(command)
+  // Clear the six kobolds before the basilisk, as the default attack does.
+  for (let i = 0; i < 7; i++) expect(play("attack").message).toContain("kobold")
+  const swings = Array.from({ length: 12 }, () => play("attack"))
+  expect(swings.flatMap((s, i) => (s.message.includes("miss!") ? [] : [i + 1]))).toEqual([2, 4, 6, 8, 12])
+  expect(swings[11].message).toContain("The basilisk is dead.")
+  expect(swings.filter((s) => s.healthMessage?.includes("quaff"))).toHaveLength(1)
+})
 
 test("the same hit grows more serious as remaining health falls, independent of overall condition", () => {
   let round = fight(foe("the Blind Queen", "boss", 10))

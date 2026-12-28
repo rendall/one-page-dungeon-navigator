@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1939428334,
-  "balance": { "boost": null, "reward": { "room": 13, "slots": [1] } },
+  "balance": { "boost": { "item": "a glowing cloak", "attack": 1 }, "reward": { "room": 14, "slots": [1] } },
   "tags": "tomb,deep,multi-level",
   "title": "Eternal Tomb of the Immortal God",
   "story": "After being destroyed by a terrible arcane disaster centuries ago the tomb of the Immortal God remained abandoned. Recently a band of cultists rediscovered it. Rumors say that countless treasures of gold and ancient books are stored here.",

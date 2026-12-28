@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 567987557,
-  "balance": { "boost": null, "reward": { "room": 11, "slots": [2, 4] } },
+  "balance": { "boost": null, "reward": { "room": 5, "slots": [0, 4] } },
   "tags": "crumbling,winding,colonnades",
   "title": "Subterranean Maze of the Spider God",
   "story": "After being destroyed in a horrible battle a millenium ago the maze of the Spider God remained abandoned. Recently a party of ogres rediscovered it. Rumors say that countless treasures of gold and maps and charts can be found here.",

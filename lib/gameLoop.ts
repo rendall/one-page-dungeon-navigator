@@ -47,7 +47,7 @@ import {
   toList,
   toThe,
 } from "./utilties"
-import { calculateAttackBonus, calculateDefenseBonus, calculateMagicBonus } from "./balance"
+import { accuracyBonus, calculateAttackBonus, calculateDefenseBonus, calculateMagicBonus } from "./balance"
 import { activate, meet } from "./interactions"
 import { describeHit } from "./opponent"
 import { visibleExits } from "./roomClues"
@@ -68,6 +68,7 @@ export type GameState = {
   healthChanged?: boolean
   potionsUsed?: number
   inventoryGains?: string[]
+  missStreak?: { target: number; count: number }
   player: Player
   agents: Agent[]
   turn: number
@@ -385,7 +386,8 @@ const handleSearch =
     }
   }
 
-export const handleAttack = (gameState: GameState) => {
+// Only another miss against the same living enemy carries the streak forward.
+export const handleAttack = ({ missStreak, ...gameState }: GameState) => {
   const [, toAttackId] = gameState.action.split(" ").map((x) => parseInt(x))
   const agentsHere = gameState.agents.filter((agent) => agent.room === gameState.id)
   const enemiesHere = agentsHere.filter(isEnemy)
@@ -408,14 +410,15 @@ export const handleAttack = (gameState: GameState) => {
   // Consume one-shot modifiers only when a living target is actually attacked.
   const { assistance, nextAttack, ...player } = gameState.player
   const bonus = (assistance ? 2 : 0) + (nextAttack?.bonus ?? 0)
-  const { loss, result } = attackBy({ ...player, attack: player.attack + bonus }, enemy)
+  const misses = missStreak?.target === enemy.id ? missStreak.count : 0
+  const { loss, result } = attackBy({ ...player, attack: player.attack + bonus }, enemy, false, misses)
   gameState = { ...gameState, player }
   if (assistance) gameState = addMessage(`${capitalize(assistance)} helps you strike.`)(gameState)
   if (nextAttack) gameState = addMessage(`The effect of the ${nextAttack.reason} fades as you strike.`)(gameState)
 
   if (loss < 0) throw new Error(`Bad attack result with loss of ${loss}`)
 
-  if (!loss) return addMessage(result)(gameState)
+  if (!loss) return addMessage(result)({ ...gameState, missStreak: { target: enemy.id, count: misses + 1 } })
   const health = enemy.health - loss
 
   if (health < 0) {
@@ -561,6 +564,7 @@ const handleActionFunc =
   (gameState: GameState): GameState => {
     if (gameState === undefined) throw Error("gameState is undefined in handleAction")
     const action = gameState.action.split(" ")[0]
+    if (action !== "attack" && gameState.missStreak) gameState = { ...gameState, missStreak: undefined }
     switch (action) {
       case "east":
       case "west":
@@ -609,7 +613,7 @@ type AttackResult = {
   result: string
 }
 
-export const attackBy = (attacker: Mortal, defender: Mortal, inGroup = false): AttackResult => {
+export const attackBy = (attacker: Mortal, defender: Mortal, inGroup = false, misses = 0): AttackResult => {
   const attackBonus = calculateAttackBonus(attacker)
   const defenseBonus = calculateDefenseBonus(defender)
 
@@ -619,7 +623,9 @@ export const attackBy = (attacker: Mortal, defender: Mortal, inGroup = false): A
   const attack = getRandomNumber() * attackPower
   const defense = getRandomNumber() * defensePower
 
-  const isSuccess = attack > defense
+  // Use the same two rolls. Accuracy never increases damage or enemy attacks.
+  const accuracy = isPlayer(attacker) ? accuracyBonus(misses) : 0
+  const isSuccess = attackPower > 0 && attack + accuracy * defensePower > defense
   const damage = attackPower - defenseBonus < 1 ? 1 : attackPower - defenseBonus
   const loss = isSuccess ? damage : 0
 

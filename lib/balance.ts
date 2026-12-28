@@ -5,6 +5,11 @@ import { isArmor, isMagic, isWeapon } from "./utilties"
 export const maxAttackBonus = 4
 export const maxArmorBonus = 5
 
+// Fraction of the target's defense power added to the player's roll starting
+// on the fourth swing against the same target.
+export const maxMissStreak = 6
+export const accuracyBonus = (misses: number) => 0.1 * Math.max(0, Math.min(misses, maxMissStreak) - 2)
+
 export const calculateMagicBonus = (mortal: Mortal): number =>
   mortal.inventory?.reduce<number>((bonus: number, item: string) => (isMagic(item) ? bonus + 1 : bonus), 0)
 export const itemBoost = ({ inventory, boost }: Mortal) => (boost && inventory.includes(boost.item) ? boost.attack : 0)

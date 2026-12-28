@@ -2,8 +2,8 @@
   "version": "1.2.7",
   "seed": 1737042800,
   "balance": {
-    "boost": { "item": "The Egg of the Cursed Lady", "attack": 3 },
-    "reward": { "room": 2, "slots": [0, 1, 2] }
+    "boost": { "item": "The Egg of the Cursed Lady", "attack": 1 },
+    "reward": { "room": 2, "slots": [1, 2, 4] }
   },
   "tags": "temple,compact,small",
   "title": "Forlorn Chapel of the Cursed Lady",

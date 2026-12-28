@@ -1,7 +1,7 @@
 {
   "version": "1.2.7",
   "seed": 1928471955,
-  "balance": { "boost": null, "reward": { "room": 0, "slots": [2] } },
+  "balance": { "boost": null, "reward": { "room": 3, "slots": [2] } },
   "tags": "wet,dangerous,chaotic",
   "title": "Infected Catacombs of the Zombie Priest",
   "story": "After being destroyed in a terrible battle years ago the catacombs of the Zombie Priest remained abandoned. Recently a pack of beholders have made its lair here. The catacombs of the Zombie Priest are home to a valuable specie of fungi.",

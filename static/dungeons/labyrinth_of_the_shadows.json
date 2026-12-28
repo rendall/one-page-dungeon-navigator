@@ -2,8 +2,8 @@
   "version": "1.2.7",
   "seed": 1008358264,
   "balance": {
-    "boost": { "item": "Kos-Kann, a legendary doll", "attack": 1 },
-    "reward": { "room": 5, "slots": [0, 1, 3] }
+    "boost": { "item": "Kos-Kann, a legendary doll", "attack": 2 },
+    "reward": { "room": 1, "slots": [0, 1, 3] }
   },
   "tags": "winding,large",
   "title": "Labyrinth of the Shadows",

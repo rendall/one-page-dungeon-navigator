@@ -39,20 +39,20 @@ test("discourage near-certain final rooms only after a manageable approach", () 
 })
 
 test("replanning always starts with the original inventory and makes one seeded choice", () => {
-  const expected = { boost: { item: "a glowing javelin", attack: 2 }, reward: { room: 1, slots: [3] } }
-  expect(house.balance).toEqual(expected)
-  expect(planBalance(house)).toEqual(expected)
-  expect(planLiveBalance({ ...house, balance: undefined })).toEqual(expected)
-  expect(planBalance({ ...house, balance: archive.balance })).toEqual(expected)
-  expect(planBalance(asylum)).toEqual(asylum.balance)
+  const expected = { boost: { item: "a magic glaive", attack: 1 }, reward: { room: 13, slots: [2, 5] } }
+  expect(asylum.balance).toEqual(expected)
+  expect(planBalance(asylum)).toEqual(expected)
+  expect(planLiveBalance({ ...asylum, balance: undefined })).toEqual(expected)
+  expect(planBalance({ ...asylum, balance: archive.balance })).toEqual(expected)
+  expect(planBalance(house)).toEqual(house.balance)
   expect(planBalance(archive)).toEqual(archive.balance)
 })
 
 test("the evaluator includes the boost, post-fight drops and equipment caps", () => {
-  const { best, encounters } = evaluate(house)
-  expect(encounters.find((room) => room.room === 1).loot).toContain("an eldritch katana")
+  const { best, encounters } = evaluate(asylum)
+  expect(encounters.find((room) => room.room === 13).loot).toContain("an eldritch shield")
   expect(best.fights.at(-1)).toMatchObject({ attack: 5, defense: 6 })
-  expect(best.survival).toBeCloseTo(0.781175, 5)
+  expect(best.survival).toBeCloseTo(0.8284425, 5)
   expect(best.fights.at(-1).risk).toBeGreaterThan(0.05)
 })
 

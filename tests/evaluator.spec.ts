@@ -7,6 +7,7 @@ import {
   initialHealth,
   landHit,
   lineup,
+  playerAccuracy,
   power,
   strike,
   survival,
@@ -51,6 +52,28 @@ test("at zero health, repeated mutual misses form a geometric series", () => {
   // Both hit half the time. The side that attacks first wins two thirds.
   expect(survival(landHit([1], 0, [0.5, 0.5], 0.5))).toBeCloseTo(1 / 3, 12)
   expect(survival(landHit([1], 0, [0.5, 0.5], 0.5, false))).toBeCloseTo(2 / 3, 12)
+})
+
+test("the armored basilisk starts at 20% and reaches 60% after six misses", () => {
+  const { chances, swings } = playerAccuracy(hitChance(2, 5))
+  expect(chances.map((p) => Math.round(100 * p))).toEqual([20, 20, 20, 30, 40, 50, 60])
+  expect(5 * swings).toBeCloseTo(18.52, 2)
+  // When the player's roll can already exceed defense, only some rolls benefit.
+  expect(playerAccuracy(hitChance(2, 1)).chances[3]).toBeCloseTo(0.7975)
+  expect(playerAccuracy(hitChance(0, 1)).chances.every((p) => p === 0)).toBe(true)
+})
+
+test("only survivors of each counterattack get the next accuracy bonus", () => {
+  // Every counterattack deals one damage. At three health we get four
+  // swings if we go first, but only three if the enemy strikes on entry.
+  const start = initialHealth(3, 3, 0)
+  const hero = { attack: 2, defense: 0, armor: 0 }
+  const enemy = [{ attack: 1, defense: 5, armor: 0, health: 0 }]
+  const first = encounter(start, 3, hero, enemy, false)
+  const second = encounter(start, 3, hero, enemy)
+  expect(survival(first.state)).toBeCloseTo(1 - 0.8 ** 3 * 0.7, 12)
+  expect(survival(second.state)).toBeCloseTo(1 - 0.8 ** 3, 12)
+  expect(start).toEqual([0, 0, 0, 1])
 })
 
 test("a volley can spend only one potion, and defeated foes stop attacking", () => {
@@ -110,9 +133,10 @@ test("Duskstar House offers a potion detour without an early weapon upgrade", ()
   expect(result.direct.fights.map((f) => f.room)).toEqual([1, 5])
   expect(result.best.fights.map((f) => f.room)).toEqual([2, 1, 5])
   const hydra = result.best.fights[1]
-  expect(hydra).toMatchObject({ attack: 2, defense: 2, swings: 30 })
+  expect(hydra).toMatchObject({ attack: 2, defense: 2 })
+  expect(hydra.swings).toBeCloseTo(20.263, 3)
   expect(hydra.potions).toBeCloseTo(4, 2)
-  expect(result.direct.survival).toBeCloseTo(0.08029, 4)
-  expect(result.best.survival).toBeCloseTo(0.33983, 4)
+  expect(result.direct.survival).toBeCloseTo(0.17193, 4)
+  expect(result.best.survival).toBeCloseTo(0.61081, 4)
   expect(result.withoutSecrets).toBe(result.best.survival)
 })

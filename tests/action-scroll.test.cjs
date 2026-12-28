@@ -129,7 +129,7 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     ])
     const boxes = await lines.evaluateAll((lines) => lines.map((line) => line.getBoundingClientRect()))
     assert.ok(boxes[0].bottom < boxes[1].top && boxes[1].bottom < boxes[2].top)
-    assert.ok(boxes[2].bottom < (await room.locator("summary").boundingBox()).y)
+    assert.ok(boxes[2].bottom < (await room.locator("summary").first().boundingBox()).y)
     const entry = await layout(page)
     assert.ok(entry.description >= 0 && entry.description <= 12)
     assert.ok(entry.resultVisible)
@@ -204,7 +204,9 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
   await t.test("six enemies share a target button and expandable results without spending a turn", async (t) => {
     const page = await enter(t, browser, "hidden_abbey_of_the_black_prince", "2")
     const attack = page.locator('[data-command^="attack "]')
-    const summary = page.locator("summary").first()
+    const summaries = page.locator("summary")
+    assert.equal(await summaries.first().innerText(), "3 enemies attack as you flee. 1 hits, 2 miss.")
+    const summary = summaries.nth(1)
     assert.equal(await attack.innerText(), "Attack a cultist (6 here)")
     assert.equal(await summary.innerText(), "6 cultists attack. 5 hit, 1 misses.")
     const health = page.locator(".room-log:last-child .turn:last-of-type .health-message")
@@ -223,7 +225,8 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     assert.equal(await health.innerText(), "You quaff a potion of healing. Health 10/10. 1 healing potion left.")
     assert.ok((await layout(page)).resultVisible)
     assert.notEqual(await attack.getAttribute("data-command"), target)
-    assert.equal(await page.locator("details").count(), 3)
+    assert.equal(await summaries.filter({ hasText: "as you flee" }).count(), 1)
+    assert.equal(await summaries.filter({ hasText: "cultists attack" }).count(), 3)
     await page.locator("#message-scroll").evaluate((el) => {
       el.scrollTop = 0
     })
@@ -231,12 +234,57 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     assert.equal(await page.locator(".controls").count(), 1)
   })
 
+  await t.test("leaving the Dawnstone Basilica gate explains the potion in the new room", async (t) => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+    t.after(() => page.close())
+    page.setDefaultTimeout(5000)
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url())
+      if (url.origin !== "http://localhost") return route.abort()
+      return route.fulfill({ path: "dist" + url.pathname })
+    })
+    await page.goto("http://localhost/index.html?seed=1199569388")
+    await page.locator("#avatar").waitFor()
+    let turn = 1
+    const move = async (key) => {
+      await page.keyboard.press(key)
+      await page.locator(`.control[data-turn="${++turn}"]`).first().waitFor()
+    }
+    for (const key of ["ArrowUp", "ArrowLeft", "ArrowDown", "ArrowLeft", "u", "ArrowDown"]) await move(key)
+    const room = page.locator(".room-log:last-child")
+    assert.equal(await room.locator(".health-message").innerText(), "Health 7/10.")
+    await move("ArrowUp")
+    assert.match(await room.locator(".description").innerText(), /THIS BASILICA IS THE BEST/)
+    const summary = room.locator("summary")
+    assert.equal(await summary.innerText(), "5 enemies attack as you flee. 3 hit, 2 miss.")
+    assert.equal(
+      await room.locator(".health-message").innerText(),
+      "You quaff a potion of healing. Health 10/10. 1 healing potion left."
+    )
+    assert.ok((await layout(page)).resultVisible)
+    assert.equal(await room.locator('[data-command^="attack "]').count(), 0)
+    await summary.tap()
+    assert.deepEqual(await room.locator("details[open] .agent-message").allInnerTexts(), [
+      "The sphinx — A lunge knocks the wind out of you.",
+      "The Iron Prophet hits you.",
+      "The Iron Templar hits you.",
+      "The thug misses.",
+      "The thug misses.",
+    ])
+    await summary.tap()
+    await move("x")
+    assert.equal(await room.locator("summary").count(), 1)
+    assert.equal(await room.locator(".health-message").count(), 1)
+  })
+
   await t.test("different enemies keep separate controls and an overflowing turn starts with the result", async (t) => {
     const page = await enter(t, browser, "chambers_of_the_red_master", "1", 320, 480)
     const attack = page.locator('[data-command^="attack "]')
     assert.equal(await attack.count(), 2)
     const room = page.locator(".room-log:last-child")
-    assert.match(await room.locator(".turn > .agent-message").innerText(), /^The dragon — /)
+    const messages = await room.locator(".turn > .agent-message").allInnerTexts()
+    assert.equal(messages[0], "As you flee, the orc misses.")
+    assert.match(messages[1], /^The dragon — /)
     assert.match(await room.locator("summary").innerText(), /^7 orcs attack/)
     const entry = await layout(page)
     assert.ok(entry.description >= 0 && entry.description <= 12)

@@ -79,6 +79,7 @@ export type GameOutput = {
   finish?: "victory" | "complete"
   action: Action // This is the last action of the user
   healthMessage?: string
+  retreatAttacks?: Enemy[]
   inventoryGains?: string[]
   message: string
   agents: Agent[]
@@ -867,8 +868,16 @@ const toOutput = (gameState: GameState): GameOutput => {
     note.imperative,
     `use ${note.id}`,
   ])
+  // Only this turn's attacks have a hit flag. Keep attacks from the room
+  // we left separate from the occupants and targets of the new room.
+  const retreatAttacks = gameState.isFleeing
+    ? gameState.agents.filter(
+        (agent): agent is Enemy => agent.room !== gameState.id && isEnemy(agent) && agent.attackHit !== undefined
+      )
+    : []
   const output = {
     message: gameState.message,
+    ...(retreatAttacks.length && { retreatAttacks }),
     ...(gameState.inventoryGains && { inventoryGains: gameState.inventoryGains }),
     ...(gameState.healthChanged && !gameState.end && { healthMessage: healthMessage(gameState) }),
     room: gameState.id,

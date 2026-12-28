@@ -2,7 +2,7 @@ import type { Enemy } from "../lib/dungeon"
 import { enemyCondition } from "../lib/opponent"
 import type { GameOutput } from "../lib/gameLoop"
 import { formatDungeonText } from "../lib/dungeonText"
-import { capitalize, toThe } from "../lib/utilties"
+import { capitalize, deCapitalize, toThe } from "../lib/utilties"
 import { attackSummary, groupEnemies } from "./combat"
 import { actionText } from "./actionText"
 
@@ -36,6 +36,20 @@ function showCondition(element: HTMLElement, enemy: Enemy, groupTarget: boolean)
   if (!condition) return
   const label = groupTarget ? "Target " + condition : capitalize(condition)
   element.append(" · ", textElement("span", label, "enemy-condition"))
+}
+
+function showRetreat(turn: HTMLElement, attackers: Enemy[]) {
+  if (attackers.length === 1) {
+    const [enemy] = attackers
+    // Compiled solo attacks omit the name. Ordinary hits already include it.
+    const from = enemy.attacks?.length ? " " + toThe(enemy.name) : ""
+    turn.append(textElement("p", `As you flee${from}, ${deCapitalize(enemy.message)}`, "agent-message"))
+    return
+  }
+  const details = document.createElement("details")
+  details.append(textElement("summary", attackSummary(attackers, true)))
+  for (const enemy of attackers) details.append(textElement("p", enemy.message, "agent-message"))
+  turn.append(details)
 }
 
 function showAttacks(turn: HTMLElement, groups: EnemyGroups) {
@@ -146,6 +160,9 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
     if (notice.warning) latest.append(textElement("p", notice.warning, "error"))
     if (notice.help) latest.insertAdjacentHTML("beforeend", instructions)
 
+    // Keep the cause of any damage visible with the health update, even
+    // when the movement line has scrolled above the new room description.
+    if (result.retreatAttacks) showRetreat(latest, result.retreatAttacks)
     const groups = groupEnemies(result.agents)
     showAttacks(latest, groups)
     if (result.healthMessage) {

@@ -579,7 +579,10 @@ describe("gameLoop good game()", () => {
       const input = potionRun(["a potion of healing", "a potion of healing"], 12, 2)
       const entered = input("east")
       expect(entered.room).toBe(1)
+      expect(entered.retreatAttacks).toMatchObject([{ id: 1, attackHit: true, message: "The orc hits you." }])
+      expect(entered.agents).toMatchObject([{ id: 2, attackHit: true, message: "The orc hits you." }])
       expect(entered.healthMessage).toBe("You quaff a potion of healing. Health 7/10. 1 healing potion left.")
+      expect(input("attack").retreatAttacks).toBeUndefined()
     })
 
     test("two lethal attacks during a move report both potions and the final count", () => {
@@ -589,6 +592,15 @@ describe("gameLoop good game()", () => {
 
     test("misses do not repeat health information", () => {
       expect(potionRun([], 0)("attack").healthMessage).toBeUndefined()
+    })
+
+    test("a missed attack while leaving is reported once, only on a successful move", () => {
+      const input = potionRun([], 0)
+      expect(input("west").retreatAttacks).toBeUndefined()
+      const entered = input("east")
+      expect(entered.retreatAttacks).toMatchObject([{ id: 1, attackHit: false, message: "The orc misses." }])
+      expect(entered.healthMessage).toBeUndefined()
+      expect(input("search").retreatAttacks).toBeUndefined()
     })
 
     test("fleeing combat", () => {
@@ -633,6 +645,8 @@ describe("gameLoop good game()", () => {
       expect(eastOutput.room).toBe(0)
       expect(eastOutput.end).toBe(true)
       expect(eastOutput.message).toContain("You succumb to the attack and die.")
+      expect(eastOutput.retreatAttacks).toBeUndefined()
+      expect(eastOutput.agents.filter((agent) => agent.attackHit)).toHaveLength(10)
     })
   })
 

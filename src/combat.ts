@@ -17,11 +17,13 @@ export function groupEnemies(agents: Agent[]) {
   }))
 }
 
-export function attackSummary(attackers: Enemy[]): string {
+export function attackSummary(attackers: Enemy[], fleeing = false): string {
   const count = attackers.length
   const hits = attackers.filter((enemy) => enemy.attackHit).length
   const misses = count - hits
-  const intro = `${count} ${pluralize(deAAn(attackers[0].name))} attack.`
+  const intro = fleeing
+    ? `${count} enemies attack as you flee.`
+    : `${count} ${pluralize(deAAn(attackers[0].name))} attack.`
   if (!hits) return intro + " All miss."
   if (!misses) return intro + " All hit."
   return `${intro} ${hits} ${hits === 1 ? "hits" : "hit"}, ${misses} ${misses === 1 ? "misses" : "miss"}.`

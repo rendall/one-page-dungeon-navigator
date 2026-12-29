@@ -123,7 +123,7 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     const room = page.locator(".room-log:last-child")
     const lines = room.locator(".description > p")
     assert.deepEqual(await lines.allInnerTexts(), [
-      "You are in a 5m x 3m room.",
+      "A narrow chamber.",
       "A fresco adorns the wall.",
       "Six cultists are here.",
     ])

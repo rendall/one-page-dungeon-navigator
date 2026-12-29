@@ -70,9 +70,9 @@ test("the room, visible features and living opponents each get a line", () => {
     ],
     [guard, { ...guard, id: 9 }]
   )
-  expect(input("init").description).toBe("You are in a 3m x 3m square room.")
+  expect(input("init").description).toBe("A small square room.")
   expect(input("east").description.split("\n")).toEqual([
-    "You are in a 3m x 3m square room. Here is a rear entrance into the keep.",
+    "A small square room. Here is a rear entrance into the keep.",
     "A fresco adorns the wall. A smuggler, shaking out of fear.",
     "Two orcs are here.",
   ])
@@ -81,15 +81,15 @@ test("the room, visible features and living opponents each get a line", () => {
 test("hidden secrets never leave a blank line, with or without opponents", () => {
   const secret = "A large pile of rubble hides a staff and some gold."
   const input = play([secret], [], [secret], [guard])
-  expect(input("init").description).toBe("You are in a 3m x 3m square room.")
-  expect(input("east").description).toBe("You are in a 3m x 3m square room.\nAn orc is here.")
+  expect(input("init").description).toBe("A small square room.")
+  expect(input("east").description).toBe("A small square room.\nAn orc is here.")
 })
 
 test("searchable bodies stay with the room contents when enemies are still alive", () => {
   const input = play([], [], [smith], [guard, { ...guard, id: 9, statuses: ["dead"] }])
   input("init")
   expect(input("east").description.split("\n")).toEqual([
-    "You are in a 3m x 3m square room.",
+    "A small square room.",
     "A smith, sleeping on the ground. A corpse of an orc is here.",
     "An orc is here.",
   ])
@@ -273,7 +273,7 @@ test("messages, visions and conversations follow exploration instead of repeatin
   )
   input("init")
   const clue = input("use 0").message
-  expect(clue).toContain("Go east to reach a square room you haven't explored.")
+  expect(clue).toContain("Go east to reach a small square room you haven't explored.")
   expect(clue).not.toMatch(/wolves|gold/)
   input("east")
   expect(input("use").message).toContain("Search this very room for treasure.")
@@ -642,4 +642,28 @@ test("a request for a key can't cost the player a gate key", () => {
   input("init")
   expect(input("use").message).toContain("keep the key")
   expect(input("info").message).toContain("You now have a key.")
+})
+
+test.each([
+  [3, "three"],
+  [4, "four"],
+] as const)("a %i-key gate opens once and stays open from both sides", (n, count) => {
+  const notes = [`A massive ironclad gate with ${count} keyholes to the east.`]
+  const locked = play(notes, [], [], [], DoorType.double)
+  expect(locked("init").description).toContain(
+    `A massive ironclad gate bars the way east. Set into its face are ${count} keyholes.`
+  )
+  const failed = locked("east")
+  expect(failed.room).toBe(0)
+  expect(failed.message).toContain("locked")
+  expect(failed.description).not.toContain("bars the way")
+  const input = play(notes, Array(n).fill("a key"), [], [], DoorType.double)
+  input("init")
+  const opened = input("east")
+  expect(opened.message).toContain(`The last of the ${count} keys turns. The gate grinds open.`)
+  expect(opened.exits[0].description).toContain("open double doors")
+  const back = input("west")
+  expect(back.description).toContain("The massive ironclad gate to the east stands open.")
+  expect(back.description).not.toMatch(/bars|keyholes/)
+  expect(input("east").message).not.toContain("grinds open")
 })

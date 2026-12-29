@@ -411,7 +411,7 @@ test("poison coats the weapon, mind reading only points down open passages", () 
 
 test("a fatal hit on arrival still describes the destination", () => {
   const { input } = play([], [{ ...orc, room: 1, attack: 20 }])
-  expect(input("east")).toMatchObject({ end: true, room: 1, description: expect.stringContaining("You are in") })
+  expect(input("east")).toMatchObject({ end: true, room: 1, description: expect.stringContaining("A small square room.") })
 })
 
 test.each([

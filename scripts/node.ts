@@ -1,4 +1,4 @@
-import { actions, Dungeon, exitDirections, isAction } from "../lib/dungeon"
+import { actions, Dungeon, exitDirections, isAction, TurnEffect } from "../lib/dungeon"
 import { inspect } from "util"
 import { readdir, readFile } from "fs"
 import { extname, join as pathjoin } from "path"
@@ -86,7 +86,7 @@ const gameLoop = async (dungeon: Dungeon): Promise<void> => {
     turn: 0,
   }
 
-  const print = (text: string) => console.info(formatDungeonText(text))
+  const print = (text: TurnEffect) => console.info(formatDungeonText(Array.isArray(text) ? text.join("\n") : text))
   const welcome: GameOutput = inputToGame("init")
   print(welcome.message)
   print(welcome.description)

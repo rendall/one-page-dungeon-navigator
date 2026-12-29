@@ -24,6 +24,7 @@ import {
   isEnemy,
   MortalStatus,
   EnemyStatus,
+  TurnEffect,
   isItemNote,
   Player,
 } from "./dungeon"
@@ -71,7 +72,7 @@ export type GameState = {
   potionsUsed?: number
   greaterUsed?: number
   magic?: MagicState
-  effects?: string[]
+  effects?: TurnEffect[]
   skipResponse?: boolean
   inventoryGains?: string[]
   missStreak?: { target: number; count: number }
@@ -86,7 +87,7 @@ export type GameOutput = {
   action: Action // This is the last action of the user
   healthMessage?: string
   retreatAttacks?: Enemy[]
-  effects?: string[]
+  effects?: TurnEffect[]
   inventoryGains?: string[]
   message: string
   agents: Agent[]

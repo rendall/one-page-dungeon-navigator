@@ -44,6 +44,14 @@ test("all built maps reproduce their source games, including replay", (t) => {
     const base = "dist/" + dungeonDirectory + "/" + file
     const json = readFileSync(base + ".json", "utf8")
     const compiled = JSON.parse(json)
+    const scenes = compiled.manifest.agents.filter((enemy) => enemy.death)
+    assert.equal(scenes.length, 1, file)
+    assert.equal(scenes[0].class, "boss", file)
+    assert.equal(scenes[0].death.length, 2, file)
+    assert.ok(
+      scenes[0].death.every((line) => typeof line === "string" && line.trim()),
+      file
+    )
     assert.equal(json, JSON.stringify(expected.dungeon), file)
     assert.equal(readFileSync(base + ".svg", "utf8"), expected.svg, file)
     assert.equal(Object.keys(compiled.map.centers).length, compiled.rooms.length)

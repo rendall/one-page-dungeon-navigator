@@ -176,6 +176,11 @@ export const isOpposite = (to: Rect, from: Rect, door: Door): boolean => {
 const isInside = (pos: { x: number; y: number }, rect: Rect) =>
   pos.x >= rect.x && pos.x < rect.x + rect.w && pos.y >= rect.y && pos.y < rect.y + rect.h
 
+const roomFeatures = (dungeon: JsonDungeon, room: Rect) => ({
+  columns: dungeon.columns.filter((column) => isInside(column, room)),
+  water: dungeon.water.filter((tile) => isInside(tile, room)),
+})
+
 const getDir = <T extends Rect>(from: T | undefined, to: T): "north" | "south" | "east" | "west" => {
   if (!is1x1(to)) {
     console.error(`Unexpected argument to getDir ${to}`)
@@ -239,8 +244,7 @@ export const parseDungeon = (dungeon: JsonDungeon): Dungeon => {
           note.detail = `The ${symbol} appears elsewhere in ${dungeon.title}.`
         }
       }
-      const columns = dungeon.columns.filter((column) => isInside(column, fullRoom))
-      const water = dungeon.water.filter((column) => isInside(column, fullRoom))
+      const { columns, water } = roomFeatures(dungeon, fullRoom)
       const exits: Exit[] = getAdjacent(fullRoom, rectsWithId)
         .map((exit) => {
           const door = getDoor(exit)
@@ -544,6 +548,8 @@ export const analyzeDungeon = (dungeon: Dungeon) => {
   return {
     title,
     story,
+    seed: dungeon.seed,
+    roomFeatures: (room: Rect) => roomFeatures(dungeon, room),
     bossName,
     deadBoss,
     monsterName,

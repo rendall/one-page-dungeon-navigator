@@ -83,9 +83,13 @@ function fight(state: GameState) {
       r.id === current.id ? { ...r, statuses: r.statuses.filter((s) => s !== "searched") } : r
     )
     if (current.missStreak?.target === id) delete current.missStreak
-    const death = `${capitalize(nameOf(enemy))} is dead.`
-    if (direct) current.message += " " + death
-    else effects.push(death)
+    // Keep a boss's final moments beside the effect that killed it, even mid-chain.
+    if (enemy.class === "boss" && enemy.death) effects.push(enemy.death)
+    else {
+      const death = `${capitalize(nameOf(enemy))} is dead.`
+      if (direct) current.message += " " + death
+      else effects.push(death)
+    }
 
     if (ready("unholy") && !magic.empowered) {
       magic.empowered = true

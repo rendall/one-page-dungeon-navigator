@@ -4,6 +4,7 @@
 
 import { Enemy, Room, Agent, Mortal, EnemyStatus, Player, DoorType } from "./dungeon"
 import { bossArrival } from "./roomProse"
+import { compileBossDeath } from "./bossDeath"
 import { creatureFollowers } from "./bossThemes"
 import { compileAttacks } from "./creatureAttacks"
 import { compileReactions } from "./creatureTraits"
@@ -347,7 +348,12 @@ const placeEnemies = (dungeonAnalysis: DungeonAnalysis, adversaryAnalysis: Adver
     switch (enemy.class) {
       case "boss": {
         // Boss is always in the ending room if it exists, otherwise the highest id room with area 9 or more
-        const boss = { ...enemy, room: bossRoom.id, arrival: bossArrival(enemy.name, bossRoom, dungeonAnalysis.title) }
+        const boss = {
+          ...enemy,
+          room: bossRoom.id,
+          arrival: bossArrival(enemy.name, bossRoom, dungeonAnalysis.title),
+          death: compileBossDeath(enemy, bossRoom, dungeonAnalysis),
+        }
         return [...placedEnemies, boss]
       }
 

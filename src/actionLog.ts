@@ -175,7 +175,15 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
     // Keep the cause of any damage visible with the health update, even
     // when the movement line has scrolled above the new room description.
     if (result.retreatAttacks) showRetreat(latest, result.retreatAttacks)
-    result.effects?.forEach((effect) => latest.append(textElement("p", effect, "message")))
+    for (const effect of result.effects ?? []) {
+      if (typeof effect === "string") latest.append(textElement("p", effect, "message"))
+      else {
+        const scene = document.createElement("div")
+        scene.className = "boss-death"
+        scene.append(textElement("p", effect[0]), textElement("p", effect[1]))
+        latest.append(scene)
+      }
+    }
     const groups = groupEnemies(result.agents)
     showAttacks(latest, groups)
     if (result.healthMessage) {

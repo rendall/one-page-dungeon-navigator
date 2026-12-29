@@ -57,18 +57,32 @@ test("finishing and replaying an expedition keeps incomplete results spoiler-fre
   const finish = page.locator(".finish-expedition")
   const attack = page.locator('[data-command^="attack "]')
   const search = page.locator('[data-command="x"]')
+  const scene = page.locator(".boss-death")
+  const boss = compileDungeon(dungeon, svg).dungeon.manifest.agents.find((a) => a.class === "boss")
   async function defeatBoss() {
     await page.locator("#avatar").waitFor()
     await page.keyboard.press("x")
     await page.keyboard.press("ArrowRight")
     await attack.first().waitFor()
+    assert.equal(await scene.count(), 0)
     for (let turn = 0; turn < 20 && (await attack.count()); turn++) await page.keyboard.press("v")
     assert.equal(await attack.count(), 0)
+    assert.equal(await scene.count(), 1)
+    assert.deepEqual(await scene.locator("p").allTextContents(), boss.death)
+    assert.ok(
+      await scene.evaluate((el) => {
+        const bounds = el.getBoundingClientRect()
+        const log = el.closest("#message-scroll").getBoundingClientRect()
+        return bounds.top >= log.top - 1 && bounds.bottom <= log.bottom + 1
+      })
+    )
     assert.equal(await finish.count(), 0)
   }
 
   await defeatBoss()
   await search.tap()
+  assert.equal(await scene.count(), 1)
+  assert.equal(await page.locator(".turn").last().locator(".boss-death").count(), 0)
   assert.match(await page.locator(".turn").last().innerText(), /Raia, a legendary flask/)
   assert.equal(await finish.count(), 0)
   await search.tap()

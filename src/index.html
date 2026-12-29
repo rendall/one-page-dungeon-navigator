@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d1c30" />
+    <style>
+      /* Match the shared compass before the external stylesheet arrives. */
+      html {
+        --map-background: #0d1c30;
+        background-color: var(--map-background);
+      }
+    </style>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="One Page Dungeon Explorer" />
     <meta property="og:title" content="Dungeon Explorer" />
@@ -85,7 +93,7 @@
       </div>
       <button id="expedition-back" type="button"><span aria-hidden="true">←</span> Return to menu</button>
     </section>
-    <section id="game">
+    <section id="game" class="hide">
       <div id="message-container">
         <div id="message-scroll"></div>
       </div>

@@ -133,6 +133,44 @@ test("dungeon links and browser history", async (t) => {
     return { page, requests, sanitizers }
   }
 
+  await t.test("a shared dungeon stays navy until the map and light text panel are ready", async (t) => {
+    const page = await browser.newPage({ serviceWorkers: "block" })
+    t.after(() => page.close())
+    page.setDefaultTimeout(5000)
+    const script = Promise.withResolvers()
+    const files = Promise.withResolvers()
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url())
+      if (url.origin !== "http://localhost") return route.abort()
+      if (url.pathname === "/main.js") await script.promise
+      if (url.pathname.startsWith("/" + dungeonDirectory + "/")) await files.promise
+      return route.fulfill({ path: "dist" + (url.pathname === "/" ? await pagePath(url) : url.pathname) })
+    })
+    const background = (selector) => page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor)
+    async function checkLoading() {
+      assert.equal(await background("html"), "rgb(13, 28, 48)")
+      assert.equal(await background("body"), "rgba(0, 0, 0, 0)")
+      assert.ok(await page.locator("#game").isHidden())
+    }
+    try {
+      await page.goto(home + "?seed=" + tagged.seed, { waitUntil: "commit" })
+      await page.waitForFunction(
+        () => document.readyState === "interactive" && document.querySelector("link[href='./dungeon.css']").sheet
+      )
+      await checkLoading()
+      const loading = page.waitForRequest("**/" + dungeonDirectory + "/*")
+      script.resolve()
+      await loading
+      await checkLoading()
+    } finally {
+      script.resolve()
+      files.resolve()
+    }
+    await checkDungeon(page, tagged)
+    assert.equal(await background("#map-container"), "rgb(13, 28, 48)")
+    assert.equal(await background("#message-container"), "rgb(235, 241, 250)")
+  })
+
   await t.test("random landing, selection, replay, Back and Forward use the local library", async (t) => {
     const { page, requests, sanitizers } = await visit(t, "?ref=friend#map")
     await page.locator("#avatar").waitFor()

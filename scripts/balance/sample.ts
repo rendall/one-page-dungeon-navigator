@@ -25,7 +25,7 @@ function sample(input: JsonDungeon, runs: number) {
       // The planner only enters each uncleared room once. No one attacks
       // on the opening screen. Backtracking through cleared rooms is free.
       const id = site.room.id
-      const entry = { ...resetState(state), id, agents: site.foes, missStreak: undefined, action: undefined }
+      const entry: GameState = { ...resetState(state), id, agents: site.foes, missStreak: undefined, action: undefined }
       state = fieldMagic(dungeon, entry, id === 0 ? undefined : state)
       if (id !== 0 && site.foes.length) state = enemiesAttack(state)
       while (!state.end && foes(state).length) {

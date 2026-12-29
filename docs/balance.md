@@ -7,17 +7,21 @@ A boss named in the title always takes precedence. *Monastery of the Immortal Ma
 | Dungeon type | Possible bosses when unnamed |
 | --- | --- |
 | Abbey, basilica, chapel, monastery | Priest, oracle, messiah |
-| Temple, shrine, sanctum | Priest, oracle, god |
-| Library, archive, observatory, asylum | Savant, magus, witch |
-| Castle, palace | King, queen, prince, emperor |
+| Temple, shrine, sanctum | Priest, oracle, god, sphinx, titan |
+| Library, archive, observatory, asylum | Savant, magus, witch, beholder |
+| Castle, palace | King, queen, prince, emperor, dragon |
 | House, manor, mansion, hall, halls, chambers | Lord, lady, baron |
-| Fort, fortress, citadel, stronghold, keep, hold, prison | General, knight, lord |
-| Dungeon | Master, baron, knight |
-| Vault | Dragon, knight, magus |
-| Lair, den, maze, labyrinth | Beast, dragon, titan |
-| Catacombs, crypt, tomb, mausoleum, sepulcher, pyramid | Reaper, priest, king, knight |
+| Fort, fortress, citadel, stronghold, keep, hold, prison | General, knight, lord, wyvern, titan |
+| Dungeon | Dragon, basilisk, manticore, beholder, sphinx, chimera, hydra, wyvern, wyrm, beast, titan |
+| Vault | Dragon, wyrm, sphinx, beholder, magus |
+| Lair, den | Dragon, hydra, manticore, chimera, wyvern, wyrm, beast |
+| Maze, labyrinth | Beholder, sphinx, basilisk, chimera, beast, titan |
+| Catacombs, crypt, tomb, mausoleum, sepulcher | Reaper, priest, king, wyrm, beast, hydra, basilisk |
+| Pyramid | Sphinx, basilisk, priest, god, king |
 
-Burial sites favor undead or immortal bosses. Unrecognized dungeon types use the full boss vocabulary. The [matching rules](../lib/bossThemes.ts) apply to bundled maps and newly generated dungeons.
+Each name in a row has an equal chance. Burial sites, including pyramids, favor undead or immortal bosses. A creature mentioned in the backstory keeps its own encounter, even if the boss belongs to the same species. An undead hydra can guard the way to the Immortal Hydra.
+
+Unrecognized dungeon types use the original boss vocabulary. The [matching rules](../lib/bossThemes.ts) apply to bundled maps and newly generated dungeons.
 
 ## Accuracy after repeated misses
 

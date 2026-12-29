@@ -27,6 +27,9 @@ test.each([
   ["Abbey of Archimeh-Bardrash", "Archimeh-Bardrash"],
   ["Shrine of Ashara", "Ashara"],
   ["Fort of the Shadow Abbot", "the Shadow Abbot"],
+  ["Dungeon of the Iron Master", "the Iron Master"],
+  ["Dungeon of the Blood Baron", "the Blood Baron"],
+  ["Dungeon of the Fallen Knight", "the Fallen Knight"],
 ])("%s keeps its named boss", (title, name) => {
   const { named, boss } = encounter(title)
   expect(named).toBe(name)
@@ -69,22 +72,24 @@ test("followers inherit the entire adjective from a generated boss", () => {
   const temple = JSON.parse(readFileSync("tests/dungeons/forbidden_temple_of_the_dreams.json", "utf8"))
   const { agents } = createMenaceManifest(analyzeDungeon(parseDungeon(temple)))
   const enemies = agents.filter(isEnemy)
-  expect(enemies.find((e) => e.class === "boss").name).toBe("the One-eyed God")
+  expect(enemies.find((e) => e.class === "boss").name).toBe("the One-eyed Sphinx")
   expect(enemies.find((e) => e.class === "elite").name).toMatch(/^a One-eyed /)
 })
 
 // Cover both place-name formats for every expansion of Watabou's dung_noun.
 test.each([
   ["Abbey Basilica Chapel Monastery", "priest oracle messiah"],
-  ["Shrine Temple Sanctum", "priest oracle god"],
-  ["Library Archive Asylum Observatory", "savant magus witch"],
-  ["Castle Palace", "king queen prince emperor"],
+  ["Shrine Temple Sanctum", "priest oracle god sphinx titan"],
+  ["Library Archive Asylum Observatory", "savant magus witch beholder"],
+  ["Castle Palace", "king queen prince emperor dragon"],
   ["House Hall Halls Manor Mansion Chambers", "lord lady baron"],
-  ["Fort Fortress Hold Stronghold Citadel Keep Prison", "general knight lord"],
-  ["Dungeon", "master baron knight"],
-  ["Vault", "dragon knight magus"],
-  ["Den Lair Labyrinth Maze", "beast dragon titan"],
-  ["Catacombs Crypt Mausoleum Pyramid Sepulcher Tomb", "reaper priest king knight"],
+  ["Fort Fortress Hold Stronghold Citadel Keep Prison", "general knight lord wyvern titan"],
+  ["Dungeon", "dragon basilisk manticore beholder sphinx chimera hydra wyvern wyrm beast titan"],
+  ["Vault", "dragon wyrm sphinx beholder magus"],
+  ["Den Lair", "dragon hydra manticore chimera wyvern wyrm beast"],
+  ["Labyrinth Maze", "beholder sphinx basilisk chimera beast titan"],
+  ["Catacombs Crypt Mausoleum Sepulcher Tomb", "reaper priest king wyrm beast hydra basilisk"],
+  ["Pyramid", "sphinx basilisk priest god king"],
 ])("bosses fit the dungeon type for %s", (places, allowed) => {
   for (const place of places.split(" ")) {
     for (const title of [`Proudrock ${place}`, `Forbidden ${place} of the Deep`]) {
@@ -103,5 +108,60 @@ test("an unknown place keeps the original fallback and all choices use the same 
   expect(original.name).toBe("Blind Queen")
   expect(roll("Shadowmist Outpost")).toEqual(original)
   expect(roll("Shadowmist Monastery")).toEqual({ name: "Shadow Priest", next: original.next })
+  expect(roll("Shadowmist Dungeon")).toEqual({ name: "Shadow Dragon", next: original.next })
   expect(roll("Hidden Crypt of the Deep")).toEqual({ name: "Immortal Reaper", next: original.next })
+})
+
+test("pyramids and tombs keep the burial adjectives unless the title supplies one", () => {
+  for (const place of ["Pyramid", "Catacombs", "Crypt", "Tomb", "Mausoleum", "Sepulcher"]) {
+    expect(bossVocabulary("Lost " + place).adjectives).toEqual(["undead", "vampire", "lich", "fallen", "immortal"])
+    expect(bossVocabulary(place + " of the Blood Moon").adjectives).toEqual(["blood"])
+  }
+})
+
+// Neither bundled Dungeon leaves the boss unnamed. Use the same geometry
+// with different seeds to exercise the full roster through the compiler.
+test.each([
+  [1, "Sphinx", "Teeth"],
+  [2, "Chimera", "Teeth"],
+  [3, "Hydra", "heads"],
+  [4, "Wyvern", "wing"],
+  [5, "Wyrm", "tail"],
+  [6, "Beast", "Teeth"],
+  [7, "Titan", "fist"],
+  [8, "Dragon", "jaws"],
+  [9, "Basilisk", "jaws"],
+  [10, "Manticore", "Teeth"],
+  [11, "Beholder", "gaze"],
+] as const)("seed %i gives the Immortal %s its own attacks and followers", (seed, noun, attack) => {
+  const input = { ...monastery, seed, title: "Immortal Dungeon" }
+  const { agents } = createMenaceManifest(analyzeDungeon(parseDungeon(input)))
+  const enemies = agents.filter(isEnemy)
+  const boss = enemies.find((e) => e.class === "boss")
+  expect(boss).toMatchObject({ name: "the Immortal " + noun, health: 5, attack: 4, defense: 4 })
+  expect(boss.arrival).toContain(boss.name)
+  expect(boss.attacks[0][0]).toContain(attack)
+  expect(boss.reactions.wounded).toBeTruthy()
+  expect(enemies.find((e) => e.class === "elite").name).toMatch(/^an Immortal /)
+})
+
+test("a story hydra stays independent of the Immortal Hydra and its quest", () => {
+  const input = {
+    ...monastery,
+    seed: 14,
+    title: "Immortal Dungeon",
+    story: "For decades the dungeon remained sealed. Lately an undead hydra has made its home here.",
+  }
+  const { agents } = createMenaceManifest(analyzeDungeon(parseDungeon(input)))
+  const enemies = agents.filter(isEnemy)
+  const boss = enemies.find((e) => e.class === "boss")
+  const monster = enemies.find((e) => e.name === "an undead hydra")
+  expect(boss.name).toBe("the Immortal Hydra")
+  expect(boss.inventory).toContain("The Egg of the Immortal Hydra")
+  expect(monster).toMatchObject({ class: "monster", health: 4, statuses: ["undead"] })
+  expect(monster.room).not.toBe(boss.room)
+  expect(monster.reactions.wounded).toContain("heads")
+  const play = game(parseDungeon(input))
+  for (const step of ["init", "south", "east", "south", "east", "search", "north"]) play(step)
+  expect(play("use").message).toBe("The cold human asks you to defeat the Immortal Hydra.")
 })

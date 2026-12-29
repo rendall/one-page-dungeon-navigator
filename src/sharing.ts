@@ -1,5 +1,4 @@
-import { accomplishments, invitation, sharePath } from "../lib/share"
-import { formatDungeonText } from "../lib/dungeonText"
+import { accomplishments, sharePath } from "../lib/share"
 import type { GameResult } from "../lib/gameResult"
 import { dungeonUrl, DungeonSource } from "./dungeonLinks"
 
@@ -13,23 +12,22 @@ export function resetSharing() {
   window.clearTimeout(timer)
 }
 
-export async function share(source: DungeonSource, title: string, signal: AbortSignal, result?: GameResult) {
-  const summary = accomplishments(result)
+export async function share(source: DungeonSource, signal: AbortSignal, result?: GameResult) {
   const url =
-    source.file && !result ? dungeonUrl(location.origin, source).href : location.origin + sharePath(source, summary)
-  const text = invitation(title, summary.outcome, result?.boss && formatDungeonText(result.boss))
+    source.file && !result
+      ? dungeonUrl(location.origin, source).href
+      : location.origin + sharePath(source, accomplishments(result))
   if (navigator.share) {
     try {
-      await navigator.share({ title, text, url })
+      await navigator.share({ url })
       return
     } catch (error) {
       if (error?.name === "AbortError" || signal.aborted) return
     }
   }
 
-  const message = text + "\n" + url
   try {
-    await navigator.clipboard.writeText(message)
+    await navigator.clipboard.writeText(url)
     if (signal.aborted) return
     const parent = document.querySelector("#game-summary[open]") || document.body
     parent.append(notice)
@@ -39,7 +37,7 @@ export async function share(source: DungeonSource, title: string, signal: AbortS
   } catch {
     if (signal.aborted) return
     const field = manual.querySelector("textarea")
-    field.value = message
+    field.value = url
     manual.showModal()
     field.select()
   }

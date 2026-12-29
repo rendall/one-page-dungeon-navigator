@@ -25,7 +25,7 @@ The map follows you when you change rooms, including by teleportation. Searching
 
 ## Reading the action panel
 
-When you enter a room, its description appears at the top of the action panel. The first line describes the space, including its dimensions, columns and water. Objects and people you can interact with appear next. Living opponents get the last line. Empty groups take up no space.
+When you enter a room, its description appears at the top of the action panel. The first line describes the shape of the room, its columns and any water. On a return visit you may get a shorter description. Objects and people you can interact with appear next. Living opponents get the last line. Empty groups take up no space.
 
 New results fill the space above the controls. If a turn is too long to fit, scroll down for the remaining controls or up to review past turns.
 

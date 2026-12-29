@@ -206,7 +206,7 @@ const expectedParsedMockDungeon: Dungeon = {
   rooms: [
     {
       id: 0,
-      description: "round room.",
+      description: "small round room.",
       rotunda: true,
       area: "3m across",
       exits: [
@@ -287,7 +287,7 @@ const expectedParsedMockDungeon: Dungeon = {
     },
     {
       id: 1,
-      description: "square room.",
+      description: "small square room.",
       area: "3m x 3m",
       exits: [
         {
@@ -333,7 +333,7 @@ const expectedParsedMockDungeon: Dungeon = {
     },
     {
       id: 2,
-      description: "square room.",
+      description: "small square room.",
       area: "3m x 3m",
       exits: [
         {
@@ -391,7 +391,7 @@ const expectedParsedMockDungeon: Dungeon = {
     },
     {
       id: 4,
-      description: "room.",
+      description: "small room.",
       area: "4m x 3m",
       exits: [
         {

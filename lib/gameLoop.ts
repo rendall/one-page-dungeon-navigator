@@ -29,6 +29,7 @@ import {
 } from "./dungeon"
 import { exitDirections, DoorType, isAction } from "./dungeon"
 import {
+  aAn,
   capitalize,
   compose,
   deCapitalize,
@@ -483,10 +484,16 @@ const handleExit =
           const howManyKeys = whichKeys ? `only ${whichKeys}` : "no keys"
 
           if (doKeysMatchKeyholes(exit.note.keyholes, keys)) {
+            const count = exit.note.keyholes.split(" ")[0]
+            const barrier = exit.note.door.endsWith("gate") ? "gate" : "door"
             return compose(
               addStatusToDoor(door, "unlocked", "open"),
               addMessage(
-                `You insert ${whichKeys} into ${toThe(exit.note.keyholes)} of ${toThe(exit.note.door)}. It grinds open.`
+                count === "three" || count === "four"
+                  ? `The last of the ${count} keys turns. The ${barrier} grinds open.`
+                  : `You insert ${whichKeys} into ${toThe(exit.note.keyholes)} of ${toThe(
+                      exit.note.door
+                    )}. It grinds open.`
               ),
               removeKeys,
               goOut(exit)
@@ -605,13 +612,25 @@ export const describeAgents = (agents: Enemy[]): string => {
   return groupAgents(agents.map((agent) => describeAgent(agent)))
 }
 
-function describeRoom(room: Room, enemies: Enemy[], examinedId?: number): string {
-  const setting = room.rotunda ? room.description.replace(".", `, ${room.area}.`) : `${room.area} ${room.description}`
-
-  const layout = [period(`You are in a ${setting}`)]
+function describeRoom(room: Room, enemies: Enemy[], exits: Exit[], first: boolean, examinedId?: number): string {
+  const opponents = enemies.filter((agent) => !agent.statuses.includes("dead"))
+  const boss = first && opponents.find((agent) => agent.class === "boss" && agent.arrival)
+  const layout = [first && !boss && room.arrival ? room.arrival : capitalize(aAn(room.description))]
   const features: string[] = []
   for (const note of room.notes ?? []) {
     if (note.statuses?.includes("gone")) continue
+    if (note.type === NoteType.door) {
+      const exit = exits.find((e) => e.note?.id === note.id)
+      if (exit) {
+        const { door, keyholes } = exit.note
+        if ((exit.door as DoorState).statuses?.includes("open")) {
+          layout.push(`${capitalize(toThe(door))} to the ${exit.towards} stands open.`)
+        } else if (first && !boss && /^(three|four) /.test(keyholes ?? "")) {
+          layout.push(`${door} bars the way ${exit.towards}. Set into its face are ${keyholes}.`)
+        } else layout.push(period(note.text))
+        continue
+      }
+    }
     const text = describeNote(note, examinedId)
     if (!text) continue
     const line = note.type === NoteType.door || note.type === NoteType.none ? layout : features
@@ -620,9 +639,11 @@ function describeRoom(room: Room, enemies: Enemy[], examinedId?: number): string
 
   // Keep searchable bodies with the room's contents so living opponents stand out.
   const bodies = enemies.filter((enemy) => enemy.statuses.includes("dead"))
-  const opponents = enemies.filter((enemy) => !enemy.statuses.includes("dead"))
   if (bodies.length) features.push(describeAgents(bodies))
-  return [layout.join(" "), features.join(" "), describeAgents(opponents)].filter(Boolean).join("\n")
+  const living = boss
+    ? [boss.arrival, describeAgents(opponents.filter((a) => a !== boss))].filter(Boolean).join(" ")
+    : describeAgents(opponents)
+  return [layout.join(" "), features.join(" "), living].filter(Boolean).join("\n")
 }
 
 const getExitDescription = (exit: Exit, i: number, all: Exit[]) => {
@@ -657,7 +678,7 @@ const getExitDescription = (exit: Exit, i: number, all: Exit[]) => {
   return `To the ${exit.towards} ${isA(exit)} ${exit.description}${exitNumber(areExitsSame, i)}`
 }
 const describeRoomFunc =
-  (dungeon: PlayableDungeon): GameStateModifier =>
+  (dungeon: PlayableDungeon, previous?: GameState): GameStateModifier =>
   (gameState: GameState): GameState => {
     if (gameState === undefined) throw Error("gameState is undefined!")
 
@@ -682,7 +703,10 @@ const describeRoomFunc =
       }))
 
     const enemies = gameState.agents.filter(isEnemy).filter((agent) => agent.room === gameState.id)
-    const description = describeRoom(currentRoom, enemies, gameState.examinedId)
+    // Every entered room has a state entry, including teleports. Inspect the
+    // previous turn before this description is saved or the room marked visited.
+    const first = !previous || (previous.id !== gameState.id && !previous.rooms?.some((r) => r.id === gameState.id))
+    const description = describeRoom(currentRoom, enemies, exits, first, gameState.examinedId)
     const room: RoomState = { ...currentRoom, exits, description }
 
     return updateRoomState(room)(gameState)
@@ -706,7 +730,7 @@ export const inputFunc =
       advanceTurn,
       handleActionFunc(dungeon, noCombat),
       (state) => fieldMagic(dungeon, state, oldGameState),
-      (state) => describeRoomFunc(dungeon)(enemiesAttack(state))
+      (state) => describeRoomFunc(dungeon, oldGameState)(enemiesAttack(state))
     )(oldGameState, passIfEnd)
 
 const toOutput = (gameState: GameState): GameOutput => {

@@ -206,6 +206,7 @@ export type Note = EncounterNote | SecretNote | ContainerNote | PlainNote | Body
 export type Room = Rect & {
   id: number
   description: string
+  arrival?: string
   area: string
   exits: Exit[]
   notes?: PlainNote[]
@@ -257,6 +258,7 @@ export type EnemyCondition = "wounded" | "badly wounded" | "near defeat"
 export type EnemyAttack = [hit: string, miss: string]
 
 export type Enemy = Agent & {
+  arrival?: string
   attacks?: EnemyAttack[]
   attackIndex?: number
   maxHealth?: number

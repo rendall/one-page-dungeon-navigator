@@ -2,7 +2,6 @@
  * This is the immutable, single source of truth for the adventure.
  */
 import {
-  Column,
   CuriousNote,
   Direction,
   Door,
@@ -17,8 +16,8 @@ import {
   JsonNote,
   Rect,
   Room,
-  Water,
 } from "./dungeon"
+import { spatialDescription } from "./roomProse"
 import { storyArtifact } from "./artifacts"
 import { parseNote } from "./parseNote"
 import {
@@ -31,7 +30,6 @@ import {
   sortById,
   sortExitsClockwise,
   toId,
-  toWords,
 } from "./utilties"
 
 export const facingDirection = (door: Door): ExitDirection => {
@@ -81,82 +79,6 @@ const describeDoor = (
   }
 }
 
-const waterDescription = (room: Rect, water: Water[], wording: RandomNumberGenerator) => {
-  if (!water?.length) return ""
-
-  const random = (words: string[]) => words[wording.nextInt(0, words.length)]
-  const area = room.h * room.w
-  const percent = Math.floor(100 * (water.length / area))
-
-  const floodDesc =
-    water.length >= 12
-      ? random([
-          ", flooding it up to ankle level",
-          " as a large lake",
-          " flowing as a stream",
-          ", almost a river",
-          ", making it nearly impassable",
-          " in a thick muddy layer, making it difficult to walk",
-          " turning the space into a shallow pool",
-          ", gushing like a river",
-        ])
-      : ""
-
-  const floorCoverage = (percent: number): string => {
-    if (percent < 10) {
-      return "a small area"
-    }
-
-    if (percent <= 25) {
-      return random(["part", "some"])
-    }
-
-    if (percent <= 50) {
-      return random(["almost half", "some"])
-    }
-
-    if (percent <= 75) {
-      return random(["more than half", "a good portion"])
-    }
-
-    return random(["a large area", "most", "almost all", "almost the entire"])
-  }
-
-  const basicDescription =
-    percent === 100
-      ? area <= 2
-        ? "Water covers the floor"
-        : "Water covers the entire floor"
-      : `Water covers ${floorCoverage(percent)} of the floor`
-  const here = wording.getNext() < 0.3 ? " here" : ""
-  return `${basicDescription}${here}${floodDesc}. `
-}
-
-const columnDescription = (room: Rect, count: number) => {
-  if (!count) return ""
-  if (count === 1) return "There is one column."
-  if (count > 4 && room.rotunda) return `${count} columns ring the center of the room.`
-  if (count <= 4 || count % 2 !== 0) return `There are ${toWords(count)} columns.`
-  return `There are ${count} columns arranged in two rows of ${count / 2} here.`
-}
-
-const describeRoom = (
-  room: Rect,
-  exits: Exit[],
-  columns: Column[],
-  water: Water[],
-  wording: RandomNumberGenerator
-): string => {
-  return [
-    `${getRoomNoun(room, exits, wording)}.`,
-    columnDescription(room, columns.length),
-    waterDescription(room, water, wording),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .trim()
-}
-
 const areOpposite = (dir1: string, dir2: string): boolean => {
   return (
     (dir1 === "north" && dir2 === "south") ||
@@ -168,13 +90,13 @@ const areOpposite = (dir1: string, dir2: string): boolean => {
 
 const getRoomNoun = (room: Rect | "outside", exits: Exit[], wording: RandomNumberGenerator): string => {
   if (room === "outside") return room
-  const exitsLength = exits.filter((exit) => exit.description !== "secret door").length
+  const visible = exits.filter((exit) => exit.type !== DoorType.secret)
   if (is1x1(room)) {
-    switch (exitsLength) {
+    switch (visible.length) {
       case 1:
         return "alcove"
       case 2: {
-        const [dir1, dir2] = exits.map((exit) => exit.towards)
+        const [dir1, dir2] = visible.map((exit) => exit.towards)
         if (areOpposite(dir1, dir2)) {
           return wording.getNext() < 0.5 ? "entranceway" : "archway"
         } else {
@@ -187,7 +109,7 @@ const getRoomNoun = (room: Rect | "outside", exits: Exit[], wording: RandomNumbe
         return "four-way intersection"
 
       default:
-        return "dim passage"
+        return "passage"
     }
   }
   if (room.h === 1 || room.w === 1) {
@@ -347,10 +269,17 @@ export const parseDungeon = (dungeon: JsonDungeon): Dungeon => {
           } else return { towards: direction, to: exit.id } as Exit
         })
         .sort(sortExitsClockwise(fullRoom))
-      const description = describeRoom(fullRoom, exits, columns, water, wording)
+      const prose = spatialDescription(
+        fullRoom,
+        exits,
+        columns,
+        water,
+        getRoomNoun(fullRoom, exits, wording),
+        dungeon.title
+      )
       const room: Room = {
         id: fullRoom.id,
-        description,
+        ...prose,
         area: fullRoom.rotunda ? `${fullRoom.h}m across` : `${fullRoom.w}m x ${fullRoom.h}m`,
         exits,
         x: fullRoom.x,

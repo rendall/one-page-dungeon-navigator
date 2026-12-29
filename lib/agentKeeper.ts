@@ -3,6 +3,7 @@
  * the player to have a decent fighting chance */
 
 import { Enemy, Room, Agent, Mortal, EnemyStatus, Player, DoorType } from "./dungeon"
+import { bossArrival } from "./roomProse"
 import { compileAttacks } from "./creatureAttacks"
 import { compileReactions } from "./creatureTraits"
 import { Balance, equipBoss } from "./balance"
@@ -344,7 +345,7 @@ const placeEnemies = (dungeonAnalysis: DungeonAnalysis, adversaryAnalysis: Adver
     switch (enemy.class) {
       case "boss": {
         // Boss is always in the ending room if it exists, otherwise the highest id room with area 9 or more
-        const boss = { ...enemy, room: bossRoom.id }
+        const boss = { ...enemy, room: bossRoom.id, arrival: bossArrival(enemy.name, bossRoom, dungeonAnalysis.title) }
         return [...placedEnemies, boss]
       }
 

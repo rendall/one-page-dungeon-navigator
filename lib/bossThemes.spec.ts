@@ -8,8 +8,8 @@ import { getRandomBossName, getRandomNumber, RandomNumberGenerator } from "./uti
 
 const monastery: JsonDungeon = JSON.parse(readFileSync("tests/dungeons/shadowmist_monastery.json", "utf8"))
 
-function encounter(title: string, story = monastery.story) {
-  const analysis = analyzeDungeon(parseDungeon({ ...monastery, title, story }))
+function encounter(title: string, story = monastery.story, seed = monastery.seed) {
+  const analysis = analyzeDungeon(parseDungeon({ ...monastery, title, story, seed }))
   const enemies = createMenaceManifest(analysis).agents.filter(isEnemy)
   return {
     named: analysis.bossName,
@@ -68,12 +68,21 @@ test("the Shadowmist quest, boss, followers and trophy agree", () => {
   expect(play("use").message).toBe(`The cold human asks you to defeat ${boss.name}.`)
 })
 
+test.each([
+  ["Dungeon of the Iron Titan", "an Iron Harbinger"],
+  ["Dungeon of the Dread Beast", "a Dread rakshasa"],
+  ["Labyrinth of the Blind Basilisk", "a Blind Harbinger"],
+  ["Monastery of Karax", "a rakshasa"],
+])("%s keeps its original seeded followers when the title names the boss", (title, first) => {
+  expect(encounter(title).elites[0].name).toBe(first)
+})
+
 test("followers inherit the entire adjective from a generated boss", () => {
   const temple = JSON.parse(readFileSync("tests/dungeons/forbidden_temple_of_the_dreams.json", "utf8"))
   const { agents } = createMenaceManifest(analyzeDungeon(parseDungeon(temple)))
   const enemies = agents.filter(isEnemy)
   expect(enemies.find((e) => e.class === "boss").name).toBe("the One-eyed Sphinx")
-  expect(enemies.find((e) => e.class === "elite").name).toMatch(/^a One-eyed /)
+  expect(enemies.find((e) => e.class === "elite").name).toMatch(/^a One-eyed (Seer|Sentinel|Arbiter|Oracle)$/)
 })
 
 // Cover both place-name formats for every expansion of Watabou's dung_noun.
@@ -121,19 +130,24 @@ test("pyramids and tombs keep the burial adjectives unless the title supplies on
 
 // Neither bundled Dungeon leaves the boss unnamed. Use the same geometry
 // with different seeds to exercise the full roster through the compiler.
+const guard = /^an Immortal (Warden|Champion|Myrmidon|Golem)$/
+const hunt = /^an Immortal (Hunter|Tracker|Wolf|Berserker)$/
+const watchers = /^an Immortal (Seer|Sentinel|Arbiter|Oracle)$/
+const cult = /^an Immortal (Cultist|Lamia|Invoker|Zealot)$/
+
 test.each([
-  [1, "Sphinx", "Teeth"],
-  [2, "Chimera", "Teeth"],
-  [3, "Hydra", "heads"],
-  [4, "Wyvern", "wing"],
-  [5, "Wyrm", "tail"],
-  [6, "Beast", "Teeth"],
-  [7, "Titan", "fist"],
-  [8, "Dragon", "jaws"],
-  [9, "Basilisk", "jaws"],
-  [10, "Manticore", "Teeth"],
-  [11, "Beholder", "gaze"],
-] as const)("seed %i gives the Immortal %s its own attacks and followers", (seed, noun, attack) => {
+  [1, "Sphinx", "Teeth", watchers],
+  [2, "Chimera", "Teeth", hunt],
+  [3, "Hydra", "heads", cult],
+  [4, "Wyvern", "wing", hunt],
+  [5, "Wyrm", "tail", cult],
+  [6, "Beast", "Teeth", hunt],
+  [7, "Titan", "fist", guard],
+  [8, "Dragon", "jaws", guard],
+  [9, "Basilisk", "jaws", watchers],
+  [10, "Manticore", "Teeth", hunt],
+  [11, "Beholder", "gaze", watchers],
+] as const)("seed %i gives the Immortal %s its own attacks and followers", (seed, noun, attack, group) => {
   const input = { ...monastery, seed, title: "Immortal Dungeon" }
   const { agents } = createMenaceManifest(analyzeDungeon(parseDungeon(input)))
   const enemies = agents.filter(isEnemy)
@@ -142,7 +156,26 @@ test.each([
   expect(boss.arrival).toContain(boss.name)
   expect(boss.attacks[0][0]).toContain(attack)
   expect(boss.reactions.wounded).toBeTruthy()
-  expect(enemies.find((e) => e.class === "elite").name).toMatch(/^an Immortal /)
+  const elites = enemies.filter((e) => e.class === "elite")
+  expect(elites.length).toBeGreaterThan(0)
+  for (const elite of elites) expect(elite.name).toMatch(group)
+
+  // The same layout with a priest, oracle or messiah uses the original
+  // one-roll follower vocabulary. Combat must start at the same RNG state.
+  const combatSeed = RandomNumberGenerator.getInstance().state
+  encounter("Immortal Monastery", monastery.story, seed)
+  expect(RandomNumberGenerator.getInstance().state).toBe(combatSeed)
+})
+
+test.each([
+  [4, "Iron Fort", "the Iron Wyvern", "an Iron Warden"],
+  [4, "Prison of the Deep", "the Cursed Wyvern", "a Cursed Warden"],
+  [4, "Iron Den", "the Iron Wyvern", "an Iron Hunter"],
+  [1, "Vault of the Deep", "the Cursed Wyrm", "a Cursed Golem"],
+] as const)("seed %i uses the setting of %s to select followers", (seed, title, name, first) => {
+  const { boss, elites } = encounter(title, monastery.story, seed)
+  expect(boss.name).toBe(name)
+  expect(elites[0].name).toBe(first)
 })
 
 test("a story hydra stays independent of the Immortal Hydra and its quest", () => {

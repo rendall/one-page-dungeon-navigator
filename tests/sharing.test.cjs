@@ -95,17 +95,59 @@ test("generated variants use separate entrances and remain playable if Blobs is 
   const page = await respond(request(path), missing)
   const html = await page.text()
   assert.match(html, /seed=1632393232&amp;tags=wet%2Csecret%2Cmulti-level/)
+  assert.match(html, /aria-label="Enter the dungeon"/)
   assert.doesNotMatch(html, /Duskstar|Blood Lady/)
   const png = await respond(new Request(tags(html).find((m) => m.property === "og:image").content), missing)
   assert.equal((await sharp(Buffer.from(await png.arrayBuffer())).metadata()).width, 1200)
 })
 
-test("dungeons and results share only a URL through native share, clipboard and manual copy", async (t) => {
+async function launchBrowser(t) {
   const { default: serverChromium } = await import("@sparticuz/chromium")
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || (await serverChromium.executablePath()),
   })
   t.after(() => browser.close())
+  return browser
+}
+
+test("the compass is a full-screen link with touch and keyboard fallbacks without JavaScript", async (t) => {
+  const browser = await launchBrowser(t)
+  const destination = origin + "/?" + new URLSearchParams(house)
+  for (const mobile of [true, false]) {
+    const viewport = mobile ? { width: 360, height: 720 } : { width: 1280, height: 800 }
+    const page = await browser.newPage({ javaScriptEnabled: false, viewport, isMobile: mobile, hasTouch: mobile })
+    page.setDefaultTimeout(5000)
+    const url = origin + sharePath(house, accomplishments(mobile ? win : undefined))
+    const html = await (await respond(new Request(url))).text()
+    const requests = []
+    await page.route("**/*", (route) => {
+      const request = route.request().url()
+      requests.push(request)
+      return route.fulfill({ contentType: "text/html", body: request === url ? html : "" })
+    })
+    await page.goto(url)
+    const link = page.getByRole("link", { name: "Enter Duskstar House", exact: true })
+    assert.deepEqual(await link.boundingBox(), { x: 0, y: 0, ...viewport })
+    assert.ok(await link.locator("svg.compass[aria-hidden=true]").isVisible())
+    assert.deepEqual(requests, [url])
+    const label = link.getByText("Enter", { exact: true })
+    if (mobile) {
+      assert.equal(await label.evaluate((el) => getComputedStyle(el).animationDuration), "1.5s")
+      await label.waitFor({ state: "visible" })
+      await page.touchscreen.tap(20, viewport.height - 20)
+    } else {
+      await page.keyboard.press("Tab")
+      assert.ok(await link.evaluate((el) => el.matches(":focus-visible")))
+      assert.ok(await label.isVisible())
+      await page.keyboard.press("Enter")
+    }
+    await page.waitForURL(destination)
+    await page.close()
+  }
+})
+
+test("dungeons and results share only a URL through native share, clipboard and manual copy", async (t) => {
+  const browser = await launchBrowser(t)
   const page = await browser.newPage({
     hasTouch: true,
     isMobile: true,

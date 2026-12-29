@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { share, resetSharing } from "./sharing"
 import { DungeonSource, dungeonUrl, findDungeon } from "./dungeonLinks"
 import { getNextInput } from "./turnInput"
 import { createMapView } from "./mapView"
@@ -226,6 +227,7 @@ function randomDungeon() {
 const startGame = async (source: DungeonSource, navigation: "push" | "replace" = "push") => {
   // Back and Forward can interrupt a download, a live turn, or an open summary.
   activeGame?.abort()
+  resetSharing()
   const controller = new AbortController()
   activeGame = controller
   const menu = document.getElementById("menu")
@@ -259,7 +261,9 @@ const startGame = async (source: DungeonSource, navigation: "push" | "replace" =
         if (navigation === "push") history.pushState(null, "", url)
         else history.replaceState(null, "", url)
       }
-      document.title = formatDungeonText(files[1].title) + " · One Page Dungeon Explorer"
+      const title = formatDungeonText(files[1].title)
+      document.getElementById("share-dungeon").onclick = () => share(source, title, controller.signal)
+      document.title = title + " · One Page Dungeon Explorer"
     })
     if (!controller.signal.aborted) gameEnd(result)
   } catch (error) {
@@ -280,6 +284,8 @@ const gameEnd = (result: GameResult) => {
   menuSection.classList.remove("hide")
 
   if (result.turn > 2 || result.endResult !== "escape") {
+    document.getElementById("share-result").onclick = () =>
+      share(currentSource, formatDungeonText(result.title), activeGame.signal, result)
     showGameSummary(gameSummary, result, dungeonUrl("https://watabou.github.io/one-page-dungeon/", currentSource))
   }
 }

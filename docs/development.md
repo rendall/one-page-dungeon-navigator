@@ -39,3 +39,12 @@ Each JSON file in `static/dungeons` stores its numeric `seed` and optional comma
 After webpack finishes, `npm run build` generates a playable HTML page and a 1200 × 630 PNG for each bundled seed in `dist/previews`. Netlify uses `dist/_redirects` to serve the right page at the original seeded URL. Link previews work without JavaScript or a call to Watabou. The build uses Netlify’s `DEPLOY_PRIME_URL` or `URL` for absolute links, with `https://one-map.netlify.app` as the local default.
 
 After changing the collection or encounter rules, [update the balance plans](balance.md#updating-the-balance-plans) before building.
+
+## Adventure cards
+
+Run `npm run build` before `npm run serve` to prepare all entrance PNGs and the private `netlify/gallery.json` index. Run `node --test tests/sharing.test.cjs` to exercise sharing, the page, the card renderer and storage failure. The [example card](images/duskstar-victory.png) comes from Duskstar House.
+
+- The browser shares the ordinary seeded URL for a bundled invitation. Other invitations and results use `/share/v1/<seed>/<token>`. The reversible base64url token holds an outcome byte (bit 3 marks a defeated boss), three big-endian unsigned 16-bit counts for enemies, magical finds and secrets, then the original ASCII tags. Secrets appear only for a complete conquest. These are player-reported accomplishments. The token carries no inventory, log or saved game.
+- The share function emits metadata before JavaScript runs. The browser replaces the page with a fresh seeded game. A crawler can fetch the one matching `/card/v1/<seed>/<token>.png` directly. Sharp and the fonts run on the server. Keep the two dynamic paths and token layout versioned together.
+- A successful live compilation attempts to save one cropped PNG with title and boss metadata per seed and tag combination in the site’s `dungeon-entrances-v1` Blobs store. This is separate from the 90-day game cache. Local runs without storage and previously cached exports can use the illustrated fallback. Previews never launch the generator. Missing artwork gets a short cache lifetime so a subsequent generation can restore the preview.
+- No automatic pruning is required. Removing an entrance blob leaves shared links playable. The layout and names can change when Watabou or the compiler changes.

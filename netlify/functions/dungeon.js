@@ -85,7 +85,8 @@ function respond(statusCode, body) {
 function createHandler(exportDungeon) {
   let pending
   let cached
-  return async ({ httpMethod, queryStringParameters }) => {
+  return async (event) => {
+    const { httpMethod, queryStringParameters } = event
     if (httpMethod !== "GET") return respond(405, { error: "Use GET." })
     const { seed, tags = "" } = queryStringParameters || {}
     if (typeof seed !== "string" || !/^\d{1,10}$/.test(seed) || Number(seed) < 1 || Number(seed) > 2147483646) {
@@ -101,7 +102,7 @@ function createHandler(exportDungeon) {
       return pending.key === key ? pending.result : respond(503, { error: "Generator busy. Please try again." })
     }
 
-    const result = exportDungeon(seed, tags)
+    const result = exportDungeon(seed, tags, event)
       .then((pair) => {
         const response = respond(200, pair)
         if (Buffer.byteLength(response.body) > 5500000) throw new Error("Oversized response")

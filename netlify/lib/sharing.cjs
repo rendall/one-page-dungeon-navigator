@@ -1,6 +1,6 @@
 const { outcomes, sharePath, invitation } = require("../../lib/share.ts")
 const { dungeonUrl } = require("../../src/dungeonLinks.ts")
-const { lookup } = require("./gallery.cjs")
+const { artwork, lookup } = require("./gallery.cjs")
 
 function decode(path) {
   const match = /^\/(share|card)\/v1\/([1-9]\d{0,9})\/([A-Za-z0-9_-]{10,276})(\.png)?$/.exec(path)
@@ -42,6 +42,7 @@ function preview(origin, { source, result, page }, info) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1c30">
 <title>${title}</title><link rel="canonical" href="${url}">
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="Dungeon Explorer">
@@ -58,7 +59,33 @@ function preview(origin, { source, result, page }, info) {
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${card}">
 <meta name="twitter:image:alt" content="${title}">
-</head><body><a id="open" href="${target}">Enter ${escape(info.title)}</a>
+<style>
+  body { margin: 0; background: #0d1c30 }
+  #open {
+    position: fixed; inset: 0;
+    display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center;
+    background: radial-gradient(ellipse at center, #172f46, #0d1c30);
+    color: #fff1cf; text-decoration: none;
+  }
+  .compass {
+    grid-row: 2; width: clamp(7rem, min(46vw, 29vh), 14rem);
+    filter: drop-shadow(0 6px 12px #020d19aa);
+  }
+  .compass-needle { transform: rotate(28deg) }
+  #open span {
+    grid-row: 3; align-self: start; margin-top: .75rem;
+    font: 1.25rem Georgia, serif; text-decoration: underline #ebc786; text-underline-offset: .25em;
+    animation: reveal 1.5s step-end;
+  }
+  @keyframes reveal { from { visibility: hidden } to { visibility: visible } }
+  #open:focus-visible { outline: 3px solid #ebc786; outline-offset: -6px }
+  #open:focus-visible span { animation: none }
+</style>
+</head><body>
+<a id="open" href="${target}" aria-label="Enter ${escape(info.title)}">
+  ${artwork().compass}
+  <span aria-hidden="true">Enter</span>
+</a>
 <script>location.replace(document.getElementById('open').href)</script></body></html>`
 }
 

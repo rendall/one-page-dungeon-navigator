@@ -8,12 +8,17 @@ let icons
 function artwork() {
   if (!icons) {
     const doc = parseDocument(readFileSync("src/index.html", "utf8"))
-    function icon(id) {
+    function svg(id) {
       const holder = DomUtils.getElementById(id, doc.children)
-      const svg = holder.name === "svg" ? holder : DomUtils.getElementsByTagName("svg", holder.children)[0]
-      return DomUtils.getInnerHTML(svg, { xmlMode: true })
+      return holder.name === "svg" ? holder : DomUtils.getElementsByTagName("svg", holder.children)[0]
     }
-    icons = { helmet: icon("avatar-icon"), treasure: icon("victory-graphic"), skull: icon("defeat-graphic") }
+    const icon = (id) => DomUtils.getInnerHTML(svg(id), { xmlMode: true })
+    icons = {
+      helmet: icon("avatar-icon"),
+      treasure: icon("victory-graphic"),
+      skull: icon("defeat-graphic"),
+      compass: DomUtils.getOuterHTML(svg("expedition")),
+    }
   }
   return icons
 }

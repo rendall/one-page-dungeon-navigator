@@ -256,9 +256,12 @@ export type EnemyStatus =
 export type EnemyCondition = "wounded" | "badly wounded" | "near defeat"
 
 export type EnemyAttack = [hit: string, miss: string]
+export type BossDeath = [fall: string, aftermath: string]
+export type TurnEffect = string | BossDeath
 
 export type Enemy = Agent & {
   arrival?: string
+  death?: BossDeath
   attacks?: EnemyAttack[]
   attackIndex?: number
   maxHealth?: number

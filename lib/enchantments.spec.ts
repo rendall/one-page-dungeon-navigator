@@ -472,3 +472,46 @@ test.each(["a skeleton", "the Zombie Priest", "a ghost"])("magic recognizes %s e
   expect(magic(turn)).toContain("sears")
   expect(turn.healthMessage).toBeUndefined()
 })
+
+describe("a boss's last moments", () => {
+  const boss: Enemy = {
+    ...troll,
+    class: "boss",
+    health: 0,
+    death: ["The troll falls.", "The ground shakes."],
+    inventory: ["a key"],
+  }
+
+  test("a direct kill keeps the hit, replaces the short death notice and leaves the loot", () => {
+    const { input } = play([], [boss])
+    const strike = input("attack")
+    expect(strike.message).toBe("You attack the troll and hit!")
+    expect(strike.effects).toEqual([boss.death])
+    expect(dead(strike)).toBe(1)
+    expect(input("attack 1").effects).toBeUndefined()
+    const loot = input("search")
+    expect(loot.effects).toBeUndefined()
+    expect(loot.inventoryGains).toEqual(["a key"])
+    expect(play([], [{ ...boss, death: undefined }]).input("attack").message).toContain("The troll is dead.")
+  })
+
+  test("poison can deliver the final point on retreat without repeating on return", () => {
+    const { input } = play(["a dagger of venom"], [{ ...boss, health: 3 }])
+    const wound = input("attack")
+    expect(hp(wound)).toEqual([0])
+    expect(wound.effects).not.toContainEqual(boss.death)
+    expect(input("east").effects).toEqual(["The poison weakens the troll.", boss.death])
+    expect(input("west").effects).toBeUndefined()
+    expect(input("search").inventoryGains).toEqual(["a key"])
+  })
+
+  test("a charmed attack and a chain of blasts each show the scene once, in order", () => {
+    const charmed = play(["a ring of charming"], [orc, boss]).input("attack 0")
+    expect(charmed.effects.slice(-2)).toEqual(["The orc strikes the troll.", boss.death])
+    const blast = play(["a rod of blasting", "a potion of fire breath"], [{ ...orc, health: 0 }, boss])
+    const fire = blast.input("use potion fire breath")
+    expect(dead(fire)).toBe(2)
+    expect(fire.effects.filter(Array.isArray)).toEqual([boss.death])
+    expect(fire.effects.slice(-2)).toEqual([expect.stringContaining("A blast from the orc"), boss.death])
+  })
+})

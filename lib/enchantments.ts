@@ -1,4 +1,4 @@
-import type { Player } from "./dungeon"
+import type { Player, TurnEffect } from "./dungeon"
 import { deAAn, isArmor, isMagic, isWeapon } from "./utilties"
 
 // The same vocabulary drives identification, visible loot and the end summary.
@@ -134,7 +134,7 @@ export type MagicState = {
 
 // A phase owns its changes. Never mutate the caller's turn, inventory or
 // previously saved room state. Effects are printed even on the turn we move.
-export function magicPhase(state: { player: Player; id: number; magic?: MagicState; effects?: string[] }) {
+export function magicPhase(state: { player: Player; id: number; magic?: MagicState; effects?: TurnEffect[] }) {
   const { items } = equipment(state.player.inventory)
   const magic = { ...state.magic }
   const effects = [...(state.effects ?? [])]

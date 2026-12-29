@@ -25,6 +25,19 @@ const config = {
   devServer: {
     open: true,
     setupMiddlewares(middlewares, server) {
+      const { respond } = require("./netlify/lib/sharing.cjs")
+      server.app.get(["/share/v1/:seed/:token", "/card/v1/:seed/:image"], async (req, res, next) => {
+        try {
+          const url = new URL(req.originalUrl, req.protocol + "://" + req.get("host"))
+          const response = await respond(new Request(url, { method: req.method }))
+          res
+            .status(response.status)
+            .set(Object.fromEntries(response.headers))
+            .send(Buffer.from(await response.arrayBuffer()))
+        } catch (error) {
+          next(error)
+        }
+      })
       const legacy = require("./netlify/functions/dungeon")
       const compiled = require("./netlify/functions/dungeon-v1")
       server.app.all(["/api/dungeon", dungeonEndpoint], async (req, res, next) => {

@@ -7,7 +7,18 @@
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["@sparticuz/chromium", "playwright-core"]
+  external_node_modules = ["@sparticuz/chromium", "playwright-core", "sharp"]
+
+[functions.dungeon-v1]
+  included_files = ["src/index.html"]
+
+[functions.share]
+  external_node_modules = ["sharp"]
+  included_files = [
+    "src/index.html", "netlify/gallery.json", "dist/previews/*.png",
+    "node_modules/@fontsource/grenze/files/grenze-latin-500-normal.woff",
+    "node_modules/@fontsource/roboto/files/roboto-latin-400-normal.woff"
+  ]
 
 [[redirects]]
   from = "/api/dungeon"

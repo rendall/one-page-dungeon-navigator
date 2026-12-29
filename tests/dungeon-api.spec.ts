@@ -36,7 +36,7 @@ test("shares in-flight and cached results only for the same seed and tags", asyn
   expect(await handler(request("1", "small,wet"))).toEqual(result)
   expect(generate).toHaveBeenCalledTimes(1)
   await handler(request("1", "small"))
-  expect(generate).toHaveBeenLastCalledWith("1", "small")
+  expect(generate).toHaveBeenLastCalledWith("1", "small", request("1", "small"))
   expect(generate).toHaveBeenCalledTimes(2)
 })
 

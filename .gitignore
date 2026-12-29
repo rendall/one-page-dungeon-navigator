@@ -6,3 +6,4 @@ dist/*
 ./**/*.js
 /reports/balance.html
 /reports/balance.json
+/netlify/gallery.json

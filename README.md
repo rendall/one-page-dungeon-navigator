@@ -9,7 +9,7 @@
 <p align="center"><em>One page. Countless ways to die.</em></p>
 
 <p align="center">
-  <a href="https://one-map.netlify.app/"><strong>Begin your adventure →</strong></a>
+  <a href="https://one-map.netlify.app/"><strong>Begin your adventure → one-map.netlify.app</strong></a>
 </p>
 
 <p align="center">

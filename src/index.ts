@@ -262,7 +262,7 @@ const startGame = async (source: DungeonSource, navigation: "push" | "replace" =
         else history.replaceState(null, "", url)
       }
       const title = formatDungeonText(files[1].title)
-      document.getElementById("share-dungeon").onclick = () => share(source, title, controller.signal)
+      document.getElementById("share-dungeon").onclick = () => share(source, controller.signal)
       document.title = title + " · One Page Dungeon Explorer"
     })
     if (!controller.signal.aborted) gameEnd(result)
@@ -284,8 +284,7 @@ const gameEnd = (result: GameResult) => {
   menuSection.classList.remove("hide")
 
   if (result.turn > 2 || result.endResult !== "escape") {
-    document.getElementById("share-result").onclick = () =>
-      share(currentSource, formatDungeonText(result.title), activeGame.signal, result)
+    document.getElementById("share-result").onclick = () => share(currentSource, activeGame.signal, result)
     showGameSummary(gameSummary, result, dungeonUrl("https://watabou.github.io/one-page-dungeon/", currentSource))
   }
 }

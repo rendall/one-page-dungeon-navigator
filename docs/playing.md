@@ -37,6 +37,8 @@ Open [Duskstar House](https://one-map.netlify.app/?seed=1632393232) to play a bu
 
 After victory, defeat or escape, **View full map on Watabou** opens One Page Dungeon in a new tab with the same seed and tags. Watabou regenerates the map, so future generator updates may change it.
 
-Use **Share dungeon** in the lower left of the map to send an invitation by name. Bundled maps include a preview of the entrance. Other maps can also show their entrance when you use this button. Copying their address directly gives a generic preview.
+Use **Share dungeon** in the lower left of the map to share a link to the current dungeon. Bundled maps include a preview of the entrance. Other maps can also show their entrance when you use this button. Copying their address directly gives a generic preview.
 
-Choose **Share your adventure** on the results screen to send a card with your accomplishments. Both links start your friend at the entrance. Sharing opens your device’s share sheet or offers a copy of the message and link. Anyone with the link can see the shared results.
+Choose **Share your adventure** on the results screen for a link with a preview of your accomplishments. Anyone with the link can see the shared results.
+
+Both buttons share or copy just the link, leaving the message up to you. Your friend starts at the entrance.

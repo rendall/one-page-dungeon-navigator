@@ -4,7 +4,7 @@ const fs = require("node:fs")
 const { chromium } = require("playwright-core")
 const sharp = require("sharp")
 const { parseDocument, DomUtils } = require("htmlparser2")
-const { compileDungeon } = require("./compiled-fixture.cjs")
+const { compileDungeon, dungeonEndpoint } = require("./compiled-fixture.cjs")
 const { sharePath, accomplishments } = require("../lib/share.ts")
 const { decode, respond } = require("../netlify/lib/sharing.cjs")
 const { lookup, saveEntrance } = require("../netlify/lib/gallery.cjs")
@@ -100,7 +100,7 @@ test("generated variants use separate entrances and remain playable if Blobs is 
   assert.equal((await sharp(Buffer.from(await png.arrayBuffer())).metadata()).width, 1200)
 })
 
-test("touch share, cancellation, desktop copy, manual selection and following a challenge", async (t) => {
+test("dungeons and results share only a URL through native share, clipboard and manual copy", async (t) => {
   const { default: serverChromium } = await import("@sparticuz/chromium")
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || (await serverChromium.executablePath()),
@@ -138,31 +138,47 @@ test("touch share, cancellation, desktop copy, manual selection and following a 
       },
     })
   })
+  async function checkLink(button, url) {
+    await page.tap(button)
+    assert.deepEqual(await page.evaluate(() => window.sent), [{ url }])
+    await page.evaluate(() => (window.cancelShare = true))
+    await page.tap(button)
+    assert.equal(await page.evaluate(() => window.copy), undefined)
+
+    await page.evaluate(() => delete navigator.share)
+    await page.click(button)
+    assert.equal(await page.evaluate(() => window.copy), url)
+    assert.equal(await page.locator("#share-notice").innerText(), "Link copied")
+
+    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }))
+    await page.click(button)
+    assert.equal(await page.locator("#share-text").inputValue(), url)
+    await page.keyboard.press("Escape")
+    await page.locator("#copy-share").waitFor({ state: "hidden" })
+  }
+
+  const invite = origin + "/?seed=1632393232&tags=secret%2Csquare%2Ccompact"
   await page.goto(origin + "/?seed=" + house.seed + "&tracking=private")
   await page.waitForSelector("#avatar")
-  await page.tap("#share-dungeon")
-  const invite = await page.evaluate(() => window.sent[0])
-  assert.equal(invite.url, origin + "/?seed=1632393232&tags=secret%2Csquare%2Ccompact")
-  assert.match(invite.text, /Duskstar House/)
-  await page.evaluate(() => (window.cancelShare = true))
-  await page.tap("#share-dungeon")
-  assert.equal(await page.evaluate(() => window.copy), undefined)
-  await page.evaluate(() => delete navigator.share)
-  await page.click("#share-dungeon")
-  assert.match(await page.evaluate(() => window.copy), /Duskstar House\?\nhttp:/)
-  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }))
-  await page.click("#share-dungeon")
-  assert.equal(await page.locator("#share-text").inputValue(), await page.evaluate(() => window.copy))
-  await page.keyboard.press("Escape")
-  await page.locator("#copy-share").waitFor({ state: "hidden" })
+  await checkLink("#share-dungeon", invite)
+  await page.reload()
+  await page.waitForSelector("#avatar")
   await page.keyboard.press("x")
   await page.keyboard.press("q")
-  await page.click("#share-result")
-  assert.match(await page.locator("#share-text").inputValue(), /escaped Duskstar House.*\n.*\/share\/v1\//)
+  const escape = { outcome: "Escape", enemies: 0, magic: 0, secrets: 0, boss: false }
+  await checkLink("#share-result", origin + sharePath(house, escape))
   await page.goto(origin + sharePath(house, accomplishments(win)))
   await page.waitForSelector("#avatar")
-  assert.equal(page.url(), invite.url)
+  assert.equal(page.url(), invite)
   await page.goBack()
   await page.waitForSelector("#avatar")
   assert.match(page.url(), /tracking=private/)
+
+  const variant = { ...house, tags: "wet,secret" }
+  const raw = { ...require("../static/dungeons/duskstar_house.json"), tags: variant.tags }
+  const pair = compileDungeon(raw, fs.readFileSync("static/dungeons/duskstar_house.svg", "utf8"))
+  await page.route(origin + dungeonEndpoint + "?*", (route) => route.fulfill({ json: pair }))
+  await page.goto(origin + "/?" + new URLSearchParams(variant))
+  await page.waitForSelector("#avatar")
+  await checkLink("#share-dungeon", origin + sharePath(variant, accomplishments()))
 })

@@ -194,6 +194,15 @@ test("force skips one counterattack and frost weakens subsequent blows", () => {
   expect(input("search").healthMessage).toBe("Health 5/10.")
 })
 
+test("a foe wounded by a charmed ally keeps that damage when it strikes back", () => {
+  const { input } = play(["a ring of charming"], [orc, { ...troll, attack: 2 }])
+  const turn = input("attack 0")
+  expect(magic(turn)).toContain("The orc strikes the troll.")
+  expect(turn.healthMessage).toBe("Health 8/10.")
+  expect(turn.agents[1]).toMatchObject({ health: 9, maxHealth: 10 })
+  expect(hp(input("attack 1"))[1]).toBe(8)
+})
+
 test("charming diverts a single ordinary foe's attack and leaves a searchable corpse", () => {
   const { input } = play(
     ["a ring of charming"],

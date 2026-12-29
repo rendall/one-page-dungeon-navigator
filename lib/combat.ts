@@ -305,8 +305,10 @@ export function enemiesAttack(state: GameState, departing = false): GameState {
   }
 
   let attacks = 0
-  for (const enemy of enemies) {
-    if (current.agents.find((a) => a.id === enemy.id).statuses.includes("dead")) continue
+  for (const { id } of enemies) {
+    // A charmed ally may have wounded or killed this enemy earlier in the turn.
+    const enemy = current.agents.find((a) => a.id === id)
+    if (!enemy || !isEnemy(enemy) || enemy.statuses.includes("dead")) continue
     if (magic.staggered === enemy.id) {
       magic.staggered = undefined
       continue

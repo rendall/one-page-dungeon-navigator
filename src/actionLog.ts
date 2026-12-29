@@ -86,12 +86,8 @@ function createControls(result: GameOutput, groups: EnemyGroups) {
     return control
   }
 
-  // Keep the finish action away from the last attack button so a second
-  // tap after the killing blow cannot end a run before the player loots.
-  if (result.finish) {
-    const label = result.finish === "complete" ? "Finish your expedition" : "End your expedition"
-    addTarget(label, "quit").classList.add("finish-expedition")
-  }
+  // Keep the finish action away from the last search or attack button.
+  if (result.finish) addTarget("Finish your expedition", "quit").classList.add("finish-expedition")
   result.exits.forEach((exit, i) => {
     const outside = exit.to === "outside"
     add(exit.description + (outside ? " (quit)" : ""), outside ? "q" : String(i + 1))
@@ -176,7 +172,7 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
       latest.append(
         textElement(
           "p",
-          "The dungeon falls silent. You’ve explored every chamber and defeated every enemy.",
+          "The dungeon falls silent. You’ve explored every chamber, defeated every enemy and claimed the last of the loot.",
           "conquest-message"
         )
       )

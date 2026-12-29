@@ -49,23 +49,46 @@ function start(agents: Enemy[] = [boss], inventory: string[] = []): GameState {
   }
 }
 
-test("the optional ending waits until combat is over and can be ignored to keep exploring", () => {
+test("the optional ending waits for loot left behind in another room, even after recovering the artifact", () => {
   const play = game(vault(), { initGameState: start([boss, guard, { ...guard, id: 3, room: 1 }]) })
   expect(play("init").finish).toBeUndefined()
   expect(play("attack 1").finish).toBeUndefined()
-  expect(play("attack 2").finish).toBe("victory")
+  expect(play("attack 2").finish).toBeUndefined()
   expect(play("search").message).toContain(artifact)
   expect(play("east").finish).toBeUndefined()
-  expect(play("attack").finish).toBe("complete")
-  // Spare change on the two guards doesn't require two more searches.
+  expect(play("attack").finish).toBeUndefined()
+  expect(play("search").finish).toBeUndefined()
+  expect(play("west").finish).toBeUndefined()
+  expect(play("search").finish).toBe("complete")
+  expect(play("east").finish).toBe("complete")
   expect(play("quit")).toMatchObject({ endResult: "victory", artifact, completion: { rooms: 2, secrets: 0 } })
+})
+
+test("equipment drops count even on an enemy with an empty inventory", () => {
+  const carrier: Enemy = { ...guard, room: 1, inventory: [], drops: ["a shield"] }
+  const play = game(vault(), { initGameState: start([boss, carrier]) })
+  play("init")
+  play("attack")
+  play("search")
+  play("east")
+  expect(play("attack").finish).toBeUndefined()
+  expect(play("search")).toMatchObject({ finish: "complete", inventoryGains: ["a shield"] })
+})
+
+test("an empty corpse never needs a search or an extra turn to finish", () => {
+  const play = game(vault(), { initGameState: start([boss, { ...guard, room: 1, inventory: [] }]) })
+  play("init")
+  play("attack")
+  play("search")
+  play("east")
+  expect(play("attack").finish).toBe("complete")
 })
 
 test("even with all rooms and enemies cleared, a missing artifact keeps every total hidden", () => {
   const play = game(vault(), { initGameState: start() })
   play("init")
   play("attack")
-  expect(play("east").finish).toBe("victory")
+  expect(play("east").finish).toBeUndefined()
   const result = play("quit") as GameResult
   expect(result.endResult).toBe("victory")
   expect(result.completion).toBeUndefined()
@@ -79,7 +102,7 @@ test("a boss trophy counts as treasure in a dungeon with no legendary rumor", ()
   const play = game(dungeon, { initGameState: start([{ ...boss, room: 1, inventory: [trophy] }]) })
   play("init")
   play("east")
-  expect(play("attack").finish).toBe("victory")
+  expect(play("attack").finish).toBeUndefined()
   expect(play("search").finish).toBe("complete")
   expect(play("quit")).toMatchObject({ artifact: undefined, treasuresFound: [trophy], magicalFinds: [] })
 })
@@ -95,10 +118,10 @@ test("visits, room treasure, hidden caches and magical rewards each matter", () 
   )
   play("init")
   play("attack")
-  expect(play("search").finish).toBe("victory")
-  expect(play("east").finish).toBe("victory")
-  expect(play("search").finish).toBe("victory")
-  expect(play("search").finish).toBe("victory")
+  expect(play("search").finish).toBeUndefined()
+  expect(play("east").finish).toBeUndefined()
+  expect(play("search").finish).toBeUndefined()
+  expect(play("search").finish).toBeUndefined()
   expect(play("use").finish).toBe("complete")
   expect(play("quit")).toMatchObject({ completion: { rooms: 2, secrets: 1 }, magicalFinds: ["an enchanted sword"] })
 })
@@ -111,6 +134,15 @@ function lastRoom(note: string, inventory: string[] = []) {
   play("search")
   return play
 }
+
+test.each([
+  ["A chest holds a rope.", "search"],
+  ["A floor mirror, spawns a rope when looked in.", "use"],
+])("ordinary supplies count as loot in %s", (note, action) => {
+  const play = lastRoom(note)
+  expect(play("east").finish).toBeUndefined()
+  expect(play(action).finish).toBe("complete")
+})
 
 test.each([
   {
@@ -130,7 +162,7 @@ test.each([
   },
 ])("totals wait for the reward from $note", ({ note, magicalFinds, treasuresFound }) => {
   const early = lastRoom(note)
-  expect(early("east").finish).toBe("victory")
+  expect(early("east").finish).toBeUndefined()
   expect((early("quit") as GameResult).completion).toBeUndefined()
 
   const play = lastRoom(note)
@@ -143,7 +175,7 @@ test.each([
 test("a valuable trade counts when the player can pay for it", () => {
   const offer = "A smith. Has some gold for trade."
   const play = lastRoom(offer, ["rations"])
-  expect(play("east").finish).toBe("victory")
+  expect(play("east").finish).toBeUndefined()
   expect(play("use").finish).toBe("complete")
   expect(play("quit")).toMatchObject({ treasuresFound: ["some gold"] })
 
@@ -167,14 +199,14 @@ test.each([
 
 test("a secret door still counts when it has no entry in the player's state", () => {
   const dungeon = vault([], DoorType.secret)
-  const state = start([{ ...boss, statuses: ["dead"] }], [artifact])
+  const state = start([{ ...boss, statuses: ["dead", "searched"] }], [artifact])
   state.rooms = dungeon.rooms.map(({ id }) => ({ id, statuses: ["visited"] }))
   const progress = () => expeditionProgress(dungeon, state, artifact)
   expect(progress().completion).toBeUndefined()
   state.doors = [{ ...dungeon.doors[0], statuses: ["discovered"] }]
   expect(progress().completion).toEqual({ rooms: 2, secrets: 1 })
   state.player.health = -1
-  expect(progress()).toMatchObject({ victory: false, canFinish: false, completion: undefined })
+  expect(progress()).toMatchObject({ victory: false, completion: undefined })
 })
 
 test("the summary separates the recovered legend, magical items and treasure from ordinary supplies", () => {

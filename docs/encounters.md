@@ -33,10 +33,10 @@ See [Bosses and balance](balance.md) for the rules behind boss encounters and eq
 
 ## Ending an expedition
 
-After you defeat the boss, **End your expedition** appears whenever the room is safe. You can take the victory immediately or keep exploring. Search the fallen boss for loot before you leave.
+You can leave through a dungeon exit or press **Q** at any time. Defeating the boss earns a victory even if you leave something behind.
 
 The game recognizes both ways [Watabou’s grammar](https://watabou.github.io/one-page-dungeon/assets/grammar.json) names a legendary artifact in the opening story. The boss carries it unless a room already holds it. The summary honors the recovered artifact separately from treasure, magical finds and defeated enemies.
 
-**Finish your expedition** marks a complete conquest. Visit every room, defeat every enemy, discover secret doors and hidden caches, collect the rooms’ treasure and magical rewards, and recover the legendary artifact or the boss’s named trophy. Only a complete conquest reveals the totals. Otherwise, the only hint is “There’s more to discover here.”
+**Finish your expedition** appears only after a complete conquest. Visit every room, defeat every enemy, discover secret doors and hidden caches, and collect all the loot, including the legendary artifact or the boss’s named trophy. Only a complete conquest reveals the totals. Otherwise, the only hint is “There’s more to discover here.”
 
-Rewards from interacting with people and objects count too. A trade for treasure or a magical item counts when you can pay the asking price. Spare loot on ordinary enemies is optional.
+Search fallen enemies for gear and supplies. Empty bodies need no search. Rewards from people and objects count too. A trade for treasure or a magical item counts when you can pay the asking price.

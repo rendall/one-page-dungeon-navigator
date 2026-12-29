@@ -76,7 +76,7 @@ export type GameState = {
 }
 
 export type GameOutput = {
-  finish?: "victory" | "complete"
+  finish?: "complete"
   action: Action // This is the last action of the user
   healthMessage?: string
   retreatAttacks?: Enemy[]
@@ -942,7 +942,7 @@ function begin(dungeon: PlayableDungeon, gameState: GameState, artifact?: string
       const output = toOutput(gameState)
       const progress = expeditionProgress(dungeon, gameState, artifact)
       if (output.end) return finalGameResult(output, gameState, dungeon.title, progress)
-      if (progress.canFinish) output.finish = progress.completion ? "complete" : "victory"
+      if (progress.completion) output.finish = "complete"
       return output
     } else {
       if (action !== "init") throw new Error("The first call to the game must be 'init'")

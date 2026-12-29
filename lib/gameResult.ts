@@ -1,5 +1,5 @@
 import type { PlayableDungeon } from "./compiledDungeon"
-import { DoorType, isInteractive, isEnemy, isItemNote, NoteType } from "./dungeon"
+import { DoorType, Enemy, isInteractive, isEnemy, isItemNote, NoteType } from "./dungeon"
 import type { GameOutput, GameState } from "./gameLoop"
 import { interactionRewards } from "./interactions"
 import { isMagic, isTreasure } from "./utilties"
@@ -29,7 +29,12 @@ function isValuable(item: string) {
 
 // Only reveal totals when every objective is complete. Check the original
 // dungeon too, since an undiscovered door has no entry in the player's state.
-function completion(dungeon: PlayableDungeon, state: GameState) {
+function completion(dungeon: PlayableDungeon, state: GameState, enemies: Enemy[]) {
+  // Search transfers both carried gear and drops. Empty bodies need no search.
+  for (const enemy of enemies) {
+    if (!enemy.statuses.includes("searched") && (enemy.inventory.length || enemy.drops?.length)) return
+  }
+
   const visited = new Map(state.rooms?.map((room) => [room.id, room]))
   let secrets = 0
   for (const room of dungeon.rooms) {
@@ -39,10 +44,13 @@ function completion(dungeon: PlayableDungeon, state: GameState) {
       if (note.type === NoteType.secret) {
         if (!note.statuses?.includes("searched")) return
         secrets++
-      } else if (isItemNote(note) && !note.statuses?.includes("searched") && note.items.some(isValuable)) {
+      } else if (isItemNote(note) && !note.statuses?.includes("searched") && note.items.length) {
         return
       } else if (isInteractive(note) && !note.statuses?.includes("used")) {
-        if (interactionRewards(note, state.player).some(isValuable)) return
+        const rewards = interactionRewards(note, state.player)
+        // Ordinary purchases remain optional. All freely collectible loot counts.
+        const trade = note.type === NoteType.encounter && note.kind === "trade"
+        if (trade ? rewards.some(isValuable) : rewards.length) return
       }
     }
   }
@@ -58,17 +66,16 @@ function completion(dungeon: PlayableDungeon, state: GameState) {
 
 export function expeditionProgress(dungeon: PlayableDungeon, state: GameState, artifact?: string) {
   const enemies = state.agents.filter(isEnemy)
-  const living = enemies.filter((enemy) => !enemy.statuses.includes("dead"))
+  const cleared = enemies.length > 0 && enemies.every((enemy) => enemy.statuses.includes("dead"))
   const boss = enemies.find((enemy) => enemy.class === "boss" && enemy.statuses.includes("dead"))
-  const victory = state.player.health >= 0 && (!!boss || (enemies.length > 0 && !living.length))
+  const victory = state.player.health >= 0 && (!!boss || cleared)
   const prize = artifact ?? boss?.inventory?.find(isBossTrophy)
   const hasPrize = !prize || state.player.inventory.includes(prize)
   return {
     victory,
     boss: boss?.name,
     recovered: hasPrize ? artifact : undefined,
-    canFinish: victory && !living.some((enemy) => enemy.room === state.id),
-    completion: victory && !living.length && hasPrize ? completion(dungeon, state) : undefined,
+    completion: victory && cleared && hasPrize ? completion(dungeon, state, enemies) : undefined,
   }
 }
 

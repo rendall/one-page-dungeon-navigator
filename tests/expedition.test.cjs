@@ -3,8 +3,7 @@ const assert = require("node:assert/strict")
 const test = require("node:test")
 const { chromium } = require("playwright-core")
 
-// A tiny seeded map with a chest at the entrance and the boss in the next room.
-// Once the boss falls, the only thing left to discover is the artifact.
+// The boss carries the artifact. A sphinx has nothing and a thug carries gold.
 const dungeon = {
   seed: 1,
   title: "Abbey of the Blood General",
@@ -56,17 +55,27 @@ test("finishing and replaying an expedition keeps incomplete results spoiler-fre
   await page.goto("http://localhost/index.html?seed=1")
   const summary = page.locator("#game-summary")
   const finish = page.locator(".finish-expedition")
+  const attack = page.locator('[data-command^="attack "]')
+  const search = page.locator('[data-command="x"]')
   async function defeatBoss() {
     await page.locator("#avatar").waitFor()
     await page.keyboard.press("x")
     await page.keyboard.press("ArrowRight")
-    for (let turn = 0; turn < 20 && !(await finish.isVisible()); turn++) await page.keyboard.press("v")
-    assert.equal(await finish.innerText(), "End your expedition")
+    await attack.first().waitFor()
+    for (let turn = 0; turn < 20 && (await attack.count()); turn++) await page.keyboard.press("v")
+    assert.equal(await attack.count(), 0)
+    assert.equal(await finish.count(), 0)
   }
 
   await defeatBoss()
-  await page.locator('[data-command="x"]').tap()
+  await search.tap()
+  assert.match(await page.locator(".turn").last().innerText(), /Raia, a legendary flask/)
+  assert.equal(await finish.count(), 0)
+  await search.tap()
+  assert.equal(await finish.count(), 0)
+  await search.tap()
   assert.equal(await finish.innerText(), "Finish your expedition")
+  assert.equal(await page.locator(".conquest-message").count(), 1)
   await finish.tap()
   await summary.waitFor()
   const complete = await summary.innerText()
@@ -78,11 +87,18 @@ test("finishing and replaying an expedition keeps incomplete results spoiler-fre
 
   await page.click("#try-again")
   await defeatBoss()
-  await finish.press("Enter")
+  await page.keyboard.press("q")
   await summary.waitFor()
   const early = await summary.innerText()
   assert.match(early, /Victory in the Abbey/)
   assert.match(early, /There’s more to discover here\./)
   assert.doesNotMatch(early, /Raia|artifact|secret|rooms explored|Complete conquest|\d+\s*(?:\/|out of)\s*\d+/i)
   assert.equal(await page.textContent("#expedition-totals"), "")
+
+  await page.click("#try-again")
+  await defeatBoss()
+  for (let i = 0; i < 3; i++) await page.keyboard.press("x")
+  await finish.press("Enter")
+  await summary.waitFor()
+  assert.match(await summary.innerText(), /All 2 rooms explored/)
 })

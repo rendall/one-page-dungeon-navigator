@@ -19,6 +19,7 @@ test("a player can choose a specific interaction in a crowded room", async (t) =
     "A smith, sleeping on the ground.",
     "A floor mirror, spawns an enchanted sword when looked in.",
     "A sign on the wall: BEWARE OF RATS",
+    "A box holds a doll of health, a potion of vitality and a potion of mind reading.",
   ]
   dungeon.notes.unshift(...notes.map((text, i) => ({ text, ref: String(i + 40), pos: { x: 0, y: -1 } })))
 
@@ -57,6 +58,22 @@ test("a player can choose a specific interaction in a crowded room", async (t) =
       await page.getByText("You read the sign").first().waitFor()
       assert.equal(await actions.count(), 0)
       assert.match(await page.innerText("#message-scroll"), /a sharpened sword.*an enchanted sword/)
+
+      const search = page.locator('[data-command="x"]')
+      if (isMobile) await search.tap()
+      else await page.keyboard.press("x")
+      const items = page.getByText("Use an item (2)")
+      await items.waitFor()
+      assert.match(await page.innerText("#message-scroll"), /stitch in the doll.*Health 12\/12/)
+      if (isMobile) await items.tap()
+      else await items.press("Enter")
+      const vitality = page.locator('[data-command="use potion vitality"]')
+      assert.equal(await vitality.getAttribute("data-turn"), "5")
+      if (isMobile) await vitality.tap()
+      else await vitality.press("Enter")
+      await page.getByText(/Your attack rises by one/).waitFor()
+      assert.equal(await vitality.count(), 0)
+      assert.equal(await page.locator('[data-command="use potion mind reading"]').getAttribute("data-turn"), "6")
     })
   }
 })

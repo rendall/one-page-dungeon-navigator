@@ -217,6 +217,13 @@ p.instructions + ul li span {
   font-weight: bold;
 }
 
+.controls summary {
+  cursor: pointer;
+  padding: 0.625rem;
+  text-align: center;
+  color: #234b65;
+}
+
 li.control {
   cursor: pointer;
   border: solid var(--dark-background-color) 1px;

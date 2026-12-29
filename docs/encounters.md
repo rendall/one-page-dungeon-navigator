@@ -15,6 +15,39 @@ Click or tap a room action, use Tab and Enter to choose one, or press `u` for th
 - A successful interaction is remembered for that run. You can return with missing supplies or save a healing object until you are hurt. Lockpicks and crowbars are reusable, and rescues leave door keys alone.
 - Treasure hints follow open routes. Creatures and magical objects can also warn you of danger, draw in nearby enemies or start a fight. Some effects are purely descriptive.
 
+## Enchanted items and potions
+
+Search to learn what an item does. Its first sign of magic comes from the object itself. A stitch draws tight in a doll of health, while a lantern of health flares. Both heal you fully and raise your maximum health by two for the rest of the expedition. Finding another health item won't raise it again.
+
+Carried gear keeps its ordinary attack and defense bonuses. Only one copy of each power activates at a time. A power that works once per room stays spent when you return.
+
+| Power | Effect |
+| --- | --- |
+| Magic, enchanted | Improve equipment bonuses up to the usual limits. |
+| Eldritch, intellect | Sense an unused magical fixture or a hidden passage, respectively. |
+| Haunting, binding | A searched corpse whispers a treasure clue, or enemies hold still while you search. Each works once per room. |
+| Fear, invisibility | Slip away safely once per room, or enter an unfamiliar room unnoticed. |
+| Invocation, unholy | Using a magical fixture or defeating an enemy strengthens your next strike. |
+| Magic missile, summoning | Deal damage on your first miss or gain help when outnumbered, once per room. |
+| Protection, illusions | Block the first hit or divert a second attacker, once per room. |
+| Force, charming | Deny one counterattack or turn an ordinary foe against an ally, once per room. |
+| Frost, holy | Weaken the target’s next blow or reduce harm from undead and spectral enemies. |
+| Blasting, lightning | A fallen foe damages the others once per room, or a hit arcs to another enemy. |
+| Power, vengeance | Build damage with successive hits on one foe or strike harder against someone who just hurt you. |
+| Slaying, smiting | Finish weakened enemies or deal extra damage to the undead. Slaying has a smaller effect on bosses. |
+| Life stealing, venom | Recover one health once per living foe or poison a living foe until your next action. |
+| Vorpal, death wish | Land the opening blow on an unwounded foe or land a stronger blow at low health once per room. A boss’s armor still absorbs damage. |
+| Cursed | Choose a stronger attack at the cost of one health. The last point is safe. |
+| Resurrection | Return at half health once per expedition after healing potions run out. |
+
+Healing potions work automatically. Greater healing also shields you from the next hit. Other potions appear as actions when useful. Open **Use an item** to choose among several options without spending a turn. In the terminal, enter the command printed next to the action.
+
+- Inspect an unknown potion to identify it without drinking it.
+- Vitality raises attack by one for the expedition, once. Growth strengthens three strikes.
+- Heroism, resistance and poison improve your fighting ability, reduce damage or coat your weapon for the current fight.
+- Flying protects your escape. Invisibility also protects your arrival. Speed gives you another action before enemies respond.
+- Fire breath strikes every enemy in the room. Mind reading warns of danger along open passages.
+
 ## Action panel and combat
 
 On the latest turn, look for your action in italics and the result in bold. For example, *You attack the blood-sucking sphinx* and **hit**! **The blood-sucking sphinx is dead.** Earlier turns return to plain text.

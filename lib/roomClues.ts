@@ -1,3 +1,4 @@
+import { powerOf } from "./enchantments"
 import type { PlayableDungeon } from "./compiledDungeon"
 import { DoorType, Exit, Room, isItemNote, isEnemy } from "./dungeon"
 import type { GameState } from "./gameLoop"
@@ -47,23 +48,31 @@ export function wayOut(dungeon: PlayableDungeon, state: GameState) {
 }
 
 export function treasureHint(dungeon: PlayableDungeon, state: GameState): string {
+  return treasureClue(dungeon, state) ?? "There is no sign of unclaimed treasure along the open passages."
+}
+
+export function treasureClue(dungeon: PlayableDungeon, state: GameState) {
   const steps = route(dungeon, state, (room) => {
     const notes = state.rooms.find((r) => r.id === room.id)?.notes ?? room.notes
     return notes?.some(
       (note) =>
         isItemNote(note) &&
         !note.statuses?.includes("searched") &&
-        note.items.some((item) => isTreasure(item) || isMagic(item))
+        note.items.some((item) => isTreasure(item) || isMagic(item) || powerOf(item))
     )
   })?.steps
-  if (!steps) return "There is no sign of unclaimed treasure along the open passages."
+  if (!steps) return
   if (!steps.length) return "Search this very room for treasure."
   return `For treasure, go ${steps.join(", then ")} and search there.`
 }
 
-function dangerHint(dungeon: PlayableDungeon, state: GameState) {
+export function dangerHint(dungeon: PlayableDungeon, state: GameState, beyondRoom = false) {
   const threats = state.agents.filter(isEnemy).filter((a) => !a.statuses.includes("dead"))
-  const steps = route(dungeon, state, (room) => threats.some((a) => a.room === room.id))?.steps
+  const steps = route(
+    dungeon,
+    state,
+    (room) => (!beyondRoom || room.id !== state.id) && threats.some((a) => a.room === room.id)
+  )?.steps
   if (!steps) return
   if (!steps.length) return "Look out, you're not alone in here!"
   return `Watch your back if you head ${steps[0]}. There's danger that way.`

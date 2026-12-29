@@ -3,6 +3,7 @@ import { DoorType, Enemy, isInteractive, isEnemy, isItemNote, NoteType } from ".
 import type { GameOutput, GameState } from "./gameLoop"
 import { interactionRewards } from "./interactions"
 import { isMagic, isTreasure } from "./utilties"
+import { powerOf } from "./enchantments"
 
 // In dungeons without a legend the boss carries a named trophy, such as
 // "The Chess Piece of the Blood General". A magical boss name can be misleading.
@@ -13,14 +14,7 @@ const isBossTrophy = (item: string) => item.startsWith("The ") && isTreasure(ite
 function isMagicalFind(item: string): boolean {
   const name = item.toLowerCase()
   if (/^(?:an? )?(?:lamp|cape|flask of holy water|(?:unknown )?potion(?: of .+)?)$/.test(name)) return false
-  // The generator spells "niddle" and "resurection" this way in its grammar.
-  return (
-    isMagic(name) ||
-    /\b(?:glowing|cursed|niddle)\b/.test(name) ||
-    / of (?:death wish|fear|invisibility|intellect|invocation|protection|force|health|illusions|charming|blasting|power|haunting|summoning|resurection|frost|binding)$/.test(
-      name
-    )
-  )
+  return !!powerOf(item) || isMagic(name) || /\b(?:glowing|niddle)\b/.test(name)
 }
 
 function isValuable(item: string) {

@@ -785,7 +785,14 @@ const weapons = [
   "sword",
 ]
 
-export const isWeapon = (item: string) => weapons.some((weapon) => new RegExp(`\\b${weapon}\\b`).test(item))
+// Classify each piece of gear without rebuilding a regex for each word
+// on every inventory change or simulated route.
+function matchesItem(words: string[]) {
+  const pattern = new RegExp(`\\b(?:${words.join("|")})\\b`)
+  return (item: string) => pattern.test(item)
+}
+
+export const isWeapon = matchesItem(weapons)
 
 const armors = [
   "breastplate",
@@ -800,7 +807,7 @@ const armors = [
   "scarf",
   "shield",
 ]
-export const isArmor = (item: string) => armors.some((armor) => new RegExp(`\\b${armor}\\b`).test(item))
+export const isArmor = matchesItem(armors)
 
 const magicItems = [
   "amulet",
@@ -835,26 +842,25 @@ const magicItems = [
   "tome",
   "wand",
 ]
-export const isMagic = (item: string) =>
-  [
-    "eldritch",
-    "enchanted",
-    "holy",
-    "life stealing",
-    "lightning",
-    "magic",
-    "mysterious",
-    "slaying",
-    "smiting",
-    "strange",
-    "uncanny",
-    "unholy",
-    "vengeance",
-    "venom",
-    "vorpal",
-    "weird",
-    ...magicItems,
-  ].some((magic) => new RegExp(`\\b${magic}\\b`).test(item))
+export const isMagic = matchesItem([
+  "eldritch",
+  "enchanted",
+  "holy",
+  "life stealing",
+  "lightning",
+  "magic",
+  "mysterious",
+  "slaying",
+  "smiting",
+  "strange",
+  "uncanny",
+  "unholy",
+  "vengeance",
+  "venom",
+  "vorpal",
+  "weird",
+  ...magicItems,
+])
 
 // distributes x into arr.length buckets proportional the values of arr.
 // e.g. (12, [1,2,3]) => [2,4,6]

@@ -1,5 +1,5 @@
 import { Enemy, isPlayer, Mortal } from "./dungeon"
-import { isArmor, isMagic, isWeapon } from "./utilties"
+import { equipment } from "./enchantments"
 
 // Limit equipment only. A companion or one-shot enchantment can still help.
 export const maxAttackBonus = 4
@@ -10,22 +10,16 @@ export const maxArmorBonus = 5
 export const maxMissStreak = 6
 export const accuracyBonus = (misses: number) => 0.1 * Math.max(0, Math.min(misses, maxMissStreak) - 2)
 
-export const calculateMagicBonus = (mortal: Mortal): number =>
-  mortal.inventory?.reduce<number>((bonus: number, item: string) => (isMagic(item) ? bonus + 1 : bonus), 0)
+export const calculateMagicBonus = (mortal: Mortal) => equipment(mortal.inventory).magic
 export const itemBoost = ({ inventory, boost }: Mortal) => (boost && inventory.includes(boost.item) ? boost.attack : 0)
 export const equipmentAttack = (mortal: Mortal) => {
-  const bonus =
-    mortal.inventory?.reduce(
-      (bonus, item) => (isWeapon(item) ? bonus + (item.includes("sharpened ") ? 2 : 1) : bonus),
-      calculateMagicBonus(mortal)
-    ) ?? 0
-  return isPlayer(mortal) && mortal.balanced ? Math.min(bonus, maxAttackBonus) : bonus
+  const { attack } = equipment(mortal.inventory)
+  return isPlayer(mortal) && mortal.balanced ? Math.min(attack, maxAttackBonus) : attack
 }
 export const calculateAttackBonus = (mortal: Mortal) => equipmentAttack(mortal) + itemBoost(mortal)
 export const calculateDefenseBonus = (mortal: Mortal) => {
-  const bonus =
-    mortal.inventory?.reduce((bonus, item) => (isArmor(item) ? bonus + 1 : bonus), calculateMagicBonus(mortal)) ?? 0
-  return isPlayer(mortal) && mortal.balanced ? Math.min(bonus, maxArmorBonus) : bonus
+  const { defense } = equipment(mortal.inventory)
+  return isPlayer(mortal) && mortal.balanced ? Math.min(defense, maxArmorBonus) : defense
 }
 
 // Slots 0–5 index the last six items. Boss creation prepends the optional

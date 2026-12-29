@@ -24,12 +24,27 @@ function bodyOf(name: string) {
   return "unknown"
 }
 
-export function creatureTraits({ name, statuses }: Enemy) {
+// The combat rules and the compiler must recognize the same creatures,
+// including older cached enemies that only have a descriptive name.
+function spectral({ name, statuses }: Enemy) {
+  return statuses.includes("spectral") || /\b(ghost|spectral|wraith|apparition|phantom)\b/i.test(name)
+}
+
+function undead({ name, statuses }: Enemy) {
+  return statuses.includes("undead") || /\b(undead|skeleton|zombie|revenant|lich)\b/i.test(name)
+}
+
+export function isUndeadOrSpectral(enemy: Enemy) {
+  return spectral(enemy) || undead(enemy)
+}
+
+export function creatureTraits(enemy: Enemy) {
+  const { name, statuses } = enemy
   return {
     body: bodyOf(name),
     invisible: statuses.includes("invisible") || /\binvisible\b/i.test(name),
-    spectral: statuses.includes("spectral") || /\b(ghost|spectral|wraith|apparition|phantom)\b/i.test(name),
-    undead: statuses.includes("undead") || /\b(undead|skeleton|zombie|revenant|lich)\b/i.test(name),
+    spectral: spectral(enemy),
+    undead: undead(enemy),
     fireBreathing: statuses.includes("fire-breathing") || /\bfire-breathing\b/i.test(name),
   }
 }

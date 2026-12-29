@@ -39,6 +39,12 @@ The planner sets the loot and boss bonus before play. It aims for **80% average 
 
 When survival odds are similar, the planner favors bosses that take at least three successful hits. If the chance of reaching the final room is at least 80%, it also favors a chance of clearing that room below 95% once there. It still discourages long fights beyond 12 swings against the boss or 16 in the room. These preferences guide equipment choices. A powerful attack can still end a fight early.
 
+### Checking automatic enchantments
+
+The planner counts passive equipment bonuses. To see what happens when powers activate in combat, run `npx ts-node scripts/balance/sample.ts 1000`. The [offline sampler](../scripts/balance/sample.ts) plays each prepared route through the combat engine 1,000 times and prints the planned and sampled survival rates. It varies the combat rolls reproducibly while keeping each dungeon, route and enemy lineup fixed.
+
+The sampler collects guaranteed loot after each fight and uses the default attack, automatic healing and automatic powers. It skips voluntary item actions, fleeing and optional trades. Use the results to compare rules. A normal replay of a particular dungeon with the same actions still uses the same rolls.
+
 ## Updating the balance plans
 
 Run `npm run balance` after changing the bundled maps, encounter generation or combat rules. It updates the small `balance` entry in each JSON file. Review and commit these entries with the changes. The normal build skips this calculation. The offline planner keeps up to 256 unfinished routes per step. On a new seed, the Netlify function runs the same scoring rules with a smaller search (32 routes, or 8 above 50 rooms) and caches the result with the export. If the search finds no route, the export retains the original encounter rules. The compiler applies the plan before the browser receives the dungeon.

@@ -20,10 +20,8 @@ import {
   NoteType,
   Room,
   SecretNote,
-  isAgent,
   isCuriousNote,
   isEnemy,
-  isPlayer,
   MortalStatus,
   EnemyStatus,
   isItemNote,
@@ -36,7 +34,6 @@ import {
   deCapitalize,
   doKeysMatchKeyholes,
   fmt,
-  getRandomNumber,
   groupAgents,
   hereIs,
   inventoryMessage,
@@ -47,9 +44,13 @@ import {
   toList,
   toThe,
 } from "./utilties"
-import { accuracyBonus, calculateAttackBonus, calculateDefenseBonus, calculateMagicBonus } from "./balance"
+import { calculateAttackBonus, calculateDefenseBonus, calculateMagicBonus } from "./balance"
 import { activate, meet } from "./interactions"
-import { describeHit } from "./opponent"
+import { MagicState } from "./enchantments"
+import { fieldMagic, invoke } from "./fieldMagic"
+import { enemiesAttack, handleAttack, healthMessage } from "./combat"
+import { itemActions, usePotion } from "./potions"
+export { attackBy, enemiesAttack, handleAttack } from "./combat"
 import { visibleExits } from "./roomClues"
 import { MenaceManifest, createMenaceManifest } from "./agentKeeper"
 import { analyzeDungeon } from "./parseDungeon"
@@ -67,6 +68,10 @@ export type GameState = {
   examinedId?: number
   healthChanged?: boolean
   potionsUsed?: number
+  greaterUsed?: number
+  magic?: MagicState
+  effects?: string[]
+  skipResponse?: boolean
   inventoryGains?: string[]
   missStreak?: { target: number; count: number }
   player: Player
@@ -80,6 +85,7 @@ export type GameOutput = {
   action: Action // This is the last action of the user
   healthMessage?: string
   retreatAttacks?: Enemy[]
+  effects?: string[]
   inventoryGains?: string[]
   message: string
   agents: Agent[]
@@ -115,6 +121,9 @@ const clearProps: (keyof GameState)[] = [
   "examinedId",
   "healthChanged",
   "potionsUsed",
+  "greaterUsed",
+  "effects",
+  "skipResponse",
   "inventoryGains",
 ]
 
@@ -185,16 +194,6 @@ const addStatusToRoom =
     return newState
   }
 
-const removeStatusFromRoom =
-  (statusToRemove: RoomStatus, roomId?: number): GameStateModifier =>
-  (gameState: GameState) => {
-    const id = roomId ?? gameState.id
-    const room: RoomState = gameState.rooms?.find((room) => room.id === id) ?? { id, statuses: [] }
-    const updatedStatuses = room.statuses.filter((status) => status !== statusToRemove)
-    const updatedRoom = { ...room, statuses: updatedStatuses }
-    const newState = compose(updateRoomState(updatedRoom))(gameState)
-    return newState
-  }
 const addStatusToAgent =
   (agent: Agent | Enemy, ...statuses: (MortalStatus | EnemyStatus)[]) =>
   (gameState: GameState) => {
@@ -259,6 +258,7 @@ const handleUse =
   (dungeon: PlayableDungeon, noCombat: boolean): GameStateModifier =>
   (state: GameState) => {
     const room = getCurrentRoom(dungeon, state)
+    if (state.action.startsWith("use potion ")) return usePotion(state, dungeon)
     const available = availableInteractions(room.notes)
     const target = state.action.slice(3).trim()
     const note = target
@@ -287,6 +287,7 @@ const handleUse =
     return compose(
       updateRoomState({ ...room, notes: replace(updated, room.notes) }),
       addMessage(result.message),
+      ...(isCuriousNote(note) ? [invoke] : []),
       ...(player.inventory !== state.player.inventory ? [addInventoryMessage(state.player)] : []),
       ...(result.teleport ? [moveTo(0), addMessage("You return, and enter.")] : [])
     )(next)
@@ -386,59 +387,6 @@ const handleSearch =
     }
   }
 
-// Only another miss against the same living enemy carries the streak forward.
-export const handleAttack = ({ missStreak, ...gameState }: GameState) => {
-  const [, toAttackId] = gameState.action.split(" ").map((x) => parseInt(x))
-  const agentsHere = gameState.agents.filter((agent) => agent.room === gameState.id)
-  const enemiesHere = agentsHere.filter(isEnemy)
-
-  if (enemiesHere.length === 0) return compose(addMessage(`There is nothing here to attack.`))(gameState)
-
-  const liveEnemies = enemiesHere.filter((enemy) => !enemy.statuses.includes("dead")).sort((a, b) => b.id - a.id)
-
-  if (liveEnemies.length === 0 && toAttackId === undefined)
-    return compose(addMessage(`There is nothing here to attack.`))(gameState)
-
-  const enemyId = toAttackId ?? liveEnemies[0].id
-
-  const enemy = enemiesHere.find((enemy) => enemy.id === enemyId)
-
-  if (!enemy) return compose(addMessage("That enemy is unknown"))(gameState)
-  if (enemy.statuses.includes("dead"))
-    return compose(addMessage(`${capitalize(toThe(enemy.name))} is dead.`))(gameState)
-
-  // Consume one-shot modifiers only when a living target is actually attacked.
-  const { assistance, nextAttack, ...player } = gameState.player
-  const bonus = (assistance ? 2 : 0) + (nextAttack?.bonus ?? 0)
-  const misses = missStreak?.target === enemy.id ? missStreak.count : 0
-  const { loss, result } = attackBy({ ...player, attack: player.attack + bonus }, enemy, false, misses)
-  gameState = { ...gameState, player }
-  if (assistance) gameState = addMessage(`${capitalize(assistance)} helps you strike.`)(gameState)
-  if (nextAttack) gameState = addMessage(`The effect of the ${nextAttack.reason} fades as you strike.`)(gameState)
-
-  if (loss < 0) throw new Error(`Bad attack result with loss of ${loss}`)
-
-  if (!loss) return addMessage(result)({ ...gameState, missStreak: { target: enemy.id, count: misses + 1 } })
-  const health = enemy.health - loss
-
-  if (health < 0) {
-    if (!isAgent(enemy)) throw new Error("Mortal is not of type Agent in 'handleAttack'")
-    const deadEnemy = addStatus(enemy, "dead")
-    const agents = replace(deadEnemy, gameState.agents)
-    return compose(
-      addMessage(result),
-      addMessage(`${capitalize(toThe(enemy.name))} is dead.`),
-      removeStatusFromRoom("searched") // The room is no longer thoroughly searched because now there is an unsearched dead enemy here.
-    )({ ...gameState, agents })
-  }
-
-  // Remember the original health on first injury, including for opponents
-  // from older cached maps or created by interactions during play.
-  const hurt = { ...enemy, health, maxHealth: enemy.maxHealth ?? enemy.health }
-  const agents = replace(hurt, gameState.agents)
-  return addMessage(describeHit(enemy, hurt))({ ...gameState, agents })
-}
-
 const getCurrentRoom = (dungeon: PlayableDungeon, gameState: GameState) => {
   const dungeonCurrentRoom = dungeon.rooms.find((room) => room.id === gameState.id)
   if (!dungeonCurrentRoom) throw new Error(`Bad data: room ${gameState.id} not found`)
@@ -486,7 +434,7 @@ const handleExit =
 
         if (doesRoomExist)
           return compose(
-            enemiesAttack, // Each living enemy gets one normal attack before you leave.
+            (state) => enemiesAttack(state, true),
             addMessage(`You go ${exit.towards}`),
             addStatusToRoom("visited"),
             moveTo(exit.to)
@@ -582,13 +530,18 @@ const handleActionFunc =
       case "quit":
         return { ...gameState, message: "You quit.", end: true }
       case "info": {
-        const { health, attack, defense, statuses } = gameState.player
+        const { health, maxHealth, attack, defense, statuses } = gameState.player
+        const { battle, invoked, empowered, growth, ward, restored } = gameState.magic ?? {}
+        const heroism = battle?.heroism ? 1 : 0
         return compose(
           addMessage("You take stock of your situation."),
-          addMessage(`Your health is ${health}.`),
-          addMessage(`Your attack is ${attack + calculateAttackBonus(gameState.player)}.`),
-          addMessage(`Your defense is ${defense + calculateDefenseBonus(gameState.player)}.`),
+          addMessage(`Your health is ${health}${restored ? "/" + maxHealth : ""}.`),
+          addMessage(`Your attack is ${attack + calculateAttackBonus(gameState.player) + heroism}.`),
+          addMessage(`Your defense is ${defense + calculateDefenseBonus(gameState.player) + heroism}.`),
           addMessage(`Your magical power is ${calculateMagicBonus(gameState.player)}.`),
+          addMessage(invoked || empowered ? "Magic strengthens your next blow." : ""),
+          addMessage(ward ? "A ward protects you from the next hit." : ""),
+          addMessage(growth ? `Growth strengthens your next ${growth === 1 ? "strike" : growth + " strikes"}.` : ""),
           addMessage(statuses?.length ? `You are ${toList(statuses)}` : ""),
           addMessage(
             gameState.player.assistance
@@ -607,101 +560,6 @@ const handleActionFunc =
         } else return { ...gameState, message: "Not understood.", error: "syntax" }
     }
   }
-
-type AttackResult = {
-  loss: number
-  result: string
-}
-
-export const attackBy = (attacker: Mortal, defender: Mortal, inGroup = false, misses = 0): AttackResult => {
-  const attackBonus = calculateAttackBonus(attacker)
-  const defenseBonus = calculateDefenseBonus(defender)
-
-  const attackPower = Math.max(0, attacker.attack + attackBonus)
-  const defensePower = defender.defense + defenseBonus
-
-  const attack = getRandomNumber() * attackPower
-  const defense = getRandomNumber() * defensePower
-
-  // Use the same two rolls. Accuracy never increases damage or enemy attacks.
-  const accuracy = isPlayer(attacker) ? accuracyBonus(misses) : 0
-  const isSuccess = attackPower > 0 && attack + accuracy * defensePower > defense
-  const damage = attackPower - defenseBonus < 1 ? 1 : attackPower - defenseBonus
-  const loss = isSuccess ? damage : 0
-
-  if (!isAgent(attacker)) {
-    if (!isAgent(defender)) throw new Error("Defender is unknown agent")
-    const successResult = `You attack ${toThe(defender.name)} and hit!`
-    const failResult = `You attack ${toThe(defender.name)} and miss!`
-    return { loss, result: isSuccess ? successResult : failResult }
-  }
-
-  // The roll picks the outcome. Narration never consumes another roll.
-  const who = capitalize(toThe(attacker.name))
-  if (isEnemy(attacker) && isPlayer(defender)) {
-    const pair = attacker.attacks?.[attacker.attackIndex ?? 0]
-    if (pair) {
-      const line = pair[isSuccess ? 0 : 1]
-      return { loss, result: inGroup ? `${who} — ${line}` : line }
-    }
-  }
-  const target = isAgent(defender) ? toThe(defender.name) : "you"
-  return { loss, result: isSuccess ? `${who} hits ${target}.` : `${who} misses.` }
-}
-
-const healingPotion = "a potion of healing"
-
-// Report the final health once, even if the player heals and takes damage in
-// the same turn, or is attacked both while fleeing and on arrival.
-function healthMessage({ player, potionsUsed }: GameState): string {
-  const health = `Health ${player.health}/${player.maxHealth}.`
-  if (!potionsUsed) return health
-
-  const remaining = player.inventory.filter((item) => item === healingPotion).length
-  const dose = potionsUsed === 1 ? healingPotion : `${potionsUsed} potions of healing`
-  const left = remaining === 1 ? "1 healing potion" : `${remaining || "No"} healing potions`
-  return `You quaff ${dose}. ${health} ${left} left.`
-}
-
-export const enemiesAttack: GameStateModifier = (gameState: GameState) => {
-  const { player, agents } = gameState
-  const enemiesHere = agents
-    .filter(isEnemy)
-    .filter((agent) => agent.room === gameState.id)
-    .filter((enemy) => !enemy.statuses.includes("dead"))
-
-  if (enemiesHere.length === 0) return gameState
-
-  const attacksResults = enemiesHere.map((enemy) => ({ enemy, ...attackBy(enemy, player, enemiesHere.length > 1) }))
-  const enemies = attacksResults.map(({ enemy, result, loss }) => {
-    const next = { ...enemy, message: result, attackHit: loss > 0 }
-    // Count this opponent's attacks, so retreating and returning continues the sequence.
-    if (enemy.attacks?.length) next.attackIndex = ((enemy.attackIndex ?? 0) + 1) % enemy.attacks.length
-    return next
-  })
-  const health = attacksResults.reduce((health, { loss }) => health - loss, player.health)
-
-  const updatedAgents = enemies.reduce((all, attacker) => replace(attacker, all), agents)
-  const newGameState = {
-    ...gameState,
-    player: { ...player, health },
-    agents: updatedAgents,
-    healthChanged: gameState.healthChanged || health !== player.health,
-  }
-
-  if (health < 0) {
-    const healthPotionIndex = player.inventory.indexOf(healingPotion)
-    if (healthPotionIndex >= 0) {
-      const inventory = player.inventory
-        .slice(0, healthPotionIndex)
-        .concat(player.inventory.slice(healthPotionIndex + 1))
-
-      const healedPlayer = { ...player, inventory, health: player.maxHealth }
-      return { ...newGameState, player: healedPlayer, potionsUsed: (gameState.potionsUsed ?? 0) + 1 }
-    }
-    return compose(addMessage("You succumb to the attack and die."))({ ...newGameState, end: true })
-  } else return newGameState
-}
 
 const advanceTurn: GameStateModifier = (gameState: GameState) => ({ ...gameState, turn: gameState.turn + 1 })
 
@@ -847,8 +705,8 @@ export const inputFunc =
       resetState,
       advanceTurn,
       handleActionFunc(dungeon, noCombat),
-      describeRoomFunc(dungeon),
-      enemiesAttack
+      (state) => fieldMagic(dungeon, state, oldGameState),
+      (state) => describeRoomFunc(dungeon)(enemiesAttack(state))
     )(oldGameState, passIfEnd)
 
 const toOutput = (gameState: GameState): GameOutput => {
@@ -857,6 +715,7 @@ const toOutput = (gameState: GameState): GameOutput => {
     note.imperative,
     `use ${note.id}`,
   ])
+  imperatives.push(...itemActions(gameState))
   // Only this turn's attacks have a hit flag. Keep attacks from the room
   // we left separate from the occupants and targets of the new room.
   const agents: Agent[] = []
@@ -867,6 +726,7 @@ const toOutput = (gameState: GameState): GameOutput => {
   }
   const output = {
     message: gameState.message,
+    ...(gameState.effects?.length && { effects: gameState.effects }),
     ...(retreatAttacks.length && { retreatAttacks }),
     ...(gameState.inventoryGains && { inventoryGains: gameState.inventoryGains }),
     ...(gameState.healthChanged && !gameState.end && { healthMessage: healthMessage(gameState) }),
@@ -946,7 +806,11 @@ function begin(dungeon: PlayableDungeon, gameState: GameState, artifact?: string
       return output
     } else {
       if (action !== "init") throw new Error("The first call to the game must be 'init'")
-      gameState = compose(advanceTurn, describeRoomFunc(dungeon), addStatusToRoom("visited"))(gameState)
+      gameState = compose(
+        advanceTurn,
+        describeRoomFunc(dungeon),
+        addStatusToRoom("visited")
+      )(fieldMagic(dungeon, gameState))
       return toOutput(gameState)
     }
   }

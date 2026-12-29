@@ -71,16 +71,16 @@ function showAttacks(turn: HTMLElement, groups: EnemyGroups) {
 function createControls(result: GameOutput, groups: EnemyGroups) {
   const list = document.createElement("ul")
   list.className = "controls"
-  function add(text: string, command: string) {
+  function add(text: string, command: string, parent = list) {
     const control = textElement("li", text, "control")
     control.dataset.command = command
     control.dataset.turn = String(result.turn)
-    list.append(control)
+    parent.append(control)
     return control
   }
 
-  function addTarget(text: string, command: string) {
-    const control = add(text, command)
+  function addTarget(text: string, command: string, parent = list) {
+    const control = add(text, command, parent)
     control.tabIndex = 0
     control.setAttribute("role", "button")
     return control
@@ -96,7 +96,23 @@ function createControls(result: GameOutput, groups: EnemyGroups) {
     const outside = exit.to === "outside"
     add(exit.description + (outside ? " (quit)" : ""), outside ? "q" : String(i + 1))
   })
-  result.imperatives?.forEach(([text, command]) => addTarget(text, command))
+  // Group optional item uses when several are available. Opening the list
+  // is a native disclosure and never spends a turn or consumes a bottle.
+  const items: [string, string][] = []
+  for (const [text, command] of result.imperatives ?? []) {
+    if (command.startsWith("use potion ") || command.endsWith(" cursed")) items.push([text, command])
+    else addTarget(text, command)
+  }
+  if (items.length > 1) {
+    const row = document.createElement("li")
+    const details = document.createElement("details")
+    const options = document.createElement("ul")
+    options.className = "controls"
+    details.append(textElement("summary", `Use an item (${items.length})`), options)
+    for (const [text, command] of items) addTarget(text, command, options)
+    row.append(details)
+    list.append(row)
+  } else if (items.length) addTarget(items[0][0], items[0][1])
   if (!result.statuses?.includes("searched")) add("You can also search", "x")
 
   // Keep the button order independent of which member of a group just died.
@@ -163,6 +179,7 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
     // Keep the cause of any damage visible with the health update, even
     // when the movement line has scrolled above the new room description.
     if (result.retreatAttacks) showRetreat(latest, result.retreatAttacks)
+    result.effects?.forEach((effect) => latest.append(textElement("p", effect, "message")))
     const groups = groupEnemies(result.agents)
     showAttacks(latest, groups)
     if (result.healthMessage) {

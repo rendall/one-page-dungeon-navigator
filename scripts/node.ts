@@ -90,6 +90,7 @@ const gameLoop = async (dungeon: Dungeon): Promise<void> => {
   const welcome: GameOutput = inputToGame("init")
   print(welcome.message)
   print(welcome.description)
+  welcome.effects?.forEach(print)
   welcome.imperatives?.forEach(([label, command]) => print(`${label} (${command})`))
   welcome.exits.forEach((exit) => print(exit.description))
 
@@ -106,6 +107,7 @@ const gameLoop = async (dungeon: Dungeon): Promise<void> => {
 
     out = inputToGame(input)
     print(out.message)
+    out.effects?.forEach(print)
     if (out.healthMessage) console.info(out.healthMessage)
     if (!out.end) {
       print(out.description)

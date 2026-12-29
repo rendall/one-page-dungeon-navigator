@@ -1,23 +1,14 @@
 import { accuracyBonus, itemBoost, maxArmorBonus, maxAttackBonus, maxMissStreak } from "../../lib/balance"
 import { Enemy, Mortal, Player } from "../../lib/dungeon"
-import { isArmor, isMagic, isWeapon } from "../../lib/utilties"
+import { equipment } from "../../lib/enchantments"
 
 export type Power = { attack: number; defense: number; armor: number }
 
-// Mirror attackBy in lib/gameLoop. Defense affects the roll, but only
-// equipment absorbs damage. Magic items can also be weapons or armor.
+// The route search uses the same passive bonuses as the game. It does
+// not assume that a situational power triggers or that a potion is chosen.
 export function bonuses(items: string[]) {
-  let attack = 0,
-    armor = 0
-  for (const item of items) {
-    if (isMagic(item)) {
-      attack++
-      armor++
-    }
-    if (isWeapon(item)) attack += item.includes("sharpened ") ? 2 : 1
-    if (isArmor(item)) armor++
-  }
-  return { attack, armor }
+  const { attack, defense } = equipment(items)
+  return { attack, armor: defense }
 }
 
 export function power(mortal: Mortal): Power {

@@ -70,7 +70,20 @@ const nouns = [
   "oracle",
 ] as const
 
-type BossNoun = (typeof nouns)[number]
+// The order also determines the seeded roll for ordinary monsters.
+export const watabouMonsters = [
+  "dragon",
+  "basilisk",
+  "manticore",
+  "beholder",
+  "sphinx",
+  "chimera",
+  "hydra",
+  "wyvern",
+  "wyrm",
+] as const
+
+type BossNoun = (typeof nouns)[number] | (typeof watabouMonsters)[number]
 type BossAdjective = (typeof adjectives)[number]
 
 type Theme = {
@@ -79,26 +92,33 @@ type Theme = {
   adjectives?: BossAdjective[]
 }
 
+// Mark the two roster extensions as pure so webpack can omit the compiler
+// vocabulary from the browser even when targeting ES5.
+const dungeonBosses = /* @__PURE__ */ (watabouMonsters as readonly BossNoun[]).concat("beast", "titan")
+const burialAdjectives: BossAdjective[] = ["undead", "vampire", "lich", "fallen", "immortal"]
+
 // One Page Dungeon 1.2.7's dung_noun, including both expansions of fort{ress}.
 // The chosen noun also determines which followers getEliteNoun supplies.
 const themes: Theme[] = [
   { places: ["abbey", "monastery", "chapel", "basilica"], nouns: ["priest", "oracle", "messiah"] },
-  { places: ["temple", "shrine", "sanctum"], nouns: ["priest", "oracle", "god"] },
-  { places: ["library", "archive", "observatory", "asylum"], nouns: ["savant", "magus", "witch"] },
-  { places: ["castle", "palace"], nouns: ["king", "queen", "prince", "emperor"] },
+  { places: ["temple", "shrine", "sanctum"], nouns: ["priest", "oracle", "god", "sphinx", "titan"] },
+  { places: ["library", "archive", "observatory", "asylum"], nouns: ["savant", "magus", "witch", "beholder"] },
+  { places: ["castle", "palace"], nouns: ["king", "queen", "prince", "emperor", "dragon"] },
   { places: ["house", "manor", "mansion", "hall", "halls", "chambers"], nouns: ["lord", "lady", "baron"] },
   {
     places: ["fort", "fortress", "citadel", "stronghold", "keep", "hold", "prison"],
-    nouns: ["general", "knight", "lord"],
+    nouns: ["general", "knight", "lord", "wyvern", "titan"],
   },
-  { places: ["dungeon"], nouns: ["master", "baron", "knight"] },
-  { places: ["vault"], nouns: ["dragon", "knight", "magus"] },
-  { places: ["lair", "den", "maze", "labyrinth"], nouns: ["beast", "dragon", "titan"] },
+  { places: ["dungeon"], nouns: dungeonBosses },
+  { places: ["vault"], nouns: ["dragon", "wyrm", "sphinx", "beholder", "magus"] },
+  { places: ["lair", "den"], nouns: ["dragon", "hydra", "manticore", "chimera", "wyvern", "wyrm", "beast"] },
+  { places: ["maze", "labyrinth"], nouns: ["beholder", "sphinx", "basilisk", "chimera", "beast", "titan"] },
   {
-    places: ["catacombs", "crypt", "tomb", "mausoleum", "sepulcher", "pyramid"],
-    nouns: ["reaper", "priest", "king", "knight"],
-    adjectives: ["undead", "vampire", "lich", "fallen", "immortal"],
+    places: ["catacombs", "crypt", "tomb", "mausoleum", "sepulcher"],
+    nouns: ["reaper", "priest", "king", "wyrm", "beast", "hydra", "basilisk"],
+    adjectives: burialAdjectives,
   },
+  { places: ["pyramid"], nouns: ["sphinx", "basilisk", "priest", "god", "king"], adjectives: burialAdjectives },
 ]
 
 // Called only when the title does not already name a boss. Watabou puts

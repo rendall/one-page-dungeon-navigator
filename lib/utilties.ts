@@ -1,4 +1,4 @@
-import { bossVocabulary } from "./bossThemes"
+import { bossVocabulary, watabouMonsters } from "./bossThemes"
 import type { EnemyClass, Exit, Room } from "./dungeon"
 
 /**
@@ -624,6 +624,7 @@ const militaryElite = [
 
 export const getEliteNoun = (bossNoun?: string) => {
   const format = (arr: string[]) => capitalize(getRandomElementOf(arr))
+  if (watabouMonsters.some((noun) => noun === bossNoun)) return format(powerfulBeingsElite)
   switch (bossNoun) {
     // Royalty bosses
     case "king":
@@ -644,7 +645,6 @@ export const getEliteNoun = (bossNoun?: string) => {
 
     // Powerful being bosses
     case "titan":
-    case "dragon":
     case "reaper":
       return format(powerfulBeingsElite)
 
@@ -696,18 +696,7 @@ const monsterAdj = [
   "invisible",
 ]
 
-const monsterNoun = [
-  "dragon",
-  "basilisk",
-  "manticore",
-  "beholder",
-  "sphinx",
-  "chimera",
-  "hydra",
-  "wyvern",
-  "wyrm",
-  "ogre",
-]
+const monsterNoun = /* @__PURE__ */ (watabouMonsters as readonly string[]).concat("ogre")
 
 export const isMonster = (name: string) => name && monsterNoun.some((noun) => name.includes(noun))
 export const hasMonsterAttributes = (name: string) => name && monsterAdj.some((adj) => name.includes(adj))

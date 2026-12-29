@@ -53,7 +53,6 @@
 body {
   font-family: "Roboto", sans-serif;
   font-size: 1rem;
-  background-color: var(--light-background-color);
   color: var(--dark-text-color);
   margin: 0;
   padding: 0;
@@ -302,7 +301,7 @@ section#game {
 }
 
 #map-container {
-  background-color: rgb(13, 28, 51);
+  background-color: var(--map-background);
   flex-grow: 1;
   overflow: hidden;
   overflow: clip;
@@ -393,6 +392,7 @@ section#game {
 }
 
 #message-container {
+  background-color: var(--light-background-color);
   width: min(25rem, 48%);
   height: 100%;
   flex-shrink: 0;
@@ -647,6 +647,7 @@ section#game {
 }
 
 body.credits {
+  background-color: var(--light-background-color);
   overflow: unset;
 }
 
@@ -705,7 +706,7 @@ body.credits {
   color: #fff1cf;
   background:
     radial-gradient(ellipse at center, #172f46 0%, #102239ec 40%, #0c192c88 80%),
-    url("images/expedition-map.svg") center / cover, #0d1c30;
+    url("images/expedition-map.svg") center / cover, var(--map-background);
 }
 
 #expedition > * {

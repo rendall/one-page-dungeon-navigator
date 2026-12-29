@@ -23,6 +23,19 @@ Each name in a row has an equal chance. Burial sites, including pyramids, favor 
 
 Unrecognized dungeon types use the original boss vocabulary. The [matching rules](../lib/bossThemes.ts) apply to bundled maps and newly generated dungeons.
 
+## Elite followers
+
+When the game chooses a creature boss, each elite inherits its adjective and draws one role from the matching group. The Blind Basilisk can have a Blind Seer at its side. A boss named in the title keeps its original followers.
+
+| Group | Bosses | Followers |
+| --- | --- | --- |
+| Guard | Dragon, Titan | Warden, Champion, Myrmidon, Golem |
+| Hunt | Beast, Manticore, Chimera, Wyvern | Hunter, Tracker, Wolf, Berserker |
+| Watchers | Basilisk, Beholder, Sphinx | Seer, Sentinel, Arbiter, Oracle |
+| Cult | Hydra, Wyrm | Cultist, Lamia, Invoker, Zealot |
+
+A Wyvern in a fortification or prison and a Wyrm in a vault use the Guard instead. Choosing the group costs no random draws, so the seed still determines the same equipment and starting combat rolls.
+
 ## Accuracy after repeated misses
 
 After you miss the same opponent three times in a row, your fourth swing gets an accuracy bonus. Each further miss increases it by one step, up to four steps. A hit, switching targets or taking another action resets the streak. Enemies get no bonus, and a hit still deals the same damage.

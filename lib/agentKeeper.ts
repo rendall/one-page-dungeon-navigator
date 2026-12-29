@@ -4,6 +4,7 @@
 
 import { Enemy, Room, Agent, Mortal, EnemyStatus, Player, DoorType } from "./dungeon"
 import { bossArrival } from "./roomProse"
+import { creatureFollowers } from "./bossThemes"
 import { compileAttacks } from "./creatureAttacks"
 import { compileReactions } from "./creatureTraits"
 import { Balance, equipBoss } from "./balance"
@@ -82,16 +83,17 @@ const getPeonFactionName = (
   }
 }
 
-const getEliteName = (previousEnemies: Enemy[], { bossName }: DungeonAnalysis) => {
+const getEliteName = (previousEnemies: Enemy[], { bossName, title }: DungeonAnalysis) => {
   const boss = bossName ?? previousEnemies.find((enemy) => enemy.class === "boss")?.name
-  const bossNoun = boss?.match(/\b\w+\b$/)[0]
+  const bossNoun = boss?.match(/\b\w+\b$/)?.[0].toLowerCase()
   // Keep the existing followers for named bosses. Generated titles always
   // end in two words, including when the adjective is "One-eyed".
   const bossAdjective = bossName
     ? bossName.match(/(?<=\s)\w+(?=\s\w+|$)/)?.[0] ?? ""
     : boss?.split(" ").slice(-2)[0] ?? ""
 
-  const eliteNoun = getEliteNoun(bossNoun?.toLowerCase())
+  const group = !bossName && creatureFollowers(bossNoun, title)
+  const eliteNoun = group ? getRandomElementOf(group) : getEliteNoun(bossNoun)
 
   return aAn(`${bossAdjective} ${eliteNoun}`.trim())
 }

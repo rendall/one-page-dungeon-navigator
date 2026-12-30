@@ -106,6 +106,7 @@ const gameLoop = async (dungeon: Dungeon): Promise<void> => {
     }
 
     out = inputToGame(input)
+    if (out.artifactDiscovery) print(out.artifactDiscovery)
     print(out.message)
     out.effects?.forEach(print)
     if (out.healthMessage) console.info(out.healthMessage)

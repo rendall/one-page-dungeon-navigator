@@ -19,6 +19,7 @@ import {
 } from "./dungeon"
 import { spatialDescription } from "./roomProse"
 import { storyArtifact } from "./artifacts"
+import { compileArtifactDiscovery } from "./artifactDiscovery"
 import { parseNote } from "./parseNote"
 import {
   hasProperty,
@@ -556,6 +557,7 @@ export const analyzeDungeon = (dungeon: Dungeon) => {
     enemies,
     animal,
     artifact,
+    artifactDiscovery: compileArtifactDiscovery(dungeon, artifact),
     items,
     effects,
     weapons,

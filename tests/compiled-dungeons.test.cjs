@@ -65,3 +65,37 @@ test("all built maps reproduce their source games, including replay", (t) => {
   }
   t.diagnostic(`Matched ${turns} turns across ${catalog.length} dungeons`)
 })
+
+test("legendary passages appear once on recovery, including boosted artifacts and replay", () => {
+  const passages = new Set()
+  const bundle = readFileSync("dist/main.js", "utf8")
+  for (const { file } of catalog) {
+    const map = JSON.parse(readFileSync(`dist/${dungeonDirectory}/${file}.json`, "utf8"))
+    const { artifact, artifactDiscovery } = map
+    if (!artifact) {
+      assert.equal(artifactDiscovery, undefined, file)
+      continue
+    }
+    const [announcement, passage] = artifactDiscovery
+    assert.equal(announcement, `You have found ${artifact}!`, file)
+    assert.ok(passage.trim() && !bundle.includes(passage), file)
+    passages.add(passage)
+
+    // Put the body at the entrance so this check doesn't depend on combat rolls.
+    const boss = map.manifest.agents.find((enemy) => enemy.class === "boss")
+    map.manifest.agents = [{ ...boss, room: 0, statuses: ["dead"] }]
+    for (const game of [map, map, { ...map, artifactDiscovery: undefined }]) {
+      const input = playCompiled(game)
+      assert.equal(input("init").artifactDiscovery, undefined, file)
+      const loot = input("search")
+      assert.deepEqual(loot.artifactDiscovery, game.artifactDiscovery, file)
+      assert.ok(loot.message.includes(artifact), file)
+      assert.equal(input("info").artifactDiscovery, undefined, file)
+      assert.equal(input("search").artifactDiscovery, undefined, file)
+      const end = input("quit")
+      assert.equal(end.artifact, artifact, file)
+      assert.equal(end.artifactDiscovery, undefined, file)
+    }
+  }
+  assert.equal(passages.size, 23)
+})

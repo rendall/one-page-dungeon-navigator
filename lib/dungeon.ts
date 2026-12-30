@@ -257,6 +257,7 @@ export type EnemyCondition = "wounded" | "badly wounded" | "near defeat"
 
 export type EnemyAttack = [hit: string, miss: string]
 export type BossDeath = [fall: string, aftermath: string]
+export type ArtifactDiscovery = [announcement: string, passage: string]
 export type TurnEffect = string | BossDeath
 
 export type Enemy = Agent & {

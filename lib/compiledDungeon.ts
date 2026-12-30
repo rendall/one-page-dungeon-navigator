@@ -1,5 +1,5 @@
 import type { MenaceManifest } from "./agentKeeper"
-import type { Dungeon } from "./dungeon"
+import type { ArtifactDiscovery, Dungeon } from "./dungeon"
 
 // Bump with the static and API paths when the serialized contract changes.
 export const formatVersion = 1
@@ -18,6 +18,7 @@ export type CompiledDungeon = PlayableDungeon &
     format: typeof formatVersion
     manifest: MenaceManifest
     artifact?: string
+    artifactDiscovery?: ArtifactDiscovery
     combatSeed: number
     map: MapGeometry
   }

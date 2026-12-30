@@ -2,6 +2,7 @@ const assert = require("node:assert/strict")
 const { readFileSync } = require("node:fs")
 const test = require("node:test")
 const { compileDungeon, dungeonDirectory } = require("./compiled-fixture.cjs")
+const { withEnemyTokens } = require("../scripts/enemy-tokens.cjs")
 const catalog = require("../scripts/bundled-dungeons.cjs")()
 const { game, playCompiled } = require("../lib/gameLoop")
 const { parseDungeon } = require("../lib/parseDungeon")
@@ -53,7 +54,7 @@ test("all built maps reproduce their source games, including replay", (t) => {
       file
     )
     assert.equal(json, JSON.stringify(expected.dungeon), file)
-    assert.equal(readFileSync(base + ".svg", "utf8"), expected.svg, file)
+    assert.equal(readFileSync(base + ".svg", "utf8"), withEnemyTokens(file, expected), file)
     assert.equal(Object.keys(compiled.map.centers).length, compiled.rooms.length)
     for (const explore of [false, true]) {
       const original = play(game(parseDungeon(raw)), explore)

@@ -95,8 +95,8 @@ const moveAvatar = ([cx, cy]: [number, number]) => {
   avatar.setAttribute("y", `${cy + yOffset}`)
 }
 
-// The compiler supplies the map geometry. Only the reveal mask and avatar
-// belong to this particular playthrough.
+// The compiler supplies the geometry and optional enemy artwork. Only the
+// current room's living enemies count, including after a retreat or revisit.
 function mountMap(svg: SVGElement, { bounds }: MapGeometry) {
   svg.id = "dungeon-svg"
   svg.setAttribute("viewBox", bounds.join(" "))
@@ -119,8 +119,19 @@ function mountMap(svg: SVGElement, { bounds }: MapGeometry) {
   const avatar = document.getElementById("avatar-icon").cloneNode(true) as SVGElement
   avatar.id = "avatar"
   avatarLayer.appendChild(avatar)
-  layer.after(avatarLayer)
-  return { mask, paths }
+  svg.append(avatarLayer)
+
+  const tokens = Array.from(svg.querySelectorAll<SVGGElement>("#enemy-tokens [data-enemies]"), (element) => ({
+    element,
+    ids: element.dataset.enemies.split(" ").map(Number),
+  }))
+  const showEnemies = (agents: GameOutput["agents"]) => {
+    for (const { element, ids } of tokens) {
+      const living = agents.filter((agent) => ids.includes(agent.id) && !agent.statuses.includes("dead"))
+      element.dataset.count = String(living.length)
+    }
+  }
+  return { mask, paths, showEnemies }
 }
 
 /** Map user input to gameLoop actions */
@@ -151,7 +162,7 @@ const gameLoop = async ([mapSvgData, dungeonData]: DungeonFiles, signal: AbortSi
   if (!svg) {
     throw new Error(`Svg data is corrupt in ${dungeonData.title}`)
   }
-  const { mask, paths } = mountMap(svg, dungeonData.map)
+  const { mask, paths, showEnemies } = mountMap(svg, dungeonData.map)
 
   // init essential display functions
   const revealRoom = revealRoomFunc(paths, mask)
@@ -163,6 +174,7 @@ const gameLoop = async ([mapSvgData, dungeonData]: DungeonFiles, signal: AbortSi
       moveAvatar(dungeonData.map.centers[result.room])
       map.center(!!previous)
     }
+    showEnemies(result.agents)
     result.exits.forEach((exit) => {
       if (exit.door) revealRoom(exit.door.id)
     })

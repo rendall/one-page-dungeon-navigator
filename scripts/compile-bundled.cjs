@@ -2,6 +2,7 @@ const { readFileSync } = require("node:fs")
 const { join } = require("node:path")
 const { dungeonDirectory } = require("../lib/compiledDungeon")
 const { compileDungeon } = require("./compile-dungeon")
+const { withEnemyTokens } = require("./enemy-tokens.cjs")
 const bundledDungeons = require("./bundled-dungeons.cjs")
 
 // Emit directly into webpack's filesystem (including the in-memory dev server).
@@ -17,9 +18,10 @@ module.exports = function compileBundled(compiler) {
         for (const { file } of bundledDungeons()) {
           const read = (suffix) => readFileSync(join(directory, file + suffix), "utf8")
           try {
-            const { dungeon, svg } = compileDungeon(JSON.parse(read(".json")), read(".svg"))
+            const pair = compileDungeon(JSON.parse(read(".json")), read(".svg"))
+            const svg = withEnemyTokens(file, pair)
             const base = dungeonDirectory + "/" + file
-            compilation.emitAsset(base + ".json", new sources.RawSource(JSON.stringify(dungeon)))
+            compilation.emitAsset(base + ".json", new sources.RawSource(JSON.stringify(pair.dungeon)))
             compilation.emitAsset(base + ".svg", new sources.RawSource(svg))
           } catch (error) {
             throw new Error(`Could not compile ${file}: ${error.message}`, { cause: error })

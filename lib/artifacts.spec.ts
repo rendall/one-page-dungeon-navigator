@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { createMenaceManifest } from "./agentKeeper"
+import { compileArtifactDiscovery } from "./artifactDiscovery"
 import { storyArtifact } from "./artifacts"
 import { isEnemy, JsonDungeon } from "./dungeon"
 import { analyzeDungeon, parseDungeon } from "./parseDungeon"
@@ -20,6 +21,19 @@ for (const intro of ["Rumors say that", "It is said that", "Word is that", "It i
 
 test("ordinary treasure rumors don't promise a specific artifact", () => {
   expect(storyArtifact("Word is that untold treasures of magical artifacts can be found here.")).toBeUndefined()
+})
+
+test("the bell rope belongs to Akta in the original abbey", () => {
+  const abbey = readMap("forsaken_abbey_of_the_undead_priest.json")
+  const artifact = storyArtifact(abbey.story)
+  expect(compileArtifactDiscovery(abbey, artifact)).toEqual([
+    "You have found Akta, a legendary relic!",
+    expect.stringContaining("a short length of frayed bell rope"),
+  ])
+  for (const change of [{ seed: 1 }, { title: "Another Abbey" }, { tags: "wet" }]) {
+    expect(compileArtifactDiscovery({ ...abbey, ...change }, artifact)).toBeUndefined()
+  }
+  expect(compileArtifactDiscovery(abbey, "Akta, a legendary coin")).toBeUndefined()
 })
 
 function readMap(file: string): JsonDungeon {

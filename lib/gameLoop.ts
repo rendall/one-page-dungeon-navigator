@@ -5,6 +5,7 @@
 import {
   Action,
   Agent,
+  ArtifactDiscovery,
   BodyNote,
   ContainerNote,
   InteractiveNote,
@@ -84,6 +85,7 @@ export type GameState = {
 
 export type GameOutput = {
   finish?: "complete"
+  artifactDiscovery?: ArtifactDiscovery
   action: Action // This is the last action of the user
   healthMessage?: string
   retreatAttacks?: Enemy[]
@@ -794,12 +796,12 @@ export const game = (dungeon: Dungeon, options?: GameOptions): GameInterface => 
   const state =
     options?.initGameState ??
     freshState(dungeon, options?.noCombat ? minManifest : createMenaceManifest(dungeonAnalysis, dungeon.balance))
-  return begin(dungeon, state, dungeonAnalysis.artifact, options?.noCombat)
+  return begin(dungeon, state, dungeonAnalysis, options?.noCombat)
 }
 
 export function playCompiled(dungeon: CompiledDungeon): GameInterface {
   RandomNumberGenerator.setSeed(dungeon.combatSeed)
-  return begin(dungeon, freshState(dungeon, dungeon.manifest), dungeon.artifact)
+  return begin(dungeon, freshState(dungeon, dungeon.manifest), dungeon)
 }
 
 function freshState(dungeon: PlayableDungeon, manifest: MenaceManifest): GameState {
@@ -815,8 +817,15 @@ function freshState(dungeon: PlayableDungeon, manifest: MenaceManifest): GameSta
   }
 }
 
-function begin(dungeon: PlayableDungeon, gameState: GameState, artifact?: string, noCombat = false): GameInterface {
+function begin(
+  dungeon: PlayableDungeon,
+  gameState: GameState,
+  { artifact, artifactDiscovery }: Pick<CompiledDungeon, "artifact" | "artifactDiscovery">,
+  noCombat = false
+): GameInterface {
   const interpretInput = inputFunc(dungeon, noCombat)
+  // Work with the actual item name. The loot display may include an attack bonus.
+  let discovery = gameState.player.inventory.includes(artifact) ? undefined : artifactDiscovery
   const gameInterface = (action: Action | string) => {
     if (!isAction(action)) {
       throw new Error(`Unknown action ${action}`)
@@ -826,6 +835,10 @@ function begin(dungeon: PlayableDungeon, gameState: GameState, artifact?: string
       gameState = interpretInput({ ...gameState, action })
       const output = toOutput(gameState)
       const progress = expeditionProgress(dungeon, gameState, artifact)
+      if (discovery && progress.recovered) {
+        output.artifactDiscovery = discovery
+        discovery = undefined
+      }
       if (output.end) return finalGameResult(output, gameState, dungeon.title, progress)
       if (progress.completion) output.finish = "complete"
       return output

@@ -1,4 +1,4 @@
-const { compileDungeon, dungeonEndpoint } = require("./compiled-fixture.cjs")
+const { compileDungeon, dungeonDirectory, dungeonEndpoint } = require("./compiled-fixture.cjs")
 const assert = require("node:assert/strict")
 const test = require("node:test")
 const { chromium } = require("playwright-core")
@@ -115,4 +115,46 @@ test("finishing and replaying an expedition keeps incomplete results spoiler-fre
   await finish.press("Enter")
   await summary.waitFor()
   assert.match(await summary.innerText(), /All 2 rooms explored/)
+})
+
+test("Akta's discovery leads the loot turn on a phone, even with a long inventory", async (t) => {
+  const { default: serverChromium } = await import("@sparticuz/chromium")
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || (await serverChromium.executablePath()),
+  })
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    viewport: { width: 360, height: 720 },
+    hasTouch: true,
+    isMobile: true,
+    serviceWorkers: "block",
+  })
+  page.setDefaultTimeout(5000)
+  const path = `/${dungeonDirectory}/forsaken_abbey_of_the_undead_priest.json`
+  const abbey = structuredClone(require("../dist" + path))
+  const boss = abbey.manifest.agents.find((agent) => agent.class === "boss")
+  abbey.manifest.agents = [{ ...boss, room: 0, statuses: ["dead"] }]
+  abbey.manifest.player.inventory.push(...Array.from({ length: 30 }, (_, i) => `a ring of rank ${i}`))
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url())
+    if (url.origin !== "http://localhost") return route.abort()
+    if (url.pathname === path) return route.fulfill({ json: abbey })
+    return route.fulfill({ path: "dist" + url.pathname })
+  })
+  await page.goto("http://localhost/index.html?seed=" + abbey.seed)
+  await page.locator("#avatar").waitFor()
+  const discovery = page.locator(".artifact-discovery")
+  assert.equal(await discovery.count(), 0)
+  await page.locator('[data-command="x"]').tap()
+  assert.deepEqual(await discovery.locator("p").allTextContents(), abbey.artifactDiscovery)
+  assert.ok(
+    await discovery.evaluate((element) => {
+      const text = element.getBoundingClientRect()
+      const log = element.closest("#message-scroll").getBoundingClientRect()
+      return text.top >= log.top - 1 && text.bottom <= log.bottom + 1
+    })
+  )
+  assert.match(await page.locator(".turn").last().innerText(), /Akta, a legendary relic \(\+1 attack\)/)
+  await page.keyboard.press("i")
+  assert.equal(await discovery.count(), 1)
 })

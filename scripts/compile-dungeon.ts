@@ -84,6 +84,7 @@ export function compileDungeon(input: JsonDungeon, rawSvg: string): CompiledPair
       map,
       manifest,
       artifact: analysis.artifact,
+      artifactDiscovery: analysis.artifactDiscovery,
       combatSeed,
     },
   }

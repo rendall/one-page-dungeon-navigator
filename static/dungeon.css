@@ -172,11 +172,13 @@ p.error {
   white-space: pre-line;
 }
 
-.boss-death {
+.boss-death,
+.artifact-discovery {
   margin-block: calc(var(--message-gap) / 2);
 }
 
-.boss-death p:first-child {
+.boss-death p:first-child,
+.artifact-discovery p:first-child {
   margin-bottom: calc(var(--message-gap) / 2);
   font: 500 1.35rem / 1.1 Grenze, Georgia, serif;
 }

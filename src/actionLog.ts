@@ -13,6 +13,13 @@ function textElement(tag: string, text: string, className = "") {
   return element
 }
 
+function scene(className: string, [heading, text]: [string, string]) {
+  const element = document.createElement("div")
+  element.className = className
+  element.append(textElement("p", heading), textElement("p", text))
+  return element
+}
+
 // Dungeon text can include user-supplied names and signs. Always insert it as text.
 function feedback(tag: string, className: string, { text, parts }: ReturnType<typeof actionText>) {
   const element = document.createElement(tag)
@@ -152,6 +159,8 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
 
     latest = document.createElement("div")
     latest.className = "turn"
+    // Let the player read the discovery before a potentially long inventory.
+    if (result.artifactDiscovery) latest.append(scene("artifact-discovery", result.artifactDiscovery))
     const message =
       !opening && result.message
         ? feedback("p", "message", actionText(result.action, result.message, result.inventoryGains))
@@ -177,12 +186,7 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
     if (result.retreatAttacks) showRetreat(latest, result.retreatAttacks)
     for (const effect of result.effects ?? []) {
       if (typeof effect === "string") latest.append(textElement("p", effect, "message"))
-      else {
-        const scene = document.createElement("div")
-        scene.className = "boss-death"
-        scene.append(textElement("p", effect[0]), textElement("p", effect[1]))
-        latest.append(scene)
-      }
+      else latest.append(scene("boss-death", effect))
     }
     const groups = groupEnemies(result.agents)
     showAttacks(latest, groups)

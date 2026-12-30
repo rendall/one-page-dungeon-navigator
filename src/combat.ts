@@ -1,16 +1,11 @@
 import { Agent, Enemy, isEnemy } from "../lib/dungeon"
+import { enemiesByName } from "../lib/opponent"
 import { deAAn, pluralize } from "../lib/utilties"
 
 // Keep the log in attack order. Like the V shortcut, each button attacks the
 // highest living ID in its group, so repeated taps focus on the same enemy.
 export function groupEnemies(agents: Agent[]) {
-  const groups = new Map<string, Enemy[]>()
-  for (const agent of agents) {
-    if (!isEnemy(agent) || agent.statuses.includes("dead")) continue
-    const group = groups.get(agent.name)
-    if (group) group.push(agent)
-    else groups.set(agent.name, [agent])
-  }
+  const groups = enemiesByName(agents.filter(isEnemy).filter((enemy) => !enemy.statuses.includes("dead")))
   return Array.from(groups.values(), (members) => ({
     members,
     target: members.reduce((a, b) => (a.id > b.id ? a : b)),

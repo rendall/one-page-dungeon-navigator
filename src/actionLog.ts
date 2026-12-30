@@ -133,6 +133,8 @@ type Notice = { warning?: string; help?: boolean }
 export function createActionLog(scroll: HTMLElement, instructions: string) {
   let roomId: number
   let room: HTMLElement
+  let description: HTMLElement
+  let occupants: GameOutput["agents"]
   let controls: HTMLElement
   let latest: HTMLElement
   let lastScrollTop: number
@@ -165,18 +167,34 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
       !opening && result.message
         ? feedback("p", "message", actionText(result.action, result.message, result.inventoryGains))
         : null
-    if (roomId !== result.room) {
+    const entering = roomId !== result.room
+    if (entering) {
       // Keep movement in the history above the new room's description.
       if (message) scroll.append(message, document.createElement("hr"))
       roomId = result.room
       room = document.createElement("div")
       room.className = "room-log"
       scroll.append(room)
-      const description = document.createElement("div")
+      description = document.createElement("div")
       description.className = "description"
-      for (const line of result.description.split("\n")) description.append(textElement("p", line))
       latest.append(description)
     } else if (message) latest.append(message)
+
+    // Refresh only this visit when a creature changes. Keep the entrance
+    // prose, which the engine shortens on subsequent turns.
+    const changed =
+      entering ||
+      result.agents.length !== occupants.length ||
+      result.agents.some((agent, i) => {
+        const was = occupants[i]
+        return agent.id !== was.id || agent.health !== was.health || agent.statuses !== was.statuses
+      })
+    occupants = result.agents
+    if (changed) {
+      const [layout, ...lines] = result.description.split("\n")
+      const openingLine = description.firstElementChild ?? textElement("p", layout)
+      description.replaceChildren(openingLine, ...lines.map((line) => textElement("p", line)))
+    }
 
     if (notice.warning) latest.append(textElement("p", notice.warning, "error"))
     if (notice.help) latest.insertAdjacentHTML("beforeend", instructions)

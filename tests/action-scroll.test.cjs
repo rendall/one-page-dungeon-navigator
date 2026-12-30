@@ -81,6 +81,7 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
       const attack = page.locator('[data-command^="attack "]')
       await attack.locator(".enemy-condition").waitFor()
       assert.equal(await attack.innerText(), "Attack the terrifying, spectral eagle · Wounded")
+      assert.match(await page.locator(".description").last().innerText(), /The terrifying, spectral eagle is wounded\./)
       assert.equal(await page.locator(".turn .message .outcome").last().innerText(), "hit")
       const hit = await layout(page)
       assert.ok(hit.resultVisible)
@@ -107,6 +108,8 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     const target = await attack.getAttribute("data-command")
     await attack.tap()
     assert.equal(await attack.innerText(), "Attack a cultist (6 here) · Target near defeat")
+    const occupants = page.locator(".room-log:last-child .description > p").last()
+    assert.equal(await occupants.innerText(), "Six cultists are here. One is near defeat.")
     const details = page.locator("details").last()
     await details.locator("summary").tap()
     assert.deepEqual(await details.locator(".enemy-condition").allInnerTexts(), ["Target near defeat"])
@@ -114,6 +117,46 @@ test("room descriptions, latest results and grouped attacks", async (t) => {
     await page.locator('.control[data-turn="4"]').first().waitFor()
     assert.notEqual(await attack.getAttribute("data-command"), target)
     assert.equal(await attack.innerText(), "Attack a cultist (5 here)")
+    assert.equal(await occupants.innerText(), "Five cultists are here.")
+  })
+
+  await t.test("the goblin dies and is looted in the same room heading, without rewriting history", async (t) => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+    t.after(() => page.close())
+    page.setDefaultTimeout(5000)
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url())
+      if (url.origin !== "http://localhost") return route.abort()
+      return route.fulfill({ path: "dist" + url.pathname })
+    })
+    await page.goto("http://localhost/index.html?seed=2144505318")
+    await page.locator("#avatar").waitFor()
+    const rooms = page.locator(".room-log")
+    const heading = rooms.last().locator(".description")
+    const attack = page.locator('.control[data-command^="attack "]')
+    // Pick up the flail and fight both sphinxes on the way to the sign.
+    for (const key of "axwdxasdsa!xs!xs") {
+      if (key !== "!") await page.keyboard.press(key)
+      else for (let n = 0; n < 20 && (await attack.count()); n++) await page.keyboard.press("v")
+    }
+    const opening = "A square room. Eight columns form an aisle leading to the north door."
+    const lines = heading.locator("p")
+    assert.deepEqual(await lines.allInnerTexts(), [opening, "A sign on the wall.", "A goblin is here."])
+    await attack.tap()
+    assert.deepEqual(await lines.allInnerTexts(), [opening, "A sign on the wall. A corpse of a goblin is here."])
+    await page.keyboard.press("x")
+    const looted = "A looted corpse of a goblin is here."
+    assert.deepEqual(await lines.allInnerTexts(), [opening, "A sign on the wall. " + looted])
+    assert.equal(await heading.count(), 1)
+    assert.match(await rooms.last().innerText(), /The goblin is dead\./)
+    const previous = await heading.elementHandle()
+    await page.keyboard.press("u")
+    await page.keyboard.press("w")
+    await page.keyboard.press("s")
+    assert.match(await heading.innerText(), /THE ROAD OF EVIL/)
+    assert.ok((await heading.innerText()).endsWith(looted))
+    assert.ok((await previous.innerText()).startsWith(opening))
+    assert.doesNotMatch(await previous.innerText(), /THE ROAD OF EVIL/)
   })
 
   await t.test("room details, features and enemies appear on separate lines above combat", async (t) => {

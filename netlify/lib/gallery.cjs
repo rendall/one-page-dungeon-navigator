@@ -31,7 +31,7 @@ function metadata({ title, manifest }) {
 function store() {
   const { getStore } = require("@netlify/blobs")
   return getStore({
-    name: "dungeon-entrances-v1",
+    name: process.env.DUNGEON_PREVIEW_STORE || "dungeon-entrances-v1",
     fetch: (url, opts) => fetch(url, { ...opts, signal: AbortSignal.timeout(1600) }),
   })
 }

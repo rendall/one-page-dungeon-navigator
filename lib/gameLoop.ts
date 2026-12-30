@@ -50,6 +50,7 @@ import {
 import { calculateAttackBonus, calculateDefenseBonus, calculateMagicBonus } from "./balance"
 import { activate, meet } from "./interactions"
 import { MagicState } from "./enchantments"
+import { describeOpponents } from "./opponent"
 import { fieldMagic, invoke } from "./fieldMagic"
 import { enemiesAttack, handleAttack, healthMessage } from "./combat"
 import { itemActions, usePotion } from "./potions"
@@ -644,8 +645,8 @@ function describeRoom(room: Room, enemies: Enemy[], exits: Exit[], first: boolea
   const bodies = enemies.filter((enemy) => enemy.statuses.includes("dead"))
   if (bodies.length) features.push(describeAgents(bodies))
   const living = boss
-    ? [boss.arrival, describeAgents(opponents.filter((a) => a !== boss))].filter(Boolean).join(" ")
-    : describeAgents(opponents)
+    ? [boss.arrival, describeOpponents(opponents.filter((a) => a !== boss))].filter(Boolean).join(" ")
+    : describeOpponents(opponents)
   return [layout.join(" "), features.join(" "), living].filter(Boolean).join("\n")
 }
 

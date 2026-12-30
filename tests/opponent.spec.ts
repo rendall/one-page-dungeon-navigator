@@ -2,7 +2,7 @@ import { createMenaceManifest } from "../lib/agentKeeper"
 import { compileReactions, creatureTraits } from "../lib/creatureTraits"
 import { Enemy, isEnemy } from "../lib/dungeon"
 import { attackBy, game, GameState, handleAttack, resetState } from "../lib/gameLoop"
-import { enemyCondition } from "../lib/opponent"
+import { describeOpponents, enemyCondition } from "../lib/opponent"
 import { analyzeDungeon, parseDungeon } from "../lib/parseDungeon"
 import { RandomNumberGenerator } from "../lib/utilties"
 import { actionText } from "../src/actionText"
@@ -171,6 +171,18 @@ test("Duskstar House gives its story monster an extra reaction without advancing
   expect(rng.state).toBe(state)
 })
 
+test("the room describes wounds without marking the whole group or disclosing health", () => {
+  const orc = { ...foe("an orc", "peon", 8), maxHealth: 8 }
+  const hurt = { ...orc, health: 4 }
+  expect(describeOpponents([orc, orc])).toBe("Two orcs are here.")
+  expect(describeOpponents([hurt])).toBe("The orc is badly wounded.")
+  expect(describeOpponents([hurt, hurt])).toBe("Two orcs are badly wounded.")
+  expect(describeOpponents([hurt, hurt, { ...orc, health: 0 }, orc, foe("a goblin", "peon")])).toBe(
+    "Four orcs are here. Two are badly wounded. One is near defeat. A goblin is here."
+  )
+  expect(describeOpponents([{ ...foe(), maxHealth: 8, health: 1 }])).toBe("The Blind Queen is near defeat.")
+})
+
 test("the hydra stays hurt after a retreat and starts fresh on replay", () => {
   const start = () => {
     const play = game(parseDungeon(house))
@@ -184,7 +196,9 @@ test("the hydra stays hurt after a retreat and starts fresh on replay", () => {
   expect(result.message).toMatch(/heads jerk back/)
   expect(enemyCondition(target(result))).toBe("wounded")
   play("west")
-  expect(enemyCondition(target(play("east")))).toBe("wounded")
+  const back = play("east")
+  expect(enemyCondition(target(back))).toBe("wounded")
+  expect(back.description).toContain("The undead hydra is wounded.")
   play("quit")
   start()
 })

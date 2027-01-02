@@ -28,7 +28,7 @@ const INSTRUCTIONS = `
   <li>Drag the map to look around. Use the circle in the corner to recenter, or move to another room.</li>
   <li>To search for secrets, press <span>x</span></li>
   <li>To attack, press <span>v</span></li>
-  <li>To interact, press <span>u</span> for the first action or use <span>Tab</span> and <span>Enter</span> to choose</li>
+  <li>Use <span>Tab</span> and <span>Enter</span> to choose an action. Press <span>u</span> for a room interaction</li>
   <li>To quit to main menu, press <span>q</span></li>
   <!--<li>To view entire dungeon, press <span>#</span></li>-->
   <li>To move through a specific exit, press its corresponding <span>number</span> key, assigned in a clockwise direction starting with <span>1</span> to the north west.</li>
@@ -64,6 +64,7 @@ const loadFiles = async (source: DungeonSource, controller: AbortController): Pr
       checkFormat(dungeon)
       return [await image.text(), dungeon]
     }
+    if (source.adventure) throw new Error("Missing original adventure")
     // A previous page can outlive its static files during a deployment.
   }
   return prepareExpedition((signal) => generateDungeon(source, signal), controller)
@@ -105,8 +106,8 @@ function mountMap(svg: SVGElement, { bounds }: MapGeometry) {
   layer.id = "dungeon-layer"
   const floor = layer.querySelector(":scope > g:nth-of-type(2)")
   floor.id = "dungeon-map"
-  // The floor starts with two drawing helpers before the indexed rooms and doors.
-  const paths = Array.from(floor.querySelectorAll("path")).slice(2)
+  // Watabou floors start with two drawing helpers. Original floors start at room zero.
+  const paths = Array.from(floor.querySelectorAll("path")).slice(floor.hasAttribute("data-indexed") ? 0 : 2)
 
   const mask = document.createElementNS("http://www.w3.org/2000/svg", "mask")
   mask.id = "map-mask"
@@ -212,15 +213,16 @@ const gameLoop = async ([mapSvgData, dungeonData]: DungeonFiles, signal: AbortSi
 const select = document.querySelector<HTMLSelectElement>("#dungeon-select")
 const catalog: DungeonSource[] = Array.from(select.options, (option) => ({
   file: option.value,
-  seed: option.dataset.seed,
-  tags: option.dataset.tags,
+  adventure: option.dataset.adventure,
+  seed: option.dataset.seed ?? "",
+  tags: option.dataset.tags ?? "",
 }))
 
 let currentSource: DungeonSource
 let activeGame: AbortController
 
 function randomDungeon() {
-  const choices = catalog.filter((entry) => entry !== currentSource)
+  const choices = catalog.filter((entry) => !entry.adventure && entry !== currentSource)
   return choices[Math.floor(Math.random() * choices.length)] ?? catalog[0]
 }
 
@@ -285,7 +287,8 @@ const gameEnd = (result: GameResult) => {
 
   if (result.turn > 2 || result.endResult !== "escape") {
     document.getElementById("share-result").onclick = () => share(currentSource, activeGame.signal, result)
-    showGameSummary(gameSummary, result, dungeonUrl("https://watabou.github.io/one-page-dungeon/", currentSource))
+    const mapUrl = currentSource.adventure ? null : dungeonUrl("https://watabou.github.io/one-page-dungeon/", currentSource)
+    showGameSummary(gameSummary, result, mapUrl)
   }
 }
 

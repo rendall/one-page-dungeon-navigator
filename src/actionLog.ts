@@ -94,7 +94,7 @@ function createControls(result: GameOutput, groups: EnemyGroups) {
   }
 
   // Keep the finish action away from the last search or attack button.
-  if (result.finish) addTarget("Finish your expedition", "quit").classList.add("finish-expedition")
+  if (result.finish || result.objectiveMet) addTarget("Finish your expedition", "quit").classList.add("finish-expedition")
   result.exits.forEach((exit, i) => {
     const outside = exit.to === "outside"
     add(exit.description + (outside ? " (quit)" : ""), outside ? "q" : String(i + 1))
@@ -184,10 +184,11 @@ export function createActionLog(scroll: HTMLElement, instructions: string) {
     // prose, which the engine shortens on subsequent turns.
     const changed =
       entering ||
+      !!result.scene ||
       result.agents.length !== occupants.length ||
       result.agents.some((agent, i) => {
         const was = occupants[i]
-        return agent.id !== was.id || agent.health !== was.health || agent.statuses !== was.statuses
+        return agent.id !== was.id || agent.isEnemy !== was.isEnemy || agent.health !== was.health || agent.statuses !== was.statuses
       })
     occupants = result.agents
     if (changed) {

@@ -14,7 +14,7 @@ export function resetSharing() {
 
 export async function share(source: DungeonSource, signal: AbortSignal, result?: GameResult) {
   const url =
-    source.file && !result
+    source.adventure || (source.file && !result)
       ? dungeonUrl(location.origin, source).href
       : location.origin + sharePath(source, accomplishments(result))
   if (navigator.share) {

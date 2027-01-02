@@ -1,0 +1,458 @@
+{
+  "title": "Salt Works",
+  "story": "Kill the toll ogre so the grain boats can pass. The kennel road is open. The haulers at the short gate are on strike over twelve missing crowns.",
+  "combatSeed": 84017,
+  "player": {
+    "health": 28,
+    "maxHealth": 28,
+    "attack": 4,
+    "defense": 4,
+    "statuses": [],
+    "inventory": [
+      "a sword",
+      "a potion of healing"
+    ]
+  },
+  "rooms": [
+    {
+      "id": 0,
+      "x": 1,
+      "y": 3,
+      "name": "Pay yard",
+      "detail": "West to the cells. North to the haulers. East to the watch lockers. A bell rope hangs above each post."
+    },
+    {
+      "id": 1,
+      "x": 0,
+      "y": 3,
+      "name": "Holding cell",
+      "detail": "An iron shackle is bolted to the floor. The weigh room is north."
+    },
+    {
+      "id": 2,
+      "x": 2,
+      "y": 3,
+      "name": "Watch lockers",
+      "detail": "A duty board lists Venn at the post north of here and the pay clerk in the west cell.",
+      "cache": {
+        "name": "a dented locker",
+        "find": "You open the locker and take a shield.",
+        "items": [
+          "a shield"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "x": 3,
+      "y": 3,
+      "name": "Infirmary",
+      "detail": "The watch keeps its records to the north.",
+      "cache": {
+        "name": "a medicine chest",
+        "find": "You take two healing potions.",
+        "items": [
+          "a potion of healing",
+          "a potion of healing"
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "x": 0,
+      "y": 2,
+      "name": "Weigh room",
+      "detail": "The capstan is north. A set of weights hangs by the scale.",
+      "cache": {
+        "name": "a brass scale weight",
+        "find": "You unscrew the base. Inside is the pay purse. Six names, two crowns each.",
+        "items": [
+          "a purse of twelve crowns"
+        ],
+        "clue": "The empty scale reads twelve crowns above zero.",
+        "after": "The hollow weight lies open. The scale reads zero."
+      }
+    },
+    {
+      "id": 5,
+      "x": 1,
+      "y": 2,
+      "name": "Hiring hall",
+      "detail": "A notice reads “No pay, no lift.” The loading bay is north. The watch post is east."
+    },
+    {
+      "id": 6,
+      "x": 2,
+      "y": 2,
+      "name": "Watch post",
+      "detail": "The kennel road starts north. The records room is east. A spare gate crank hangs above the desk."
+    },
+    {
+      "id": 7,
+      "x": 3,
+      "y": 2,
+      "name": "Records room",
+      "detail": "A day book lists six haulers. None has signed for pay.",
+      "cache": {
+        "name": "a locked cash box with a split lid",
+        "find": "You pry the lid off. “Received from Venn for distribution, twelve crowns.” Len signed it today.",
+        "items": [
+          "a signed pay stub"
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "x": 0,
+      "y": 1,
+      "name": "Capstan room",
+      "detail": "One cord is tarred. The other is clean. Both run into the ceiling. Tool marks outline a hatch in the north wall.",
+      "cache": {
+        "name": "a grease box",
+        "find": "You wipe a brass plate clean. “TARRED — LIFT. CLEAN — ALARM.”",
+        "items": [
+          "a brass rigging plate"
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "x": 1,
+      "y": 1,
+      "name": "Loading bay",
+      "detail": "The north gate leads straight to the tollhouse. The capstan is west. The kennel road starts southeast at the watch post."
+    },
+    {
+      "id": 10,
+      "x": 2,
+      "y": 1,
+      "name": "Inspection shed",
+      "detail": "The kennels are east and then north. A tally on the door lists two spearmen on call at the quay."
+    },
+    {
+      "id": 11,
+      "x": 3,
+      "y": 1,
+      "name": "Feed store",
+      "detail": "The dog run is north.",
+      "cache": {
+        "name": "a butcher’s block with a drawer",
+        "find": "You open the drawer and take a sharpened knife.",
+        "items": [
+          "a sharpened knife"
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "x": 0,
+      "y": 0,
+      "name": "Maintenance crawlspace",
+      "detail": "The keeper stored his gear behind the hatch.",
+      "cache": {
+        "name": "a canvas roll",
+        "find": "You unroll a breastplate and a potion of heroism.",
+        "items": [
+          "a breastplate",
+          "a potion of heroism"
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "x": 1,
+      "y": 0,
+      "name": "Tollhouse",
+      "detail": "The toll chain runs under the floor. The strongroom lies north."
+    },
+    {
+      "id": 14,
+      "x": 2,
+      "y": 0,
+      "name": "Chain walk",
+      "detail": "The tollhouse is west. A bloodied collar lies on the steps."
+    },
+    {
+      "id": 15,
+      "x": 3,
+      "y": 0,
+      "name": "Kennels",
+      "detail": "The handlers left the pens open. Go west to the chain walk."
+    },
+    {
+      "id": 16,
+      "x": 1,
+      "y": -1,
+      "name": "Strongroom",
+      "detail": "A rack holds the seals of ships detained for unpaid tolls.",
+      "cache": {
+        "name": "a sea chest",
+        "find": "You take the harbor seal and a bag of gold.",
+        "items": [
+          "a gold seal",
+          "some gold"
+        ]
+      }
+    }
+  ],
+  "links": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      6,
+      10
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      8,
+      12,
+      "secret"
+    ],
+    [
+      9,
+      13,
+      "gate"
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      15
+    ],
+    [
+      15,
+      14
+    ],
+    [
+      14,
+      13
+    ],
+    [
+      13,
+      16
+    ]
+  ],
+  "people": [
+    {
+      "id": 1,
+      "name": "Len",
+      "room": 1,
+      "health": 5,
+      "attack": 1,
+      "defense": 3,
+      "class": "peon",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": false,
+      "role": "Len, the pay clerk, is shackled by the ankle. Two fingers are splinted. You can reach the shackle pin.",
+      "responses": {
+        "exposed": "Len is back in irons. He turns his back on you.",
+        "grudge": "Len shields his injured hand from you.",
+        "revenge": "Len points you toward the clean cord. He keeps out of reach.",
+        "refused": "Len tries to push the shackle pin out with his heel.",
+        "cover": "Len wipes the paper off his lips. “Never saw a penny.”",
+        "rigged": "Len steps away from the brake.",
+        "lifted": "Len lets go of the brake. “That’s us square.”",
+        "mistake": "Len crouches behind the capstan with his hands over his ears.",
+        "disgust": "Len flinches when you come near."
+      },
+      "rolesByRoom": {
+        "8": "Len, the pay clerk, stands at the brake with the shackle pin in his good hand."
+      }
+    },
+    {
+      "id": 2,
+      "name": "Mara",
+      "room": 5,
+      "health": 8,
+      "attack": 3,
+      "defense": 4,
+      "class": "elite",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": false,
+      "role": "Mara, the crew boss, has six haulers waiting for their pay.",
+      "responses": {
+        "paid": "Mara calls out the next six loads. The haulers are back at work.",
+        "counted": "Mara waves the crew back to work. A hauler follows you to the door.",
+        "distrust": "Mara holds out her hand. “Money first.”",
+        "riot": "Mara is handing out clubs to the haulers.",
+        "graft": "Mara has seen the watch counting out coins. She orders the crew off the floor.",
+        "accused": "Mara has a hammer in her hand. The crew waits for your answer.",
+        "blood": "Mara orders the haulers to take cover."
+      }
+    },
+    {
+      "id": 3,
+      "name": "Venn",
+      "room": 6,
+      "health": 9,
+      "attack": 3,
+      "defense": 5,
+      "class": "elite",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": false,
+      "role": "Sergeant Venn keeps a hand on his sword.",
+      "responses": {
+        "graft": "Venn pockets his share and tells the watch to forget your face.",
+        "riot": "Venn is barricading the desk against the haulers.",
+        "witness": "Venn puts the pay stub in the evidence box.",
+        "exposed": "Venn locks the pay stub in his desk.",
+        "blood": "Venn has the watch counting heads."
+      }
+    },
+    {
+      "id": 4,
+      "name": "a kennel guard",
+      "room": 10,
+      "health": 7,
+      "attack": 3,
+      "defense": 4,
+      "class": "peon",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": true
+    },
+    {
+      "id": 5,
+      "name": "a mastiff",
+      "room": 15,
+      "health": 5,
+      "attack": 2,
+      "defense": 4,
+      "class": "monster",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": true
+    },
+    {
+      "id": 6,
+      "name": "a mastiff",
+      "room": 15,
+      "health": 5,
+      "attack": 2,
+      "defense": 4,
+      "class": "monster",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": true
+    },
+    {
+      "id": 7,
+      "name": "a chain tender",
+      "room": 14,
+      "health": 8,
+      "attack": 3,
+      "defense": 4,
+      "class": "elite",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": true,
+      "drops": [
+        "a potion of healing"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "the toll ogre",
+      "room": 13,
+      "health": 23,
+      "attack": 5,
+      "defense": 6,
+      "class": "boss",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": true,
+      "arrival": "The toll ogre drops the chain and picks up a maul. The strongroom is north.",
+      "reactions": {
+        "wounded": "He shifts the maul to his other hand.",
+        "near defeat": "He backs up against the chain drum."
+      },
+      "death": [
+        "The ogre drops the maul.",
+        "The chain runs out. The first grain boat passes under the arch. You can finish now or stay to settle accounts."
+      ],
+      "drops": [
+        "a silver ring"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "id": 9,
+      "name": "a hired spearman",
+      "room": 13,
+      "health": 6,
+      "attack": 3,
+      "defense": 4,
+      "class": "peon",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": true
+    },
+    {
+      "id": 10,
+      "name": "a hired spearman",
+      "room": 13,
+      "health": 6,
+      "attack": 3,
+      "defense": 4,
+      "class": "peon",
+      "statuses": [],
+      "inventory": [],
+      "isEnemy": true
+    }
+  ]
+}

@@ -155,7 +155,8 @@
           One Page Dungeon procedurally generates static maps that you can use in your own projects.
         </p>
         <p>
-          The Dungeon Explorer project converts One Page Dungeon static, graphic maps into mini-games that you can play.
+          Choose Salt Works · Short Pay to play an original adventure. The haulers are on strike.
+          You can settle the dispute or take the long way in.
         </p>
 
         <ul>
@@ -234,6 +235,7 @@
               </svg>
             </a>
             <p id="boss-result"></p>
+            <p id="quest-result" hidden></p>
             <div id="artifact-recovered" hidden>
               <h3>Legendary artifact recovered</h3>
               <p id="artifact-name"></p>
@@ -263,7 +265,8 @@
           <label for="dungeon-select">Select a dungeon</label>
           <button id="start-button">Start</button>
         </div>
-        <select id="dungeon-select" size="<%- dungeons.length %>" autofocus>
+        <select id="dungeon-select" size="<%- dungeons.length + 1 %>" autofocus>
+          <option value="short-pay" data-adventure="short-pay">Salt Works · Short Pay</option>
           <% for (const dungeon of dungeons) { %>
           <option value="<%- dungeon.file %>" data-seed="<%- dungeon.seed %>" data-tags="<%- dungeon.tags %>">
             <%- dungeon.title %>

@@ -36,14 +36,20 @@ function showProgress({ completion, enemiesDefeated }: GameResult) {
   achievement(enemies, "enemy", "enemies", "defeated")
 }
 
-export function showGameSummary(dialog: HTMLDialogElement, result: GameResult, mapUrl: URL) {
+export function showGameSummary(dialog: HTMLDialogElement, result: GameResult, mapUrl: URL | null) {
   const { title, endResult, boss, defeatedBy, artifact, treasuresFound, magicalFinds, enemiesDefeated } = result
   const heading = { victory: "Victory in", defeat: "Defeat in", escape: "Escape from" }
   document.getElementById("game-result").textContent = `${heading[endResult]} the ${formatDungeonText(title)}`
   for (const ending of Object.keys(heading)) {
     document.getElementById(ending + "-graphic").classList.toggle("hide", ending !== endResult)
   }
-  dialog.querySelector<HTMLAnchorElement>("#watabou-link").href = mapUrl.href
+  document.getElementById("share-result").textContent = mapUrl ? "Share your adventure" : "Share this dungeon"
+  const link = dialog.querySelector<HTMLAnchorElement>("#watabou-link")
+  link.style.display = mapUrl ? "" : "none"
+  if (mapUrl) link.href = mapUrl.href
+  const quest = document.getElementById("quest-result")
+  quest.hidden = !result.questSummary
+  quest.textContent = result.questSummary ?? ""
 
   const bossResult = document.getElementById("boss-result")
   bossResult.textContent = boss ? `You defeated ${formatDungeonText(toThe(boss))}!` : ""

@@ -59,10 +59,12 @@ import { visibleExits } from "./roomClues"
 import { MenaceManifest, createMenaceManifest } from "./agentKeeper"
 import { analyzeDungeon } from "./parseDungeon"
 import type { CompiledDungeon, PlayableDungeon } from "./compiledDungeon"
+import { afterTurn, choose, provoke, questControls } from "./quest"
 import { expeditionProgress, finalGameResult } from "./gameResult"
 export type { GameResult } from "./gameResult"
 
 export type GameState = {
+  scene?: string
   id: number
   action?: Action
   doors: DoorState[]
@@ -85,6 +87,9 @@ export type GameState = {
 }
 
 export type GameOutput = {
+  scene?: string
+  questSummary?: string
+  objectiveMet?: boolean
   finish?: "complete"
   artifactDiscovery?: ArtifactDiscovery
   action: Action // This is the last action of the user
@@ -534,8 +539,10 @@ const handleActionFunc =
         return handleSearch(dungeon)(gameState)
       case "use":
         return handleUse(dungeon, noCombat)(gameState)
+      case "quest":
+        return dungeon.quest ? choose(gameState, dungeon.quest) : gameState
       case "attack":
-        return handleAttack(gameState)
+        return handleAttack(dungeon.quest ? provoke(gameState) : gameState)
       case "noop":
         return gameState
       case "quit":
@@ -710,7 +717,15 @@ const describeRoomFunc =
     // Every entered room has a state entry, including teleports. Inspect the
     // previous turn before this description is saved or the room marked visited.
     const first = !previous || (previous.id !== gameState.id && !previous.rooms?.some((r) => r.id === gameState.id))
-    const description = describeRoom(currentRoom, enemies, exits, first, gameState.examinedId)
+    let description = describeRoom(currentRoom, enemies, exits, first, gameState.examinedId)
+    if (dungeon.quest) {
+      for (const agent of gameState.agents) {
+        if (agent.room === gameState.id && !agent.isEnemy && !agent.statuses.includes("dead")) {
+          const role = agent.responses?.[gameState.scene] ?? agent.rolesByRoom?.[gameState.id] ?? agent.role
+          description += "\n" + (role ?? agent.name)
+        }
+      }
+    }
     const room: RoomState = { ...currentRoom, exits, description }
 
     return updateRoomState(room)(gameState)
@@ -734,15 +749,20 @@ export const inputFunc =
       advanceTurn,
       handleActionFunc(dungeon, noCombat),
       (state) => fieldMagic(dungeon, state, oldGameState),
-      (state) => describeRoomFunc(dungeon, oldGameState)(enemiesAttack(state))
+      (state) => {
+        const fought = enemiesAttack(state)
+        const result = dungeon.quest ? afterTurn(oldGameState, fought, dungeon.quest) : fought
+        return describeRoomFunc(dungeon, oldGameState)(result)
+      }
     )(oldGameState, passIfEnd)
 
-const toOutput = (gameState: GameState): GameOutput => {
+const toOutput = (gameState: GameState, dungeon: PlayableDungeon): GameOutput => {
   const room = gameState.rooms.find((room) => room.id === gameState.id)
   const imperatives: [string, string][] = availableInteractions(room.notes).map((note) => [
     note.imperative,
     `use ${note.id}`,
   ])
+  if (dungeon.quest) imperatives.push(...questControls(gameState, dungeon.quest))
   imperatives.push(...itemActions(gameState))
   // Only this turn's attacks have a hit flag. Keep attacks from the room
   // we left separate from the occupants and targets of the new room.
@@ -753,6 +773,10 @@ const toOutput = (gameState: GameState): GameOutput => {
     else if (isEnemy(agent) && agent.attackHit !== undefined) retreatAttacks.push(agent)
   }
   const output = {
+    ...(dungeon.quest && {
+      scene: gameState.scene,
+      questSummary: dungeon.quest.scenes[gameState.scene].summary,
+    }),
     message: gameState.message,
     ...(gameState.effects?.length && { effects: gameState.effects }),
     ...(retreatAttacks.length && { retreatAttacks }),
@@ -815,8 +839,11 @@ function freshState(dungeon: PlayableDungeon, manifest: MenaceManifest): GameSta
     message: dungeon.title + "\n" + dungeon.story,
     action: "init",
     ...manifest,
+    ...(dungeon.quest && { scene: dungeon.quest.initial }),
   }
 }
+
+const isQuestCommand = (input: string): input is `quest ${string}` => input.startsWith("quest ")
 
 function begin(
   dungeon: PlayableDungeon,
@@ -828,14 +855,15 @@ function begin(
   // Work with the actual item name. The loot display may include an attack bonus.
   let discovery = gameState.player.inventory.includes(artifact) ? undefined : artifactDiscovery
   const gameInterface = (action: Action | string) => {
-    if (!isAction(action)) {
+    if (!isAction(action) && !(dungeon.quest && isQuestCommand(action))) {
       throw new Error(`Unknown action ${action}`)
     }
 
     if (gameState.turn > 0) {
       gameState = interpretInput({ ...gameState, action })
-      const output = toOutput(gameState)
+      const output = toOutput(gameState, dungeon)
       const progress = expeditionProgress(dungeon, gameState, artifact)
+      if (dungeon.quest && progress.victory) output.objectiveMet = true
       if (discovery && progress.recovered) {
         output.artifactDiscovery = discovery
         discovery = undefined
@@ -850,7 +878,7 @@ function begin(
         describeRoomFunc(dungeon),
         addStatusToRoom("visited")
       )(fieldMagic(dungeon, gameState))
-      return toOutput(gameState)
+      return toOutput(gameState, dungeon)
     }
   }
 

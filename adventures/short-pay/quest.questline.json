@@ -1,0 +1,1488 @@
+{
+  "format": "questline/1",
+  "story": {
+    "title": "Short Pay",
+    "description": "Six salt haulers are owed twelve crowns. Their crew controls the gate into the tollhouse. The watch says it paid in full.",
+    "scenes": [
+      {
+        "id": "strike",
+        "name": "The idle gate",
+        "summary": "The watch and the haulers blame one another.",
+        "description": "Mara has stopped the gate crew. The watch has locked up Len, the pay clerk. The long way into the tollhouse runs through the kennels.",
+        "x": 0,
+        "y": 0,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "strike-crew",
+            "label": "Ask Mara why the gate is down",
+            "to": "crew",
+            "missing": ""
+          },
+          {
+            "id": "strike-watch",
+            "label": "Ask Venn who took the pay",
+            "to": "watch",
+            "missing": ""
+          },
+          {
+            "id": "strike-clerk",
+            "label": "Ask Len why he’s in irons",
+            "to": "lie",
+            "missing": ""
+          },
+          {
+            "id": "strike-free",
+            "label": "Knock out the pin and let Len go",
+            "to": "loose",
+            "missing": ""
+          },
+          {
+            "id": "strike-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "strike-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "strike-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "strike-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "crew",
+        "name": "Six empty hands",
+        "summary": "Mara wants the full pay.",
+        "description": "“Two crowns each. Venn says he paid us. Ask him which of us signed.” Mara points north. “Settle it and I’ll raise that gate.”",
+        "x": -826,
+        "y": 148,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "crew-ask",
+            "label": "Ask Venn for the crew’s signatures",
+            "to": "books",
+            "missing": ""
+          },
+          {
+            "id": "crew-clerk",
+            "label": "Ask Len why he’s in irons",
+            "to": "lie",
+            "missing": ""
+          },
+          {
+            "id": "crew-blame",
+            "label": "Tell Mara you saw Venn pocket the money",
+            "to": "accused",
+            "missing": ""
+          },
+          {
+            "id": "crew-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "crew-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "crew-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "crew-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "watch",
+        "name": "One signature",
+        "summary": "Venn needs a receipt for the pay.",
+        "description": "“I paid Len to pay the crew. He came back with an empty bag and no signatures.” Venn points east. “See the records for yourself.”",
+        "x": -590,
+        "y": 148,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "watch-ask",
+            "label": "Tell Mara that Len collected the wages",
+            "to": "weight",
+            "missing": ""
+          },
+          {
+            "id": "watch-clerk",
+            "label": "Ask Len why he’s in irons",
+            "to": "lie",
+            "missing": ""
+          },
+          {
+            "id": "watch-bribe",
+            "label": "Ask what Venn will pay to get his money back",
+            "to": "fund",
+            "missing": ""
+          },
+          {
+            "id": "watch-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "watch-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "watch-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "watch-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "books",
+        "name": "The missing sheet",
+        "summary": "Venn needs proof the watch paid out.",
+        "description": "“No crew signatures. Just Len’s mark on a stub. Look in the records room east of here.” Venn lowers his voice. “Bring me the stub and the money. I can get you through.”",
+        "x": -1534,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "books-clerk",
+            "label": "Ask Len why he’s in irons",
+            "to": "lie",
+            "missing": ""
+          },
+          {
+            "id": "books-blame",
+            "label": "Tell Mara you saw Venn pocket the money",
+            "to": "accused",
+            "missing": ""
+          },
+          {
+            "id": "books-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "books-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "books-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "books-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "weight",
+        "name": "The short measure",
+        "summary": "Mara noticed Len adjusting a scale.",
+        "description": "“Len asked me how much twelve crowns weigh. I thought he was making change.” Mara points west to the weigh room.",
+        "x": -826,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "weight-clerk",
+            "label": "Ask Len why he’s in irons",
+            "to": "lie",
+            "missing": ""
+          },
+          {
+            "id": "weight-blame",
+            "label": "Tell Mara you saw Venn pocket the money",
+            "to": "accused",
+            "missing": ""
+          },
+          {
+            "id": "weight-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "weight-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "weight-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "weight-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "fund",
+        "name": "The watch fund",
+        "summary": "Venn would rather keep the money.",
+        "description": "“I’ve got a second crank for the gate. Bring me the purse and proof Len took it. The watch will hold the money pending an inquiry.”",
+        "x": -590,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "fund-clerk",
+            "label": "Ask Len why he’s in irons",
+            "to": "lie",
+            "missing": ""
+          },
+          {
+            "id": "fund-tell",
+            "label": "Tell Mara about Venn’s offer",
+            "to": "weight",
+            "missing": ""
+          },
+          {
+            "id": "fund-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "fund-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "fund-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "fund-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "lie",
+        "name": "Len’s account",
+        "summary": "Len accuses Venn of theft.",
+        "description": "“Venn took all twelve. I wouldn’t sign for them. That’s how I got these.” Len holds up two splinted fingers. “Knock the pin out. I can get you past the gate.”",
+        "x": -354,
+        "y": 148,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "lie-found",
+            "label": "Find Len’s signature in the records room",
+            "to": "evidence",
+            "missing": ""
+          },
+          {
+            "id": "lie-stub",
+            "label": "Show Len his signature on the pay stub",
+            "to": "caught",
+            "missing": ""
+          },
+          {
+            "id": "lie-proof",
+            "label": "Put the purse in front of Len and ask about the scale",
+            "to": "ferryman",
+            "missing": ""
+          },
+          {
+            "id": "lie-ask",
+            "label": "Ask how he can raise it alone",
+            "to": "deal",
+            "missing": ""
+          },
+          {
+            "id": "lie-check",
+            "label": "Repeat Len’s accusation to Venn",
+            "to": "denial",
+            "missing": ""
+          },
+          {
+            "id": "lie-blame",
+            "label": "Tell Mara you saw Venn pocket the money",
+            "to": "accused",
+            "missing": ""
+          },
+          {
+            "id": "lie-free",
+            "label": "Knock out the pin and let Len go",
+            "to": "loose",
+            "missing": ""
+          },
+          {
+            "id": "lie-threat",
+            "label": "Put your boot on Len’s broken fingers",
+            "to": "grudge",
+            "missing": ""
+          },
+          {
+            "id": "lie-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "lie-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "lie-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "lie-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "evidence",
+        "name": "A false statement",
+        "summary": "The stub contradicts Len. You can confront him in his cell.",
+        "description": "Len said he refused to sign. His name is on the receipt.",
+        "x": -354,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "evidence-stub",
+            "label": "Show Len his signature on the pay stub",
+            "to": "caught",
+            "missing": ""
+          },
+          {
+            "id": "evidence-proof",
+            "label": "Put the purse in front of Len and ask about the scale",
+            "to": "ferryman",
+            "missing": ""
+          },
+          {
+            "id": "evidence-report",
+            "label": "Take Len’s signed stub to Venn",
+            "to": "witness",
+            "missing": ""
+          },
+          {
+            "id": "evidence-free",
+            "label": "Knock out the pin and let Len go",
+            "to": "loose",
+            "missing": ""
+          },
+          {
+            "id": "evidence-threat",
+            "label": "Put your boot on Len’s broken fingers",
+            "to": "grudge",
+            "missing": ""
+          },
+          {
+            "id": "evidence-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "evidence-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "evidence-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "evidence-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "denial",
+        "name": "Two accounts",
+        "summary": "Venn denies taking the pay.",
+        "description": "“I broke his fingers. He went for my knife. But I watched him sign. His stub is east of here in the records room.”",
+        "x": 590,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "denial-found",
+            "label": "Find Len’s signature in the records room",
+            "to": "evidence",
+            "missing": ""
+          },
+          {
+            "id": "denial-stub",
+            "label": "Show Len his signature on the pay stub",
+            "to": "caught",
+            "missing": ""
+          },
+          {
+            "id": "denial-proof",
+            "label": "Put the purse in front of Len and ask about the scale",
+            "to": "ferryman",
+            "missing": ""
+          },
+          {
+            "id": "denial-tell",
+            "label": "Tell Mara both accounts",
+            "to": "doubt",
+            "missing": ""
+          },
+          {
+            "id": "denial-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "denial-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "denial-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "denial-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "doubt",
+        "name": "Test the story",
+        "summary": "Mara wants evidence.",
+        "description": "“Len was in the weigh room alone after pay call. Check it. And look for that stub. One of them’s lying.”",
+        "x": 0,
+        "y": 444,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "doubt-found",
+            "label": "Find Len’s signature in the records room",
+            "to": "evidence",
+            "missing": ""
+          },
+          {
+            "id": "doubt-stub",
+            "label": "Show Len his signature on the pay stub",
+            "to": "caught",
+            "missing": ""
+          },
+          {
+            "id": "doubt-proof",
+            "label": "Put the purse in front of Len and ask about the scale",
+            "to": "ferryman",
+            "missing": ""
+          },
+          {
+            "id": "doubt-free",
+            "label": "Knock out the pin and let Len go",
+            "to": "loose",
+            "missing": ""
+          },
+          {
+            "id": "doubt-threat",
+            "label": "Put your boot on Len’s broken fingers",
+            "to": "grudge",
+            "missing": ""
+          },
+          {
+            "id": "doubt-blame",
+            "label": "Tell Mara you saw Venn pocket the money",
+            "to": "accused",
+            "missing": ""
+          },
+          {
+            "id": "doubt-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "doubt-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "doubt-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "doubt-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "deal",
+        "name": "The brake",
+        "summary": "Len needs a second pair of hands.",
+        "description": "“I can take the brake off with one good hand. You’ll have to pull the right cord. The capstan’s two rooms north of here.”",
+        "x": 354,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "deal-stub",
+            "label": "Show Len his signature on the pay stub",
+            "to": "caught",
+            "missing": ""
+          },
+          {
+            "id": "deal-proof",
+            "label": "Put the purse in front of Len and ask about the scale",
+            "to": "ferryman",
+            "missing": ""
+          },
+          {
+            "id": "deal-free",
+            "label": "Knock out the pin and let Len go",
+            "to": "loose",
+            "missing": ""
+          },
+          {
+            "id": "deal-threat",
+            "label": "Put your boot on Len’s broken fingers",
+            "to": "grudge",
+            "missing": ""
+          },
+          {
+            "id": "deal-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "deal-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "deal-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "deal-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "ferryman",
+        "name": "The ferry debt",
+        "summary": "The purse is found. Len bargains for his boat.",
+        "description": "“The ferryman has my boat. He wants exactly twelve. Let me have it. I can get you through the gate.”",
+        "x": 118,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "ferryman-buy",
+            "label": "Give Len the crew’s wages and free him",
+            "to": "bought",
+            "missing": ""
+          },
+          {
+            "id": "ferryman-no",
+            "label": "Refuse to pay his debt",
+            "to": "refused",
+            "missing": ""
+          },
+          {
+            "id": "ferryman-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "ferryman-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "ferryman-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "ferryman-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "bought",
+        "name": "Passage paid",
+        "summary": "Len took the crew’s pay in exchange for his help.",
+        "description": "Len counts the crowns one-handed. “Meet me at the capstan two rooms north. Tarred cord. I’ll do the rest.”",
+        "x": -236,
+        "y": 444,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "bought-lift",
+            "label": "Pull the tarred cord",
+            "to": "lifted",
+            "missing": ""
+          },
+          {
+            "id": "bought-wrong",
+            "label": "Pull the clean cord",
+            "to": "mistake",
+            "missing": ""
+          },
+          {
+            "id": "bought-kill",
+            "label": "Len dies with the crew’s money",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "bought-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "caught",
+        "name": "Paid in full",
+        "summary": "Len admits taking the money.",
+        "description": "Len reads his signature. “I owe the ferryman twelve. He’s holding my boat.” He looks at the shackle. “I hid the coins in the scale weight, next room north. Please leave my name out of it.”",
+        "x": -118,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "caught-promise",
+            "label": "Promise to keep quiet and free Len",
+            "to": "ally",
+            "missing": ""
+          },
+          {
+            "id": "caught-refuse",
+            "label": "Refuse to cover for Len",
+            "to": "refused",
+            "missing": ""
+          },
+          {
+            "id": "caught-threat",
+            "label": "Put your boot on Len’s broken fingers",
+            "to": "grudge",
+            "missing": ""
+          },
+          {
+            "id": "caught-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "caught-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "caught-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "caught-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "refused",
+        "name": "No deal",
+        "summary": "Len is afraid of Venn.",
+        "description": "“Then you can work the gate yourself.” Len pulls his hand back. “Don’t send Venn in here.”",
+        "x": -472,
+        "y": 444,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "refused-mercy",
+            "label": "Free Len anyway",
+            "to": "loose",
+            "missing": ""
+          },
+          {
+            "id": "refused-report",
+            "label": "Hand the signed stub to Venn and ask for protection for Len",
+            "to": "witness",
+            "missing": ""
+          },
+          {
+            "id": "refused-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "refused-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "refused-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "refused-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "witness",
+        "name": "A witness",
+        "summary": "Venn accepts the evidence but refuses to open the gate.",
+        "description": "“I need him alive for the hearing.” Venn puts the stub in his pocket. “Mara still wants her twelve. She’s the one to ask about the gate.”",
+        "x": -944,
+        "y": 444,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "witness-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "witness-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "witness-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "grudge",
+        "name": "The other hand",
+        "summary": "Len will take his first chance to hurt you.",
+        "description": "Len screams. “Take the pin out. I’ll work the brake.” He watches where you put your feet.",
+        "x": 826,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "grudge-force",
+            "label": "Free Len and order him to the capstan",
+            "to": "revenge",
+            "missing": ""
+          },
+          {
+            "id": "grudge-leave",
+            "label": "Leave him chained and tell Mara what you did",
+            "to": "disgust",
+            "missing": ""
+          },
+          {
+            "id": "grudge-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "grudge-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "grudge-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "grudge-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "disgust",
+        "name": "Mara refuses a favor",
+        "summary": "Mara will only deal in cash.",
+        "description": "“You think that makes him tell the truth? Bring the pay. Then we’re done.”",
+        "x": 472,
+        "y": 444,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "disgust-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "disgust-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "disgust-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "accused",
+        "name": "A sworn accusation",
+        "summary": "Mara wants your claim on the record.",
+        "description": "Mara picks up a hammer. “Say that again in front of my crew and we’ll take it out of his hide.”",
+        "x": -1062,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "accused-swear",
+            "label": "Swear that Venn stole the wages",
+            "to": "riot",
+            "missing": ""
+          },
+          {
+            "id": "accused-admit",
+            "label": "Admit you lied",
+            "to": "distrust",
+            "missing": ""
+          },
+          {
+            "id": "accused-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "accused-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "accused-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "distrust",
+        "name": "Count it twice",
+        "summary": "Mara no longer takes your word.",
+        "description": "“Get out of my sight unless you have the money.” Mara hands the hammer to a hauler and tells him to watch you.",
+        "x": -1298,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "distrust-count",
+            "label": "Let the haulers count the money themselves",
+            "to": "counted",
+            "missing": ""
+          },
+          {
+            "id": "distrust-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "distrust-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "distrust-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "loose",
+        "name": "Out of irons",
+        "summary": "Len goes to the capstan.",
+        "description": "Len takes the pin with him. “Meet me two rooms north at the capstan. Don’t bring the watch.”",
+        "x": -118,
+        "y": 148,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "loose-ask",
+            "label": "Ask Len which cord to pull",
+            "to": "advice",
+            "missing": ""
+          },
+          {
+            "id": "loose-show",
+            "label": "Show Len the signed pay stub at the capstan",
+            "to": "bargain",
+            "missing": ""
+          },
+          {
+            "id": "loose-plate",
+            "label": "Check the rigging plate and pull the tarred cord",
+            "to": "rigged",
+            "missing": ""
+          },
+          {
+            "id": "loose-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "loose-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "loose-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "loose-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "advice",
+        "name": "A favor returned",
+        "summary": "Len offers the right cord.",
+        "description": "Len jams the pin under the brake. “Tarred cord. Clean one goes up to the alarm. Get me out of here before Venn hears it.”",
+        "x": 1062,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "advice-lift",
+            "label": "Pull the tarred cord",
+            "to": "lifted",
+            "missing": ""
+          },
+          {
+            "id": "advice-ignore",
+            "label": "Ignore Len and pull the clean cord",
+            "to": "mistake",
+            "missing": ""
+          },
+          {
+            "id": "advice-show",
+            "label": "Show Len his signature",
+            "to": "bargain",
+            "missing": ""
+          },
+          {
+            "id": "advice-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "advice-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "advice-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "advice-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "bargain",
+        "name": "A new price",
+        "summary": "Len asks for the evidence.",
+        "description": "“All right. I took it. I hid it in the brass scale weight. Give me the stub and I’ll hold the brake while you pull.”",
+        "x": 1298,
+        "y": 296,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "bargain-trade",
+            "label": "Give Len the stub and pull the tarred cord",
+            "to": "cover",
+            "missing": ""
+          },
+          {
+            "id": "bargain-plate",
+            "label": "Check the rigging plate and pull the tarred cord",
+            "to": "rigged",
+            "missing": ""
+          },
+          {
+            "id": "bargain-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "bargain-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "bargain-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "bargain-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "ally",
+        "name": "An accomplice",
+        "summary": "Len trusts your promise.",
+        "description": "Len takes the shackle pin. “Two rooms north. I’ll jam the brake with this. Pull the tarred cord when I’m there.”",
+        "x": -708,
+        "y": 444,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "ally-lift",
+            "label": "Pull the tarred cord",
+            "to": "lifted",
+            "missing": ""
+          },
+          {
+            "id": "ally-ignore",
+            "label": "Ignore Len and pull the clean cord",
+            "to": "mistake",
+            "missing": ""
+          },
+          {
+            "id": "ally-break",
+            "label": "Break your promise and give Venn the stub",
+            "to": "exposed",
+            "missing": ""
+          },
+          {
+            "id": "ally-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "ally-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "ally-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "ally-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "exposed",
+        "name": "Back in irons",
+        "summary": "Venn sends two guards to fetch Len.",
+        "description": "Venn sends a patrol to take Len back to the cell. “You gave your word,” Len shouts as they drag him past.",
+        "x": -118,
+        "y": 592,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "exposed-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "exposed-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "exposed-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "revenge",
+        "name": "A willing guide",
+        "summary": "Len intends to sound the alarm.",
+        "description": "Len takes the pin and goes to the capstan two rooms north. “Clean cord,” he calls back. “Pull hard.”",
+        "x": 236,
+        "y": 444,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "revenge-bell",
+            "label": "Pull the clean cord",
+            "to": "betrayed",
+            "missing": ""
+          },
+          {
+            "id": "revenge-plate",
+            "label": "Check the rigging plate and pull the tarred cord",
+            "to": "rigged",
+            "missing": ""
+          },
+          {
+            "id": "revenge-test",
+            "label": "Make Len pull the clean cord himself",
+            "to": "standoff",
+            "missing": ""
+          },
+          {
+            "id": "revenge-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "revenge-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "revenge-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "revenge-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "standoff",
+        "name": "At the brake",
+        "summary": "Len refuses to pull his own cord.",
+        "description": "“Do it yourself.” Len puts the pin against the brake and looks up at the bell shaft.",
+        "x": 354,
+        "y": 592,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "standoff-bell",
+            "label": "Pull the clean cord",
+            "to": "betrayed",
+            "missing": ""
+          },
+          {
+            "id": "standoff-plate",
+            "label": "Check the rigging plate and pull the tarred cord",
+            "to": "rigged",
+            "missing": ""
+          },
+          {
+            "id": "standoff-guess",
+            "label": "Pull the tarred cord instead",
+            "to": "rigged",
+            "missing": ""
+          },
+          {
+            "id": "standoff-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "standoff-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "standoff-killed",
+            "label": "Len dies in combat",
+            "to": "dead",
+            "missing": ""
+          },
+          {
+            "id": "standoff-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "dead",
+        "name": "No more answers",
+        "summary": "Len is dead. The wages can still be returned.",
+        "description": "A slip sewn into Len’s cuff reads “Brass weight, weigh room. Unscrew base.”",
+        "x": 590,
+        "y": 148,
+        "explicit": true,
+        "actions": [
+          {
+            "id": "dead-pay",
+            "label": "Give Mara the twelve crowns",
+            "to": "paid",
+            "missing": ""
+          },
+          {
+            "id": "dead-sell",
+            "label": "Give Venn the stub and the purse for the watch fund",
+            "to": "graft",
+            "missing": ""
+          },
+          {
+            "id": "dead-blood",
+            "label": "Mara or Venn dies in combat",
+            "to": "blood",
+            "missing": ""
+          }
+        ]
+      },
+      {
+        "id": "paid",
+        "name": "The crew is paid",
+        "summary": "Mara paid all six haulers and raised the gate.",
+        "description": "Mara puts two crowns into each of six hands. The crew raises the tollhouse gate. Go north through the loading bay.",
+        "x": 118,
+        "y": 148,
+        "explicit": true,
+        "actions": []
+      },
+      {
+        "id": "counted",
+        "name": "Square accounts",
+        "summary": "The crew got its pay. Mara still distrusts you.",
+        "description": "Each hauler counts his share twice. Mara has them raise the tollhouse gate. “Go north. Don’t come back.”",
+        "x": -354,
+        "y": 592,
+        "explicit": true,
+        "actions": []
+      },
+      {
+        "id": "graft",
+        "name": "Held for inquiry",
+        "summary": "The watch kept the pay and opened the gate.",
+        "description": "Venn divides the coins among the watch. He turns the spare crank. The gate north of the loading bay lifts. The haulers get nothing.",
+        "x": 354,
+        "y": 148,
+        "explicit": true,
+        "actions": []
+      },
+      {
+        "id": "cover",
+        "name": "No record",
+        "summary": "Len destroyed the receipt in return for passage.",
+        "description": "Len chews the stub while you pull. The gate east of the capstan rises. Len spits out the pulp.",
+        "x": 1180,
+        "y": 444,
+        "explicit": true,
+        "actions": []
+      },
+      {
+        "id": "lifted",
+        "name": "Off the books",
+        "summary": "Len helped you bypass the crew.",
+        "description": "Len wedges the brake open. You haul on the cord until the gate in the next room east locks open.",
+        "x": 708,
+        "y": 444,
+        "explicit": true,
+        "actions": []
+      },
+      {
+        "id": "rigged",
+        "name": "By hand",
+        "summary": "You worked out the rigging and raised the gate.",
+        "description": "You pull the tarred cord. The gate in the loading bay to the east locks open. The clean cord runs to a bell.",
+        "x": 1534,
+        "y": 296,
+        "explicit": true,
+        "actions": []
+      },
+      {
+        "id": "mistake",
+        "name": "Wrong cord",
+        "summary": "You rang the alarm despite Len’s warning.",
+        "description": "The alarm sounds. “I said the tarred one!” Len ducks behind the brake. Two hired spearmen run into the tollhouse from the quay.",
+        "x": 944,
+        "y": 444,
+        "explicit": true,
+        "actions": []
+      },
+      {
+        "id": "betrayed",
+        "name": "The alarm",
+        "summary": "The bell called two ogre hirelings to the tollhouse.",
+        "description": "The alarm sounds. Two hired spearmen run into the tollhouse from the quay. Len swings the shackle pin at you.",
+        "x": 118,
+        "y": 592,
+        "explicit": true,
+        "actions": []
+      },
+      {
+        "id": "riot",
+        "name": "A fight over pay",
+        "summary": "Your accusation started a fight. Two spearmen joined the defense.",
+        "description": "The crew rushes the watch post. Someone rings the alarm. Two hired spearmen enter the tollhouse from the quay.",
+        "x": -1180,
+        "y": 444,
+        "explicit": true,
+        "actions": []
+      },
+      {
+        "id": "blood",
+        "name": "The death bell",
+        "summary": "A killing brought two more spearmen to the tollhouse.",
+        "description": "Someone rings the alarm for a killing on the pay floor. Two hired spearmen run into the tollhouse from the quay.",
+        "x": 826,
+        "y": 148,
+        "explicit": true,
+        "actions": []
+      }
+    ],
+    "start": "strike"
+  },
+  "selected": "strike",
+  "view": null
+}

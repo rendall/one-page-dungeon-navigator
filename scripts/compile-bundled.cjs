@@ -2,6 +2,7 @@ const { readFileSync } = require("node:fs")
 const { join } = require("node:path")
 const { dungeonDirectory } = require("../lib/compiledDungeon")
 const { compileDungeon } = require("./compile-dungeon")
+const { compileOriginal } = require("./compile-original.cjs")
 const bundledDungeons = require("./bundled-dungeons.cjs")
 
 // Emit directly into webpack's filesystem (including the in-memory dev server).
@@ -12,6 +13,17 @@ module.exports = function compileBundled(compiler) {
     compilation.hooks.processAssets.tap(
       { name: "CompileDungeons", stage: Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL },
       () => {
+        const readAdventure = (file) => {
+          const path = join(__dirname, "../adventures/short-pay", file + ".json")
+          compilation.fileDependencies.add(path)
+          return JSON.parse(readFileSync(path, "utf8"))
+        }
+        // Reload the checked-in export and bindings on each dev-server rebuild.
+        const original = compileOriginal(readAdventure("dungeon"), readAdventure("quest.xstate"), readAdventure("bindings"))
+        const name = dungeonDirectory + "/short-pay"
+        compilation.emitAsset(name + ".json", new sources.RawSource(JSON.stringify(original.dungeon)))
+        compilation.emitAsset(name + ".svg", new sources.RawSource(original.svg))
+
         const directory = join(__dirname, "../static/dungeons")
         compilation.contextDependencies.add(directory)
         for (const { file } of bundledDungeons()) {

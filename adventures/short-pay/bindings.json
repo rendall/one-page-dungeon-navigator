@@ -1,0 +1,1056 @@
+{
+  "strike-crew": {
+    "from": "strike",
+    "actor": 2
+  },
+  "strike-watch": {
+    "from": "strike",
+    "actor": 3
+  },
+  "strike-clerk": {
+    "from": "strike",
+    "actor": 1
+  },
+  "strike-free": {
+    "from": "strike",
+    "actor": 1,
+    "move": 8
+  },
+  "strike-pay": {
+    "from": "strike",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "strike-sell": {
+    "from": "strike",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "strike-killed": {
+    "from": "strike",
+    "defeat": [
+      1
+    ]
+  },
+  "strike-blood": {
+    "from": "strike",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "crew-ask": {
+    "from": "crew",
+    "actor": 3
+  },
+  "crew-clerk": {
+    "from": "crew",
+    "actor": 1
+  },
+  "crew-blame": {
+    "from": "crew",
+    "actor": 2
+  },
+  "crew-pay": {
+    "from": "crew",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "crew-sell": {
+    "from": "crew",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "crew-killed": {
+    "from": "crew",
+    "defeat": [
+      1
+    ]
+  },
+  "crew-blood": {
+    "from": "crew",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "watch-ask": {
+    "from": "watch",
+    "actor": 2
+  },
+  "watch-clerk": {
+    "from": "watch",
+    "actor": 1
+  },
+  "watch-bribe": {
+    "from": "watch",
+    "actor": 3
+  },
+  "watch-pay": {
+    "from": "watch",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "watch-sell": {
+    "from": "watch",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "watch-killed": {
+    "from": "watch",
+    "defeat": [
+      1
+    ]
+  },
+  "watch-blood": {
+    "from": "watch",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "books-clerk": {
+    "from": "books",
+    "actor": 1
+  },
+  "books-blame": {
+    "from": "books",
+    "actor": 2
+  },
+  "books-pay": {
+    "from": "books",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "books-sell": {
+    "from": "books",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "books-killed": {
+    "from": "books",
+    "defeat": [
+      1
+    ]
+  },
+  "books-blood": {
+    "from": "books",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "weight-clerk": {
+    "from": "weight",
+    "actor": 1
+  },
+  "weight-blame": {
+    "from": "weight",
+    "actor": 2
+  },
+  "weight-pay": {
+    "from": "weight",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "weight-sell": {
+    "from": "weight",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "weight-killed": {
+    "from": "weight",
+    "defeat": [
+      1
+    ]
+  },
+  "weight-blood": {
+    "from": "weight",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "fund-clerk": {
+    "from": "fund",
+    "actor": 1
+  },
+  "fund-tell": {
+    "from": "fund",
+    "actor": 2
+  },
+  "fund-pay": {
+    "from": "fund",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "fund-sell": {
+    "from": "fund",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "fund-killed": {
+    "from": "fund",
+    "defeat": [
+      1
+    ]
+  },
+  "fund-blood": {
+    "from": "fund",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "lie-found": {
+    "from": "lie",
+    "recover": "a signed pay stub",
+    "room": 7
+  },
+  "lie-stub": {
+    "from": "lie",
+    "actor": 1,
+    "item": "a signed pay stub"
+  },
+  "lie-proof": {
+    "from": "lie",
+    "actor": 1,
+    "item": "a purse of twelve crowns"
+  },
+  "lie-ask": {
+    "from": "lie",
+    "actor": 1
+  },
+  "lie-check": {
+    "from": "lie",
+    "actor": 3
+  },
+  "lie-blame": {
+    "from": "lie",
+    "actor": 2
+  },
+  "lie-free": {
+    "from": "lie",
+    "actor": 1,
+    "move": 8
+  },
+  "lie-threat": {
+    "from": "lie",
+    "actor": 1
+  },
+  "lie-pay": {
+    "from": "lie",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "lie-sell": {
+    "from": "lie",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "lie-killed": {
+    "from": "lie",
+    "defeat": [
+      1
+    ]
+  },
+  "lie-blood": {
+    "from": "lie",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "evidence-stub": {
+    "from": "evidence",
+    "actor": 1,
+    "item": "a signed pay stub"
+  },
+  "evidence-proof": {
+    "from": "evidence",
+    "actor": 1,
+    "item": "a purse of twelve crowns"
+  },
+  "evidence-report": {
+    "from": "evidence",
+    "actor": 3,
+    "spend": "a signed pay stub"
+  },
+  "evidence-free": {
+    "from": "evidence",
+    "actor": 1,
+    "move": 8
+  },
+  "evidence-threat": {
+    "from": "evidence",
+    "actor": 1
+  },
+  "evidence-pay": {
+    "from": "evidence",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "evidence-sell": {
+    "from": "evidence",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "evidence-killed": {
+    "from": "evidence",
+    "defeat": [
+      1
+    ]
+  },
+  "evidence-blood": {
+    "from": "evidence",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "denial-found": {
+    "from": "denial",
+    "recover": "a signed pay stub",
+    "room": 7
+  },
+  "denial-stub": {
+    "from": "denial",
+    "actor": 1,
+    "item": "a signed pay stub"
+  },
+  "denial-proof": {
+    "from": "denial",
+    "actor": 1,
+    "item": "a purse of twelve crowns"
+  },
+  "denial-tell": {
+    "from": "denial",
+    "actor": 2
+  },
+  "denial-pay": {
+    "from": "denial",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "denial-sell": {
+    "from": "denial",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "denial-killed": {
+    "from": "denial",
+    "defeat": [
+      1
+    ]
+  },
+  "denial-blood": {
+    "from": "denial",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "doubt-found": {
+    "from": "doubt",
+    "recover": "a signed pay stub",
+    "room": 7
+  },
+  "doubt-stub": {
+    "from": "doubt",
+    "actor": 1,
+    "item": "a signed pay stub"
+  },
+  "doubt-proof": {
+    "from": "doubt",
+    "actor": 1,
+    "item": "a purse of twelve crowns"
+  },
+  "doubt-free": {
+    "from": "doubt",
+    "actor": 1,
+    "move": 8
+  },
+  "doubt-threat": {
+    "from": "doubt",
+    "actor": 1
+  },
+  "doubt-blame": {
+    "from": "doubt",
+    "actor": 2
+  },
+  "doubt-pay": {
+    "from": "doubt",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "doubt-sell": {
+    "from": "doubt",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "doubt-killed": {
+    "from": "doubt",
+    "defeat": [
+      1
+    ]
+  },
+  "doubt-blood": {
+    "from": "doubt",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "deal-stub": {
+    "from": "deal",
+    "actor": 1,
+    "item": "a signed pay stub"
+  },
+  "deal-proof": {
+    "from": "deal",
+    "actor": 1,
+    "item": "a purse of twelve crowns"
+  },
+  "deal-free": {
+    "from": "deal",
+    "actor": 1,
+    "move": 8
+  },
+  "deal-threat": {
+    "from": "deal",
+    "actor": 1
+  },
+  "deal-pay": {
+    "from": "deal",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "deal-sell": {
+    "from": "deal",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "deal-killed": {
+    "from": "deal",
+    "defeat": [
+      1
+    ]
+  },
+  "deal-blood": {
+    "from": "deal",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "ferryman-buy": {
+    "from": "ferryman",
+    "actor": 1,
+    "move": 8,
+    "spend": "a purse of twelve crowns",
+    "carry": true
+  },
+  "ferryman-no": {
+    "from": "ferryman",
+    "actor": 1
+  },
+  "ferryman-pay": {
+    "from": "ferryman",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "ferryman-sell": {
+    "from": "ferryman",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "ferryman-killed": {
+    "from": "ferryman",
+    "defeat": [
+      1
+    ]
+  },
+  "ferryman-blood": {
+    "from": "ferryman",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "bought-lift": {
+    "from": "bought",
+    "actor": 1,
+    "open": true
+  },
+  "bought-wrong": {
+    "from": "bought",
+    "actor": 1,
+    "alarm": true
+  },
+  "bought-kill": {
+    "from": "bought",
+    "defeat": [
+      1
+    ]
+  },
+  "bought-blood": {
+    "from": "bought",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "caught-promise": {
+    "from": "caught",
+    "actor": 1,
+    "move": 8
+  },
+  "caught-refuse": {
+    "from": "caught",
+    "actor": 1
+  },
+  "caught-threat": {
+    "from": "caught",
+    "actor": 1
+  },
+  "caught-pay": {
+    "from": "caught",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "caught-sell": {
+    "from": "caught",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "caught-killed": {
+    "from": "caught",
+    "defeat": [
+      1
+    ]
+  },
+  "caught-blood": {
+    "from": "caught",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "refused-mercy": {
+    "from": "refused",
+    "actor": 1,
+    "move": 8
+  },
+  "refused-report": {
+    "from": "refused",
+    "actor": 3,
+    "spend": "a signed pay stub"
+  },
+  "refused-pay": {
+    "from": "refused",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "refused-sell": {
+    "from": "refused",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "refused-killed": {
+    "from": "refused",
+    "defeat": [
+      1
+    ]
+  },
+  "refused-blood": {
+    "from": "refused",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "witness-pay": {
+    "from": "witness",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "witness-killed": {
+    "from": "witness",
+    "defeat": [
+      1
+    ]
+  },
+  "witness-blood": {
+    "from": "witness",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "grudge-force": {
+    "from": "grudge",
+    "actor": 1,
+    "move": 8
+  },
+  "grudge-leave": {
+    "from": "grudge",
+    "actor": 2
+  },
+  "grudge-pay": {
+    "from": "grudge",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "grudge-sell": {
+    "from": "grudge",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "grudge-killed": {
+    "from": "grudge",
+    "defeat": [
+      1
+    ]
+  },
+  "grudge-blood": {
+    "from": "grudge",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "disgust-pay": {
+    "from": "disgust",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "disgust-killed": {
+    "from": "disgust",
+    "defeat": [
+      1
+    ]
+  },
+  "disgust-blood": {
+    "from": "disgust",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "accused-swear": {
+    "from": "accused",
+    "actor": 2,
+    "alarm": true
+  },
+  "accused-admit": {
+    "from": "accused",
+    "actor": 2
+  },
+  "accused-pay": {
+    "from": "accused",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "accused-killed": {
+    "from": "accused",
+    "defeat": [
+      1
+    ]
+  },
+  "accused-blood": {
+    "from": "accused",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "distrust-count": {
+    "from": "distrust",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "distrust-sell": {
+    "from": "distrust",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "distrust-killed": {
+    "from": "distrust",
+    "defeat": [
+      1
+    ]
+  },
+  "distrust-blood": {
+    "from": "distrust",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "loose-ask": {
+    "from": "loose",
+    "actor": 1
+  },
+  "loose-show": {
+    "from": "loose",
+    "actor": 1,
+    "item": "a signed pay stub"
+  },
+  "loose-plate": {
+    "from": "loose",
+    "actor": 1,
+    "open": true,
+    "item": "a brass rigging plate"
+  },
+  "loose-pay": {
+    "from": "loose",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "loose-sell": {
+    "from": "loose",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "loose-killed": {
+    "from": "loose",
+    "defeat": [
+      1
+    ]
+  },
+  "loose-blood": {
+    "from": "loose",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "advice-lift": {
+    "from": "advice",
+    "actor": 1,
+    "open": true
+  },
+  "advice-ignore": {
+    "from": "advice",
+    "actor": 1,
+    "alarm": true
+  },
+  "advice-show": {
+    "from": "advice",
+    "actor": 1,
+    "item": "a signed pay stub"
+  },
+  "advice-pay": {
+    "from": "advice",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "advice-sell": {
+    "from": "advice",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "advice-killed": {
+    "from": "advice",
+    "defeat": [
+      1
+    ]
+  },
+  "advice-blood": {
+    "from": "advice",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "bargain-trade": {
+    "from": "bargain",
+    "actor": 1,
+    "open": true,
+    "spend": "a signed pay stub"
+  },
+  "bargain-plate": {
+    "from": "bargain",
+    "actor": 1,
+    "open": true,
+    "item": "a brass rigging plate"
+  },
+  "bargain-pay": {
+    "from": "bargain",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "bargain-sell": {
+    "from": "bargain",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "bargain-killed": {
+    "from": "bargain",
+    "defeat": [
+      1
+    ]
+  },
+  "bargain-blood": {
+    "from": "bargain",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "ally-lift": {
+    "from": "ally",
+    "actor": 1,
+    "open": true
+  },
+  "ally-ignore": {
+    "from": "ally",
+    "actor": 1,
+    "alarm": true
+  },
+  "ally-break": {
+    "from": "ally",
+    "actor": 3,
+    "spend": "a signed pay stub",
+    "moveAgent": 1,
+    "destination": 1
+  },
+  "ally-pay": {
+    "from": "ally",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "ally-sell": {
+    "from": "ally",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "ally-killed": {
+    "from": "ally",
+    "defeat": [
+      1
+    ]
+  },
+  "ally-blood": {
+    "from": "ally",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "exposed-pay": {
+    "from": "exposed",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "exposed-killed": {
+    "from": "exposed",
+    "defeat": [
+      1
+    ]
+  },
+  "exposed-blood": {
+    "from": "exposed",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "revenge-bell": {
+    "from": "revenge",
+    "actor": 1,
+    "alarm": true,
+    "hostile": true
+  },
+  "revenge-plate": {
+    "from": "revenge",
+    "actor": 1,
+    "open": true,
+    "item": "a brass rigging plate"
+  },
+  "revenge-test": {
+    "from": "revenge",
+    "actor": 1
+  },
+  "revenge-pay": {
+    "from": "revenge",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "revenge-sell": {
+    "from": "revenge",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "revenge-killed": {
+    "from": "revenge",
+    "defeat": [
+      1
+    ]
+  },
+  "revenge-blood": {
+    "from": "revenge",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "standoff-bell": {
+    "from": "standoff",
+    "actor": 1,
+    "alarm": true,
+    "hostile": true
+  },
+  "standoff-plate": {
+    "from": "standoff",
+    "actor": 1,
+    "open": true,
+    "item": "a brass rigging plate"
+  },
+  "standoff-guess": {
+    "from": "standoff",
+    "actor": 1,
+    "open": true
+  },
+  "standoff-pay": {
+    "from": "standoff",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "standoff-sell": {
+    "from": "standoff",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "standoff-killed": {
+    "from": "standoff",
+    "defeat": [
+      1
+    ]
+  },
+  "standoff-blood": {
+    "from": "standoff",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  },
+  "dead-pay": {
+    "from": "dead",
+    "actor": 2,
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "dead-sell": {
+    "from": "dead",
+    "actor": 3,
+    "item": "a signed pay stub",
+    "spend": "a purse of twelve crowns",
+    "open": true
+  },
+  "dead-blood": {
+    "from": "dead",
+    "defeat": [
+      2,
+      3
+    ],
+    "alarm": true
+  }
+}

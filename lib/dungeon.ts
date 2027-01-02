@@ -5,7 +5,7 @@ import { hasProperty } from "./utilties"
 export const exitDirections = ["north", "east", "south", "west"] as const
 export type ExitDirection = (typeof exitDirections)[number]
 
-export type Action = (typeof actions)[number] | ExitDirection
+export type Action = (typeof actions)[number] | ExitDirection | `quest ${string}`
 export const actions = [
   "1",
   "2",
@@ -241,6 +241,9 @@ export type Agent = Mortal & {
   message?: string
   attackHit?: boolean
   isEnemy?: boolean
+  role?: string
+  rolesByRoom?: Record<number, string>
+  responses?: Record<string, string>
 }
 
 export type EnemyStatus =

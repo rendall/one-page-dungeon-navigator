@@ -1,3 +1,4 @@
+import type { Quest } from "./quest"
 import type { MenaceManifest } from "./agentKeeper"
 import type { ArtifactDiscovery, Dungeon } from "./dungeon"
 
@@ -6,7 +7,7 @@ export const formatVersion = 1
 export const dungeonDirectory = `dungeons/v${formatVersion}`
 export const dungeonEndpoint = `/api/v${formatVersion}/dungeon`
 
-export type PlayableDungeon = Pick<Dungeon, "title" | "story" | "rooms" | "doors">
+export type PlayableDungeon = Pick<Dungeon, "title" | "story" | "rooms" | "doors"> & { quest?: Quest }
 
 export type MapGeometry = {
   bounds: [number, number, number, number]

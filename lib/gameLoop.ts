@@ -789,7 +789,10 @@ const toOutput = (gameState: GameState, dungeon: PlayableDungeon): GameOutput =>
     description: room.description,
     action: gameState.action,
     exits: room.exits,
-    statuses: room.statuses,
+    // A fight can leave new loot in a room that was previously searched.
+    statuses: dungeon.quest && agents.filter(isEnemy).some((a) =>
+      a.statuses.includes("dead") && !a.statuses.includes("searched")
+    ) ? room.statuses.filter((s) => s !== "searched") : room.statuses,
     agents,
     ...(imperatives && imperatives.length > 0 && { imperatives }),
   }

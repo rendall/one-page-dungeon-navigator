@@ -129,13 +129,23 @@ test("optional help, an ordinary assault, and a costly betrayal", () => {
 })
 
 test("a wound closes conversation, only death advances, even killing everyone permits victory", () => {
+  const miss = JSON.parse(serialized)
+  miss.manifest.player.attack = 0
+  miss.manifest.player.inventory = []
+  const missed = play("w len", miss)
+  assert.match(missed.message, /miss/)
+  assert.equal(missed.scene, "strike")
+  assert.equal(missed.agents[0].isEnemy, true)
   const wounded = play("w len")
   assert.equal(wounded.scene, "strike")
   assert.ok(!wounded.imperatives?.some(([, key]) => key.startsWith("quest ")))
   const dead = play("w len fight e w")
   assert.equal(dead.scene, "dead")
   assert.ok(!dead.imperatives?.length)
-  assert.equal(play("w n x s :clerk :proof :buy n n len fight x e s :pay").scene, "paid")
+  const purse = "w n x s :clerk :proof :buy n n x x x"
+  assert.ok(play(purse).statuses.includes("searched"))
+  assert.ok(!play(purse + " len fight").statuses.includes("searched"))
+  assert.equal(play(purse + " len fight x e s :pay").scene, "paid")
   const all = play("e x e x w w w len fight e n mara fight e venn fight " + road)
   assert.equal(all.endResult, "victory")
   assert.equal(all.enemiesDefeated.length, 10)

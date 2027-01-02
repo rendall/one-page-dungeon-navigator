@@ -1,6 +1,6 @@
 {
   "title": "Salt Works",
-  "story": "Kill the toll ogre so the grain boats can pass. The kennel road is open. The haulers at the short gate are on strike over twelve missing crowns.",
+  "story": "The boatmen hired you to kill the ogre who chained off the river. Take the kennel road or get the haulers to raise the tollhouse gate. They’re on strike over twelve missing crowns.",
   "combatSeed": 84017,
   "player": {
     "health": 28,
@@ -32,8 +32,8 @@
       "id": 2,
       "x": 2,
       "y": 3,
-      "name": "Watch lockers",
-      "detail": "A duty board lists Venn at the post north of here and the pay clerk in the west cell.",
+      "name": "Watch locker room",
+      "detail": "The duty board lists Venn at the post north of here. The watch keeps its medicine to the east.",
       "cache": {
         "name": "a dented locker",
         "find": "You open the locker and take a shield.",
@@ -69,7 +69,7 @@
         "items": [
           "a purse of twelve crowns"
         ],
-        "clue": "The empty scale reads twelve crowns above zero.",
+        "clue": "A brass weight hangs under the empty scale. The dial reads twelve crowns above zero.",
         "after": "The hollow weight lies open. The scale reads zero."
       }
     },
@@ -85,7 +85,7 @@
       "x": 2,
       "y": 2,
       "name": "Watch post",
-      "detail": "The kennel road starts north. The records room is east. A spare gate crank hangs above the desk."
+      "detail": "Orders on the desk read “Guard the payroll. Leave the ogre to the boatmen.” The records room is east. The kennel road starts north. A spare crank for the gate hangs on the wall."
     },
     {
       "id": 7,
@@ -120,14 +120,14 @@
       "x": 1,
       "y": 1,
       "name": "Loading bay",
-      "detail": "The north gate leads straight to the tollhouse. The capstan is west. The kennel road starts southeast at the watch post."
+      "detail": "The north gate leads straight to the tollhouse. The capstan is west. For the kennel road, go south, then east."
     },
     {
       "id": 10,
       "x": 2,
       "y": 1,
       "name": "Inspection shed",
-      "detail": "The kennels are east and then north. A tally on the door lists two spearmen on call at the quay."
+      "detail": "The kennels are east and then north. An order beside the bell reads “On alarm, send both spearmen from the quay to the tollhouse.”"
     },
     {
       "id": 11,
@@ -176,7 +176,7 @@
       "id": 15,
       "x": 3,
       "y": 0,
-      "name": "Kennels",
+      "name": "Kennel block",
       "detail": "The handlers left the pens open. Go west to the chain walk."
     },
     {
